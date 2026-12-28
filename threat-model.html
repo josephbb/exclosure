@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exclosure threat model – Exclosure</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c9524a86c904ce1384ba0b661e34084c.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-8b2dfe495cddd9f93c7dadb0cbb5c696.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c9524a86c904ce1384ba0b661e34084c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-7d4ec80df785345d8efcc5b50f432863.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-80a64ba3c6550ac34f7e07e84fdc4725.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-7d4ec80df785345d8efcc5b50f432863.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="site/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Exclosure</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./tutorials/first-project.html" aria-current="page"> 
+<span class="menu-text">Get started</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./templates/index.html"> 
+<span class="menu-text">Templates</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./examples/index.html"> 
+<span class="menu-text">Examples</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./how-to/install.html"> 
+<span class="menu-text">Guides</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./standard.html"> 
+<span class="menu-text">Standard</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./threat-model.html"> 
+<span class="menu-text">Threat model</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/josephbb/exclosure"> <i class="bi bi-github" role="img" aria-label="Source code on GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./threat-model.html">Explanation</a></li><li class="breadcrumb-item"><a href="./threat-model.html">Exclosure threat model</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Tutorial</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/first-project.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Create your first project</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Templates</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./templates/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">All templates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./templates/analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data analysis in Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./templates/r-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data analysis in R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./templates/tidyverse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data analysis with the tidyverse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./templates/simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Simulation study</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./templates/bayes-pymc.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian analysis with PyMC</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./templates/reproducibility-py.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reproducibility check in Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./templates/reproducibility-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reproducibility check in R</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Examples</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./examples/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">All examples</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./examples/linear-regression/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Regression (Python)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">How-to guides</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./how-to/install.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Install Exclosure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./how-to/limit-network-access.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Limit network access</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./how-to/check-reproducibility.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Check whether someone else’s results reproduce</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./how-to/share-a-template.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Create and share a template</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./standard.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exclosure project standard</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Explanation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./threat-model.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exclosure threat model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Design decisions</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0001-approve-code-with-signed-git-tags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Approve code with signed Git tags</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0002-report-effects-not-code-changes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Report effects and leave code changes to Git</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0003-keep-settings-in-their-own-file.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Keep settings in their own file</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0004-skip-unchanged-steps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Skip unchanged steps during a build</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0005-keep-simulated-data-apart.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Keep simulated data apart from real data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0006-limit-templates-to-structure.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Limit templates to structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0007-build-in-a-clean-copy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Build in a clean copy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0008-write-code-where-it-will-stay.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Write code where it will stay</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0009-lock-only-sealed-files-by-default.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Lock only sealed files by default</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0010-limit-network-access-by-site.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Limit network access by site</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0011-use-each-languages-own-lockfile.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Use each language’s own lockfile</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0012-let-each-project-choose-where-agents-write.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Let each project choose where agents write</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0013-check-other-peoples-work-against-a-sealed-copy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Check other people’s work against a sealed copy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0014-license-the-code-under-the-gpl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. License the code under the GPL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0015-let-people-make-the-scientific-choices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Let people make the scientific choices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./decisions/0016-publish-releases-without-the-history.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16. Publish releases without the history</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#exclosure-threat-model" id="toc-exclosure-threat-model" class="nav-link active" data-scroll-target="#exclosure-threat-model">Exclosure threat model</a>
+  <ul class="collapse">
+  <li><a href="#plain-language-summary" id="toc-plain-language-summary" class="nav-link" data-scroll-target="#plain-language-summary">Plain-language summary</a></li>
+  <li><a href="#about-this-document" id="toc-about-this-document" class="nav-link" data-scroll-target="#about-this-document">About this document</a></li>
+  <li><a href="#what-are-we-working-on" id="toc-what-are-we-working-on" class="nav-link" data-scroll-target="#what-are-we-working-on">1. What are we working on?</a>
+  <ul class="collapse">
+  <li><a href="#what-we-protect" id="toc-what-we-protect" class="nav-link" data-scroll-target="#what-we-protect">What we protect</a></li>
+  <li><a href="#who-acts-on-the-project" id="toc-who-acts-on-the-project" class="nav-link" data-scroll-target="#who-acts-on-the-project">Who acts on the project</a></li>
+  <li><a href="#where-trust-changes" id="toc-where-trust-changes" class="nav-link" data-scroll-target="#where-trust-changes">Where trust changes</a></li>
+  </ul></li>
+  <li><a href="#what-can-go-wrong" id="toc-what-can-go-wrong" class="nav-link" data-scroll-target="#what-can-go-wrong">2. What can go wrong?</a></li>
+  <li><a href="#what-are-we-going-to-do-about-it" id="toc-what-are-we-going-to-do-about-it" class="nav-link" data-scroll-target="#what-are-we-going-to-do-about-it">3. What are we going to do about it?</a>
+  <ul class="collapse">
+  <li><a href="#what-the-first-release-covers" id="toc-what-the-first-release-covers" class="nav-link" data-scroll-target="#what-the-first-release-covers">What the first release covers</a></li>
+  <li><a href="#limits-on-network-access" id="toc-limits-on-network-access" class="nav-link" data-scroll-target="#limits-on-network-access">Limits on network access</a></li>
+  <li><a href="#out-of-scope-for-version-1" id="toc-out-of-scope-for-version-1" class="nav-link" data-scroll-target="#out-of-scope-for-version-1">Out of scope for version 1</a></li>
+  </ul></li>
+  <li><a href="#did-we-do-a-good-job" id="toc-did-we-do-a-good-job" class="nav-link" data-scroll-target="#did-we-do-a-good-job">4. Did we do a good job?</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./threat-model.html">Explanation</a></li><li class="breadcrumb-item"><a href="./threat-model.html">Exclosure threat model</a></li></ol></nav></header>
+
+
+
+
+
+<section id="exclosure-threat-model" class="level1">
+<h1>Exclosure threat model</h1>
+<p><strong>Status:</strong> Draft 0.1. <a href="#what-the-first-release-covers">What the first release covers</a> lists the protections that exist.</p>
+<section id="plain-language-summary" class="level2">
+<h2 class="anchored" data-anchor-id="plain-language-summary">Plain-language summary</h2>
+<p>When you ask an agent to help with an analysis, you expect it to make mistakes, and you expect to notice them. But some mistakes look like good work. An agent may drop awkward rows, fill in missing values, or type plausible numbers into a table, and then report that the job is done. People slip in quieter ways: they save over a raw file, or they forget which version of the code made a figure. When nobody catches the mistake, it ends up in the paper.</p>
+<p>We assume that agents and people mean well but can be careless or overconfident. We guard against their mistakes in three ways. We prevent the ones we can, by keeping agents away from data and results. We detect many of the others, by checking signatures and rebuilding results from the start. The rest we leave to a person, because no program can decide whether an analysis is honest or wise.</p>
+<p>We do not try to stop people who set out to deceive, since they control their own computers and their own signatures. This document explains what can go wrong, what we do about it, and what still depends on you.</p>
+</section>
+<section id="about-this-document" class="level2">
+<h2 class="anchored" data-anchor-id="about-this-document">About this document</h2>
+<p>This document explains the reasons behind the <a href="./standard.html">project standard</a>. It is organized around <a href="https://github.com/adamshostack/4QuestionFrame">Shostack’s four questions</a>. IDs such as <code>RAW-2</code> refer to requirements in the standard, and terms have the meanings given in its glossary.</p>
+</section>
+<section id="what-are-we-working-on" class="level2">
+<h2 class="anchored" data-anchor-id="what-are-we-working-on">1. What are we working on?</h2>
+<p>Exclosure helps one scientist work with agents on a computational project without losing track of where the evidence came from.</p>
+<section id="what-we-protect" class="level3">
+<h3 class="anchored" data-anchor-id="what-we-protect">What we protect</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Asset</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Raw data</td>
+<td>Every result depends on it, and it may be impossible to replace</td>
+</tr>
+<tr class="even">
+<td>Recorded steps</td>
+<td>Nothing can regenerate them</td>
+</tr>
+<tr class="odd">
+<td>Derived data and results</td>
+<td>They are what the paper reports</td>
+</tr>
+<tr class="even">
+<td>Project code</td>
+<td>It determines the results</td>
+</tr>
+<tr class="odd">
+<td>Settings</td>
+<td>They hold the scientific choices that a person must make</td>
+</tr>
+<tr class="even">
+<td>Manuscript</td>
+<td>It speaks for the author, and it is where readers meet the results</td>
+</tr>
+<tr class="odd">
+<td>Signing key</td>
+<td>It is how the signer approves data and code</td>
+</tr>
+<tr class="even">
+<td>Manifests, approvals, and build records</td>
+<td>They connect results to their sources</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="who-acts-on-the-project" class="level3">
+<h3 class="anchored" data-anchor-id="who-acts-on-the-project">Who acts on the project</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Actor</th>
+<th>What we assume</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Agent</td>
+<td>Means well, but may be careless, overconfident, or misled by something it reads</td>
+</tr>
+<tr class="even">
+<td>Signer</td>
+<td>Means well, but makes mistakes</td>
+</tr>
+<tr class="odd">
+<td>Project code</td>
+<td>May do something its author did not intend, especially if an agent wrote it</td>
+</tr>
+<tr class="even">
+<td>Reader or reviewer</td>
+<td>Has the project, but may not trust its author</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="where-trust-changes" class="level3">
+<h3 class="anchored" data-anchor-id="where-trust-changes">Where trust changes</h3>
+<ol type="1">
+<li><strong>Between the agent and the project.</strong> A sandbox lets the agent write to a few folders and nowhere else.</li>
+<li><strong>Between project code and the project.</strong> Code runs in its own sandbox, even when a person starts it.</li>
+<li><strong>Between the project and the signer.</strong> Only the signer can use the signing key.</li>
+<li><strong>Between the signer’s machine and the outside copy.</strong> The agent holds no credentials that could change the copy.</li>
+</ol>
+<p>We trust the operating system, the sandbox program, Git, OpenSSH, and the machine on which the signer works.</p>
+</section>
+</section>
+<section id="what-can-go-wrong" class="level2">
+<h2 class="anchored" data-anchor-id="what-can-go-wrong">2. What can go wrong?</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Threat</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T1</td>
+<td>An agent changes protected files</td>
+<td>It “fixes” a value in a raw CSV</td>
+</tr>
+<tr class="even">
+<td>T2</td>
+<td>A person changes sealed data by accident</td>
+<td>A spreadsheet program reformats dates on save</td>
+</tr>
+<tr class="odd">
+<td>T3</td>
+<td>Code invents or removes data</td>
+<td>A script fills missing values with the mean and does not say so</td>
+</tr>
+<tr class="even">
+<td>T4</td>
+<td>An invented result passes as a real one</td>
+<td>A table contains numbers that no code produced</td>
+</tr>
+<tr class="odd">
+<td>T5</td>
+<td>A result no longer matches its code or data</td>
+<td>The code changed after the figure was made</td>
+</tr>
+<tr class="even">
+<td>T6</td>
+<td>A recorded step cannot be traced</td>
+<td>Nobody knows which instructions the labelers followed</td>
+</tr>
+<tr class="odd">
+<td>T7</td>
+<td>An agent works around its limits</td>
+<td>It starts another program to make a change that it was refused</td>
+</tr>
+<tr class="even">
+<td>T8</td>
+<td>Someone runs an agent’s code without protection</td>
+<td>A person clicks Run on a script that writes to <code>data/raw/</code></td>
+</tr>
+<tr class="odd">
+<td>T9</td>
+<td>Someone starts an agent without protection</td>
+<td>An editor extension runs with the user’s full access</td>
+</tr>
+<tr class="even">
+<td>T10</td>
+<td>A project weakens its own protections</td>
+<td>A cloned project asks for write access to everything</td>
+</tr>
+<tr class="odd">
+<td>T11</td>
+<td>An agent approves its own work</td>
+<td>It finds the signing key and signs a manifest</td>
+</tr>
+<tr class="even">
+<td>T12</td>
+<td>Records are replaced by others that look valid</td>
+<td>An older signed manifest is put back</td>
+</tr>
+<tr class="odd">
+<td>T13</td>
+<td>A loose comparison hides a real difference</td>
+<td>A tolerance is widened until the rebuild passes</td>
+</tr>
+<tr class="even">
+<td>T14</td>
+<td>The data were wrong when they were sealed</td>
+<td>The signer downloads the wrong release</td>
+</tr>
+<tr class="odd">
+<td>T15</td>
+<td>A number in the manuscript is wrong or out of date</td>
+<td>The author types a sample size, and the data later change</td>
+</tr>
+<tr class="even">
+<td>T16</td>
+<td>A draft is mistaken for the final paper</td>
+<td>A coauthor circulates a PDF built from exploratory results</td>
+</tr>
+<tr class="odd">
+<td>T17</td>
+<td>The prose does not match the result</td>
+<td>A sentence says “increased” after a rebuild turns the effect negative</td>
+</tr>
+<tr class="even">
+<td>T18</td>
+<td>An agent makes a scientific choice that nobody notices</td>
+<td>It picks an age cutoff and writes it into a script</td>
+</tr>
+<tr class="odd">
+<td>T19</td>
+<td>A build reuses an output that it should have replaced</td>
+<td>A step reads a file that it did not declare, and that file changes</td>
+</tr>
+<tr class="even">
+<td>T20</td>
+<td>Simulated data are mistaken for real data</td>
+<td>A test dataset ends up in the main analysis</td>
+</tr>
+<tr class="odd">
+<td>T21</td>
+<td>A model that does not work is used on real data</td>
+<td>It cannot recover a known answer, but nobody checked</td>
+</tr>
+<tr class="even">
+<td>T22</td>
+<td>A downloaded archive writes where it should not</td>
+<td>A zip holds a file named <code>../../config.toml</code></td>
+</tr>
+<tr class="odd">
+<td>T23</td>
+<td>An agent sends the project’s data elsewhere</td>
+<td>It uploads a table to a website to convert it</td>
+</tr>
+<tr class="even">
+<td>T24</td>
+<td>A stranger’s code misbehaves</td>
+<td>A paper’s script deletes files, uploads what it can read, or tells the agent to ignore its instructions</td>
+</tr>
+<tr class="odd">
+<td>T25</td>
+<td>An agent hides what it changed in someone else’s code</td>
+<td>It rewrites a filter and says that it only corrected a path</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-are-we-going-to-do-about-it" class="level2">
+<h2 class="anchored" data-anchor-id="what-are-we-going-to-do-about-it">3. What are we going to do about it?</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Threat</th>
+<th>Protection</th>
+<th>What remains</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T1</td>
+<td>Prevent: AGT-1. Detect: RAW-2, RAW-3, AGT-7</td>
+<td>A flaw in the sandbox, though the later check would still find changes to sealed files</td>
+</tr>
+<tr class="even">
+<td>T2</td>
+<td>Detect: RAW-2, AGT-6, BLD-1</td>
+<td>We detect the change but do not restore the file</td>
+</tr>
+<tr class="odd">
+<td>T3</td>
+<td>Detect: BLD-8, EFF-1 to EFF-4, APR-4</td>
+<td>Altered values in tables whose rows cannot be matched, and changes that the reviewer sees but does not question</td>
+</tr>
+<tr class="even">
+<td>T4</td>
+<td>Prevent: AGT-1, MAN-8. Detect: VER-5, VER-6, MAN-4</td>
+<td>A typed number, which T15 covers</td>
+</tr>
+<tr class="odd">
+<td>T5</td>
+<td>Detect: BLD-3, BLD-6, APR-3, VER-5, VER-10</td>
+<td>None known</td>
+</tr>
+<tr class="even">
+<td>T6</td>
+<td>Detect: REC-1 to REC-5</td>
+<td>We cannot check whether the record is true</td>
+</tr>
+<tr class="odd">
+<td>T7</td>
+<td>Prevent: AGT-2, AGT-5, AGT-10</td>
+<td>A flaw in the sandbox</td>
+</tr>
+<tr class="even">
+<td>T8</td>
+<td>Prevent: RUN-1, BLD-4, BLD-5. Detect: RAW-2, VER-5</td>
+<td>Code that a person runs without <code>exclosure run</code> or <code>exclosure build</code></td>
+</tr>
+<tr class="odd">
+<td>T9</td>
+<td>Make less likely: AGT-12, AGT-14, and AGT-15 if the project turns it on. Detect: AGT-13, RAW-2, APR-3, VER-6</td>
+<td>An agent that edits the manuscript or settings of a project without <code>high_security</code>, that removes the read-only setting, that <code>exclosure status</code> does not recognize, or that ran and ended before anyone looked</td>
+</tr>
+<tr class="even">
+<td>T10</td>
+<td>Prevent: AGT-9</td>
+<td>A user who agrees without reading</td>
+</tr>
+<tr class="odd">
+<td>T11</td>
+<td>Prevent: AGT-3, SIG-5</td>
+<td>A key that the signer leaves unlocked outside the sandbox</td>
+</tr>
+<tr class="even">
+<td>T12</td>
+<td>Detect: RAW-6, RAW-7, SIG-3, AGT-4</td>
+<td>A project that has no outside copy</td>
+</tr>
+<tr class="odd">
+<td>T13</td>
+<td>Prevent: AGT-1. Detect: CMP-2, APR-3</td>
+<td>A reviewer who accepts a poor reason</td>
+</tr>
+<tr class="even">
+<td>T14</td>
+<td>Detect: RAW-4, RAW-5</td>
+<td>Data that were wrong at their source</td>
+</tr>
+<tr class="odd">
+<td>T15</td>
+<td>Detect: MAN-4 to MAN-6</td>
+<td>We list typed numbers but cannot tell whether they are right</td>
+</tr>
+<tr class="even">
+<td>T16</td>
+<td>Prevent: MAN-8, MAN-10</td>
+<td>A PDF that someone compiles without <code>exclosure paper</code></td>
+</tr>
+<tr class="odd">
+<td>T17</td>
+<td>Detect: MAN-7, in part</td>
+<td>We report the changed number, but only a person can judge the sentence</td>
+</tr>
+<tr class="even">
+<td>T18</td>
+<td>Prevent: AGT-1, CFG-3, CFG-6. Make less likely: CFG-12. Detect: EFF-5, EFF-9</td>
+<td>An agent that does not ask, and writes a choice into code that no flag recognizes</td>
+</tr>
+<tr class="odd">
+<td>T19</td>
+<td>Prevent: BLD-9, BLD-10. Detect: VER-9</td>
+<td>A difference that nobody finds until the next rebuild</td>
+</tr>
+<tr class="even">
+<td>T20</td>
+<td>Prevent: SIM-1 to SIM-3. Detect: SIM-4, SIM-5</td>
+<td>A simulated file that someone seals as raw data, or a simulation that nobody declares</td>
+</tr>
+<tr class="odd">
+<td>T21</td>
+<td>Prevent: SIM-6 to SIM-8</td>
+<td>A gate that is too easy to pass, or that tests the wrong thing</td>
+</tr>
+<tr class="even">
+<td>T22</td>
+<td>Prevent: RAW-9</td>
+<td>An archive that the user unzips with another program</td>
+</tr>
+<tr class="odd">
+<td>T23</td>
+<td>Prevent: AGT-16 and AGT-17, if the user limits network access</td>
+<td>The gaps listed under <a href="#limits-on-network-access">Limits on network access</a></td>
+</tr>
+<tr class="even">
+<td>T24</td>
+<td>Prevent: AGT-1 and AGT-2. Make less likely: AGT-16, if the user limits network access</td>
+<td>Code that sends out what the agent can read, or text that misleads the agent</td>
+</tr>
+<tr class="odd">
+<td>T25</td>
+<td>Detect: AUD-1 to AUD-3</td>
+<td>A change that the user does not read. If files were split or merged, a change to the order of the lines</td>
+</tr>
+</tbody>
+</table>
+<p>Five choices follow from this table:</p>
+<ul>
+<li><strong>Rebuilding matters more than the sandbox.</strong> The sandbox works only when people use it. A rebuild finds a result that its code does not produce, however that result got there.</li>
+<li><strong>Review matters most where programs help least.</strong> No check can reliably tell a sound exclusion from a convenient one. Exclosure can show the reviewer how a change affected the data and results, but the reviewer must decide whether it should have.</li>
+<li><strong>People make the scientific choices.</strong> Agents are told to ask about any that could change the conclusions, and to mark <code>DECIDE</code> on any that they were asked to make, so that a guess does not pass as a decision. They make smaller choices themselves and list them. An agent can ignore this, or think that an important choice is small, so read the code for choices that nobody mentioned.</li>
+<li><strong>The manuscript takes its numbers from the build.</strong> Agents can change the code that produces a number, but not the sentence that reports it, unless the user grants access to the manuscript (AGT-8). We flag typed numbers without failing them, because many are legitimate, such as years and confidence levels.</li>
+<li><strong>A pass is a narrow claim.</strong> It means that the sealed data have not changed, the code was approved, and, after a rebuild, the results were reproduced. It does not mean that the results are correct.</li>
+</ul>
+<section id="what-the-first-release-covers" class="level3">
+<h3 class="anchored" data-anchor-id="what-the-first-release-covers">What the first release covers</h3>
+<p>The first release implements only part of the standard, so it protects against only some of these threats:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Coverage</th>
+<th>Threats</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Prevented or detected</td>
+<td>T1, T2, T5, T7, T8, T10, T11, T12, T22, T25</td>
+</tr>
+<tr class="even">
+<td>Partly covered</td>
+<td>T4, except for typed numbers; T9, by labels, read-only data, and <code>exclosure status</code>; T14, by recording the source; T18, because agents cannot change <code>config.toml</code> and a build stops at <code>DECIDE</code>; T19, because every build runs all of the code in a clean copy; T23 and T24, on macOS and only if the user limits network access</td>
+</tr>
+<tr class="odd">
+<td>Not covered</td>
+<td>T3, T6, T13, T15, T16, T17, T20, T21</td>
+</tr>
+</tbody>
+</table>
+<p>The first release protects the data that go into an analysis, and ties the results to the code and data that made them. Three limits matter:</p>
+<ul>
+<li><strong>Build records are not signed.</strong> A program outside the sandbox could change both a result and its record. Rebuilding would show this, but <code>exclosure verify --rebuild</code> does not exist yet.</li>
+<li><strong>On macOS, code in a build can still look up internet addresses.</strong> It cannot connect to them, but a lookup can carry a little information out.</li>
+<li><strong>A typed number in the manuscript is not checked.</strong></li>
+</ul>
+</section>
+<section id="limits-on-network-access" class="level3">
+<h3 class="anchored" data-anchor-id="limits-on-network-access">Limits on network access</h3>
+<p>By default, an agent can reach any site. <code>exclosure network</code> can limit it to listed sites or to this computer. Data can still leave in these ways:</p>
+<ul>
+<li><strong>Through the model.</strong> A hosted model receives what the agent reads. Its provider must be on the list, or the agent cannot work.</li>
+<li><strong>Through a listed site.</strong> The limit controls which sites an agent can reach, not what it sends to them.</li>
+<li><strong>Through another program on this computer.</strong> An agent can reach every local server, because OpenCode needs one that changes its port. Some local servers pass requests on to the internet.</li>
+<li><strong>Through an address lookup.</strong> On macOS, a program can look up any address, and the name that it looks up can carry a little information.</li>
+<li><strong>Through another project.</strong> All agents share one folder of settings. An agent in a project with open access could send what a limited agent left there. To avoid this, limit the computer, not only one project.</li>
+</ul>
+</section>
+<section id="out-of-scope-for-version-1" class="level3">
+<h3 class="anchored" data-anchor-id="out-of-scope-for-version-1">Out of scope for version 1</h3>
+<ul>
+<li>A dishonest signer.</li>
+<li>An attacker who controls the signer’s machine.</li>
+<li>Flaws in the operating system or the sandbox program.</li>
+<li>Confidentiality. An agent can read all of the project’s data. A <a href="#limits-on-network-access">limit on network access</a> makes a leak less likely, but does not rule one out. Do not use version 1 with data that must stay private.</li>
+<li>Independent proof of when a file existed.</li>
+<li>Projects with more than one signer.</li>
+</ul>
+</section>
+</section>
+<section id="did-we-do-a-good-job" class="level2">
+<h2 class="anchored" data-anchor-id="did-we-do-a-good-job">4. Did we do a good job?</h2>
+<p>We do not know yet. Before each release, we will need to show that the following are true for the parts it includes:</p>
+<ol type="1">
+<li>Every MUST and MUST NOT included in the release has a test.</li>
+<li>Every prevention in section 3 has a test that tries to defeat it, on both macOS and Linux.</li>
+<li>Every detection in section 3 has a test that plants the problem and confirms that <code>exclosure</code> finds it.</li>
+<li>Protected files survive a real session with each supported agent.</li>
+<li>Someone who did not build the project can verify it on a machine without a sandbox.</li>
+</ol>
+<p>We will review this document whenever we support a new agent, project type, or platform, and whenever a protection fails.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/exclosure\.dev");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Made by <a href="https://joebakcoleman.com">Joe Bak-Coleman</a>. Version 0.1.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Code: <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL 3</a>. Documents: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
