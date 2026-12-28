@@ -1,0 +1,14 @@
+name = "reproducibility-r"
+description = "Check whether someone else's R code and data reproduce their results"
+language = "r"
+raw_data = true
+packages = []
+agents_can_write = ["src", "tests", "scratch"]
+restructure = "whole"
+instructions = """
+- Look for the versions that the authors used in `renv.lock`, `DESCRIPTION`, or the output of `sessionInfo()`.
+- Older versions of R drew random numbers and read text columns differently. If the results differ, check whether the authors used a version before 3.6 or 4.0, and report it.
+"""
+
+[folders]
+"src/audit" = "Where each file came from, and what got in the way"

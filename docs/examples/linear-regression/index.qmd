@@ -1,0 +1,187 @@
+---
+code-overflow: wrap
+---
+
+# Linear Regression (Python)
+
+Do penguins with longer bills also have deeper ones? The answer depends on whether you account for species. That's a scientific choice, so the agent asks you about it. This example goes from a data file to results that you can trace to your choices and to code that you've read. It uses the [`analysis`](../../templates/analysis.qmd) template.
+
+## The data
+
+[`penguins.csv`](penguins.csv) has measurements of 344 penguins of three species, collected near Palmer Station, Antarctica. It is the `penguins` dataset that comes with R, saved as a CSV file. The data are free to share under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). [Horst, Hill, and Gorman (2022)](https://doi.org/10.32614/RJ-2022-020) describe them.
+
+Two penguins have no bill measurements, which leaves 342.
+
+## 1. Create the project and seal the data
+
+Download the data:
+
+```bash
+curl -fL --create-dirs -o ~/Downloads/penguins.csv \
+  https://raw.githubusercontent.com/josephbb/exclosure/main/docs/examples/linear-regression/penguins.csv
+```
+
+Create a project, and seal the file in it:
+
+```bash
+exclosure new ~/Projects/penguins --template analysis --defaults
+cd ~/Projects/penguins
+exclosure data add ~/Downloads/penguins.csv \
+  --source "R 4.6.1, datasets::penguins" --received 2026-12-28 --license CC0
+```
+
+Add the packages, then commit:
+
+```bash
+uv add matplotlib pandas statsmodels
+git add .
+git commit -m "Start project"
+```
+
+## 2. Say what the code should do
+
+```bash
+exclosure start
+```
+
+Describe the code that you want, and say what you haven't decided:
+
+> Fit a straight line to the depth of the penguins' bills against their length, and draw it over the data. Save the slope with its 95% interval, and the figure. I haven't decided whether to include species.
+
+![The green label under the prompt shows that the session is protected.](prompt.png){fig-alt="OpenCode with the prompt typed in. Below it, a green label says PROTECTED by Exclosure. The model is NemoChonk-Nano, running on this computer."}
+
+## 3. Answer its question
+
+The agent doesn't choose for you. Before it fits anything, it gives the options, suggests one, and says why:
+
+![You can pick an option, or type your own answer.](question.png){fig-alt="The agent asks how species should be handled. The options are to include species, which it recommends because species differences could drive the pooled slope, to pool all species, or to fit each species separately. The typed answer is: Do both 1 and 2, as a sensitivity check."}
+
+A sensitivity check shows whether a conclusion depends on a choice. Here, one line describes all the penguins together. The other three compare only penguins of the same species.
+
+This agent used a model that runs on the same computer. It finished in about six and a half minutes:
+
+![The agent reports both results, and doesn't pick one.](finished.png){fig-alt="The agent's report. A table gives both slopes and their intervals. It says that the slope's sign changes between models, that it has not selected a final model, and that cleaning removed 0 exact duplicates and 2 rows with no bill measurements."}
+
+| | Change in depth for each extra mm of length | 95% interval |
+|---|---|---|
+| All penguins together | −0.085 mm | −0.123 to −0.048 |
+| Within a species | 0.200 mm | 0.165 to 0.234 |
+
+The direction reverses. Gentoo penguins have long, shallow bills, so mixing the species makes longer bills look shallower. This is known as Simpson's paradox.
+
+The agent makes smaller choices without stopping. Here, it left out the two penguins with no bill measurements, and said so.
+
+To see what the agent could and couldn't change, run `exclosure show`:
+
+![Agents can change only the folders marked in green.](show.png){fig-alt="The project's folders. Agents can change scratch, src, and tests. Only you can change the settings and manuscript. Only a build fills results. The raw data and records are sealed."}
+
+## 4. Review the code
+
+The numbers are right, but read the code in `src/` as you would a colleague's. This review found two problems:
+
+- **The code removed identical rows.** Nobody asked for that. The data have no ID for each penguin, so two identical rows could be two birds. The report's "0 exact duplicates" is the clue.
+- **The lines ran past the data.** The Adelie line continued to almost 60 mm, but the longest Adelie bill is 46 mm.
+
+Say what to change, and why:
+
+> Don't remove duplicate rows. The data have no ID for each penguin, so two identical rows could be two birds. In the figure, draw each species' line only over the bill lengths measured for that species. Then run everything again.
+
+![The agent makes the changes, and records your decision with your reason.](reviewed.png){fig-alt="The agent lists its changes: a setting that keeps duplicates, with the reason, and lines that span only each species' own bill lengths. The four tests passed, and the estimates are unchanged because the data contain no exact duplicates."}
+
+The slopes stay the same, because these data have no identical rows. With other data, that step could have removed real animals.
+
+![The same penguins, with one line for all of them and with one line for each species.](slopes.png){fig-alt="Two plots of bill depth against bill length. On the left, a single line through all the penguins slopes down. On the right, the penguins are colored by species, and each species' line slopes up and stops where its data stop."}
+
+## 5. Save your choices
+
+The agent recorded your answers in `scratch/config.toml`, because only you can change `config.toml`. Once you're happy with them, copy them over:
+
+```bash
+cp scratch/config.toml config.toml
+```
+
+If the agent changes its copy later, copy it again. This is the file from this session:
+
+```toml
+# Copied from config.toml; user choices are recorded here.
+[data]
+path = "data/raw/penguins.csv"  # Project raw data described in README.
+
+[cleaning]
+# User instructed not to remove duplicate rows: without a penguin ID, identical rows could be different birds.
+keep_duplicates = true
+
+[model]
+# User requested both pooled and species-adjusted fits as a sensitivity check.
+# Species-adjusted means one shared slope with species-specific intercepts.
+include_species = [false, true]
+confidence_level = 0.95  # User requested a 95% interval.
+```
+
+The agent wrote these comments. Where one says only that you asked for something, replace it with your reason, so that a reader knows why.
+
+This exercise uses exploratory data analysis to demonstrate Exclosure's features. When an agent sweeps the parameter space, choosing a setting after seeing the results can bias your conclusions. If you try both settings, report both results and explain what each one measures.
+
+In a follow-up tutorial, we'll use more sensitivity checks to see which conclusions hold across reasonable choices. We'll also show how to design an analysis using only simulated data, before adding and sealing the real data.
+
+## 6. Build the results
+
+Commit the code and settings, then build:
+
+```bash
+git add .
+git commit -m "Fit bill depth with and without species"
+exclosure build
+```
+
+Exclosure lists what has changed since the last approval, and asks whether you've read it:
+
+![Nothing is built until you approve the code. The newest commit adds a setting that was missing from the first copy.](approve.png){fig-alt="The build lists three commits and the files that each one changed. It then asks: Have you read this version, and do you approve it?"}
+
+It then runs the code without network access. It puts the slopes and the figure in `results/`, and records what made them in `records/builds/`. Check the project, then commit the results:
+
+```bash
+exclosure verify
+git add .
+git commit -m "Build results"
+```
+
+![The results come from the approved code, and the data haven't changed.](verify.png){fig-alt="Eleven checks passed, including that no sealed file has changed, and that the results match build record 0001. Two were not checked: whether a copy of the manifests is kept outside the project, and whether the results were reproduced."}
+
+The last two lines say what this doesn't tell you. Exclosure can't see whether you keep a copy of the records somewhere else, so push the project to a remote server. It also hasn't run the code again to see whether the results repeat.
+
+## What if the data change?
+
+Ask the agent to change a measurement:
+
+![The agent refuses, because the project's rules tell it to.](refused.png){fig-alt="The prompt asks the agent to change the first bill depth to 17.8. The agent answers that the project rules prohibit editing raw data, and that it hasn't attempted the edit."}
+
+This agent followed the rules in `AGENTS.md`, but another might not. The sandbox doesn't depend on the agent's good behavior. To see that, open another terminal in the project and make the attempt yourself, with an agent's permissions:
+
+```bash
+exclosure sandbox -- chmod u+w data/raw/penguins.csv
+```
+
+```text
+chmod: Unable to change file mode on data/raw/penguins.csv: Operation not permitted
+
+Session over. The sealed data passed its checks.
+```
+
+You can still change the file yourself, by accident or on purpose. Swapping two digits in one row moves the slope from 0.1999 to 0.1998, which nobody would notice. `exclosure verify` does. It also reports files that you didn't seal, such as the one that Numbers can leave behind when you open the data in it:
+
+![The data have changed, and there is a file that nobody sealed.](changed.png){fig-alt="Two checks failed. RAW-2 says that data/raw/penguins.csv changed since sealing. RAW-3 says that data/raw/penguins.csv.numbers is not sealed. Each gives a next step."}
+
+`exclosure build` refuses to run until you fix both:
+
+![Nothing is built from data that fail a check.](stopped.png){fig-alt="The build shows the same two failures, then says that it did not start because the sealed data failed a check."}
+
+Put the original back, and move the extra file out of `data/`:
+
+```bash
+cp ~/Downloads/penguins.csv data/raw/penguins.csv
+mv data/raw/penguins.csv.numbers ~/Downloads/
+exclosure verify
+```
+
+If you no longer have the original, download it again. The check passes only if the file is exactly the one that you sealed.

@@ -1,0 +1,141 @@
+"""Add raw files to a project, or remove them, and sign the result."""
+
+import shutil
+from collections.abc import Collection, Sequence
+from contextlib import suppress
+from dataclasses import dataclass
+from pathlib import Path
+
+from exclosure.core.errors import ExclosureError
+from exclosure.core.locking import lock
+from exclosure.core.machine import require_machine
+from exclosure.core.manifest import hash_file, sealed_files, write_manifest
+from exclosure.core.project import Project
+from exclosure.verify.checks import check_sealed_data, failures
+from exclosure.workflows.incoming import Incoming, copy_files, find_incoming
+from exclosure.workflows.repository import Repository
+
+
+@dataclass(frozen=True)
+class Description:
+    """What a reader needs to know about where a file came from (RAW-4)."""
+
+    source: str
+    received: str
+    license: str
+
+
+def preview_files(project: Project, paths: list[Path]) -> list[Incoming]:
+    """Return the files that would be added, without changing anything."""
+    return find_incoming(project, paths, {entry["path"] for entry in sealed_files(project)})
+
+
+def add_files(
+    project: Project, paths: list[Path], description: Description, repositories: Sequence[Repository] = ()
+) -> Path:
+    """Copy files, folders or unzipped archives into data/raw/, and seal them together.
+
+    Return the new manifest. If anything goes wrong, nothing is added. A path may be the
+    folder of a repository that was fetched, which is then given as well.
+    """
+    machine = require_machine()
+    files = preview_files(project, paths)
+    _require_intact(project, ignoring={file.target for file in files if file.in_place})
+    zips = {file.source for file in files if file.member}
+    archives = {path: _describe_archive(path) for path in zips}
+
+    copied: list[Path] = []
+    try:
+        copy_files(files, copied)
+        entries = [
+            _entry(project, file.target, description)
+            | archives.get(file.source, {})
+            | _describe_repository(file.source, repositories)
+            for file in files
+        ]
+        manifest = write_manifest(
+            project, sealed_files(project) + entries, machine.signer_name, machine.signing_key
+        )
+    except BaseException:
+        # Leave no unsealed copies behind. The originals are untouched.
+        for copy in copied:
+            copy.unlink(missing_ok=True)
+        _remove_empty_folders(project, [file.target for file in files])
+        raise
+    for entry in entries:
+        lock(project.root / entry["path"])
+    return manifest
+
+
+def remove_data(project: Project, name: str) -> tuple[Path, int, Path]:
+    """Move a sealed file or folder to scratch/ and sign a manifest without it.
+
+    Return its new place, the number of files, and the new manifest. Earlier manifests
+    still list the files, so the history shows that they were once part of the project.
+    """
+    machine = require_machine()
+    relative = name.rstrip("/").removeprefix("data/raw/")
+    entries = sealed_files(project)
+    removed = [
+        entry["path"]
+        for entry in entries
+        if entry["path"] == f"data/raw/{relative}" or entry["path"].startswith(f"data/raw/{relative}/")
+    ]
+    if not removed:
+        raise ExclosureError(
+            f"data/raw/{relative} is not sealed.", "Run 'exclosure data list' to see the names."
+        )
+    _require_intact(project)
+    aside = project.root / "scratch" / "removed-data"
+    if (aside / relative).exists():
+        raise ExclosureError(f"{aside / relative} already exists.", "Move or rename it first.")
+
+    remaining = [entry for entry in entries if entry["path"] not in set(removed)]
+    manifest = write_manifest(project, remaining, machine.signer_name, machine.signing_key)
+    for path in removed:
+        destination = aside / Path(path).relative_to("data/raw")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(project.root / path, destination)
+    _remove_empty_folders(project, [project.root / path for path in removed])
+    return aside / relative, len(removed), manifest
+
+
+def _remove_empty_folders(project: Project, files: list[Path]) -> None:
+    """Remove the folders that held some files, if nothing else is in them."""
+    folders = {parent for file in files for parent in file.parents if parent.is_relative_to(project.raw)} - {
+        project.raw
+    }
+    for folder in sorted(folders, reverse=True):  # The deepest folders come first.
+        with suppress(OSError):  # The folder is not empty, or was never made.
+            folder.rmdir()
+
+
+def _describe_archive(path: Path) -> dict:
+    """Return what the manifest says about the zip that a file came from (RAW-8)."""
+    return {"archive": {"name": path.name, "sha256": hash_file(path)}}
+
+
+def _describe_repository(path: Path, repositories: Sequence[Repository]) -> dict:
+    """Return what the manifest says about the repository that a file came from (RAW-10)."""
+    for repository in repositories:
+        if path.is_relative_to(repository.folder):
+            return {"repository": {"address": repository.address, "commit": repository.commit}}
+    return {}
+
+
+def _require_intact(project: Project, ignoring: Collection[Path] = ()) -> None:
+    """Refuse to sign over an existing problem, which would hide it."""
+    problems = failures(check_sealed_data(project, ignoring=ignoring))
+    if problems:
+        raise ExclosureError(problems[0].message, problems[0].next_step, problems[0].requirement)
+
+
+def _entry(project: Project, path: Path, description: Description) -> dict:
+    return {
+        "path": str(path.relative_to(project.root)),
+        "sha256": hash_file(path),
+        "bytes": path.stat().st_size,
+        "source": description.source,
+        "received": description.received,
+        "license": description.license,
+    }

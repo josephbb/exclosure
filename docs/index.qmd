@@ -1,0 +1,88 @@
+---
+pagetitle: "Exclosure: Keeping Science Safe from Agents"
+page-layout: custom
+sidebar: false
+toc: false
+body-classes: home
+---
+
+:::::: {role="main"}
+::: {.opening}
+# Exclosure {.unnumbered .unlisted}
+
+[Keeping Science Safe from Agents]{.tagline}
+
+AI agents can write and test an analysis. They can also drop awkward rows, fill in missing values, or type plausible numbers into a table, and then report that the job is done. Exclosure is a command-line tool and a project standard that keeps the data, the results, and the choices that shape them where agents cannot change them. You can then trace each result to the data as you received them, and to code that you approved.
+
+[[Create your first project](tutorials/first-project.md) [Read the standard](standard.md) [Source code](https://github.com/josephbb/exclosure)]{.links}
+:::
+
+{{< include _plot.md >}}
+
+::: {.ground}
+::: {}
+**Outside, agents work**
+
+`src/` `tests/` `scratch/`
+:::
+
+::: {}
+**Inside, agents can only look**
+
+`data/` `results/` `config.toml`
+:::
+:::
+
+::: {.caption}
+**Figure 1.** In ecology, an exclosure is a fenced plot that keeps grazing animals out, to show what they change. Here, a sandbox is the fence. Agents can see through it, but they cannot reach in.
+:::
+
+## How it works
+
+A project starts from a [template](templates/index.qmd) for your type of work, such as a Bayesian analysis or a simulation.
+
+::: {.steps}
+1. **Seal the data.** Exclosure copies your files into the project, records a hash of each one, and signs the record with your key. A later change to any file fails the check.
+
+   ```bash
+   exclosure data add cats.csv
+   ```
+
+2. **Make the choices.** You decide what to ask, which data to use, and how to analyze them. Record each choice in `config.toml`, with your reason. Agents can read it, but not change it.
+
+3. **Work with an agent.** Tell the agent what the code should do. It writes the code and tries it out, and asks you about any important choice that you haven't made. A sandbox limits what it can change, so nothing depends on the agent following its instructions. Exclosure tests the sandbox before each session.
+
+   ```bash
+   exclosure start
+   ```
+
+4. **Build the results.** You read the code and approve it. Exclosure then runs it in a clean copy, without the agent, and records which data, code, and packages made each result.
+
+   ```bash
+   exclosure build
+   ```
+
+5. **Check them at any time.** This fails if the data, the code, or the results have changed since the build.
+
+   ```bash
+   exclosure verify
+   ```
+:::
+
+## Check someone else's results
+
+Exclosure can also help you find out whether the code that came with a paper still gives the paper's results. It seals the authors' files as you received them. An agent gets a copy to run, and keeps a list of everything that got in the way. You then see each line that it changed, and each number that differs from the original. This works for code in R and Python. [Check whether someone else's results reproduce](how-to/check-reproducibility.md) gives the steps.
+
+## What it does not do
+
+- **It does not judge the science.** Exclosure cannot tell you whether the data were right to begin with, or whether the analysis makes sense. It shows where a result came from, so that you can judge it.
+- **It does not keep data private.** Agents can read everything in the project, and a hosted model receives what its agent reads. Do not use Exclosure with data that must stay private.
+- **It does not stop someone who sets out to deceive.** You hold the key, so Exclosure guards against mistakes, not against you.
+- **It does not check the manuscript yet.** Nothing compares the numbers that you type in a paper with the results.
+
+The [threat model](threat-model.md) explains what can go wrong, which protections exist, and which gaps remain.
+
+## Status
+
+Exclosure is free and open source. This is an early version, tested only on macOS. It works with [OpenCode](https://opencode.ai), and builds projects in Python and R. To try it, [install Exclosure](how-to/install.md).
+::::::

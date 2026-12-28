@@ -1,0 +1,41 @@
+# How Exclosure checks this project. Agents can read this file but not change it.
+# Choices about the science belong in config.toml.
+
+standard = {{ standard_version | tojson }}
+
+[project]
+title = {{ title | tojson }}
+author = {{ author | tojson }}
+template = {{ template | tojson }}
+language = {{ language | tojson }}
+
+# Sealed data are always read-only. With high_security = true, this file, config.toml,
+# AGENTS.md and the manuscript are too, in case a program outside the sandbox changes
+# them by accident. You must then unlock a file each time you edit it.
+[protection]
+high_security = {{ high_security | tojson }}
+
+# Where an agent can write: any of src, tests, and scratch, or nothing if the list is
+# empty. If you change this, change what AGENTS.md says about it too.
+agents_can_write = {{ agents_can_write | tojson }}
+
+# What an agent can reach: "open" (any site), "listed" (only the sites below), or
+# "local" (only this computer). This can only tighten the computer's own setting, which
+# 'exclosure network' shows. With "listed", include the site of the model that you use.
+[network]
+access = {{ network_access | tojson }}
+sites = {{ network_sites | tojson }}
+
+{% if template_restructure -%}
+# How far agents may restructure the original code, which is sealed in data/raw/. With
+# "whole", each file stays whole, and changes only where it must to run. With
+# "reorganize", agents may also split and merge files, once the code runs.
+[original]
+restructure = {{ restructure | tojson }}
+
+{% endif -%}
+# What each folder is for. Agents follow this list. You can change it.
+[structure]
+{%- for folder, use in folders.items() %}
+{{ folder | tojson }} = {{ use | tojson }}
+{%- endfor %}

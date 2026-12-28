@@ -1,0 +1,16 @@
+[project]
+name = "{{ folder_name | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') or 'analysis' }}"
+version = "0.1.0"
+description = {{ title | tojson }}
+requires-python = ">=3.12"
+dependencies = {{ packages | tojson }}
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,54 @@
+{%- set command = "Rscript src/main.R" if language == "r" else "uv run python src/main.py" -%}
+# {{ title }}
+
+**Author:** {{ author }}
+
+## Run the analysis
+
+{% if language == "r" -%}
+You need [R](https://cran.r-project.org). The file `renv.lock` says which version was used. You do not need Exclosure.
+
+To install the packages that the analysis uses, run this in the project folder:
+
+```bash
+Rscript -e 'renv::restore()'
+```
+{%- else -%}
+You need [uv](https://docs.astral.sh/uv/). You do not need Exclosure.
+{%- endif %}
+
+{% if raw_data -%}
+1. Put the raw data in `data/raw/`. The newest file in `records/manifests/` lists each file, its source, and its SHA-256 hash.
+2. Run every stage:
+
+   ```bash
+   {{ command }}
+   ```
+{%- else -%}
+Run every stage:
+
+```bash
+{{ command }}
+```
+{%- endif %}
+
+## Check the project
+
+With Exclosure installed, run `exclosure verify`.
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `src/` | Analysis code. `{{ "main.R" if language == "r" else "main.py" }}` runs everything |
+{%- for folder, use in folders.items() %}
+| `{{ folder }}/` | {{ use }} |
+{%- endfor %}
+| `tests/` | Tests of the code |
+| `scratch/` | Output, notes and settings from trying things out, never evidence |
+{%- if raw_data %}
+| `data/raw/` | Data as received, never edited |
+{%- endif %}
+| `results/` | Results for the paper, made by `exclosure build` |
+| `manuscript/` | Text written by people |
+| `records/` | Signed lists of the sealed data, and records of builds |

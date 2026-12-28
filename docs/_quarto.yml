@@ -1,0 +1,74 @@
+# The project's website. To see it, run: quarto preview docs
+project:
+  type: website
+  output-dir: _site
+  render: ["*.qmd", "templates/*.qmd", "examples/index.qmd", "examples/*/index.qmd", "**/*.md"]
+  pre-render: uv run --quiet python site/describe_templates.py
+  resources: ["CNAME", "site/fonts/*", "examples/*/*.csv"]
+
+website:
+  title: Exclosure
+  description: Keeping science safe from agents
+  site-url: https://exclosure.dev
+  repo-url: https://github.com/josephbb/exclosure
+  search: { location: navbar, type: overlay }
+  navbar:
+    right:
+      - { text: Get started, href: tutorials/first-project.md }
+      - { text: Templates, href: templates/index.qmd }
+      - { text: Examples, href: examples/index.qmd }
+      - { text: Guides, href: how-to/install.md }
+      - { text: Standard, href: standard.md }
+      - { text: Threat model, href: threat-model.md }
+      - { icon: github, href: "https://github.com/josephbb/exclosure", aria-label: Source code on GitHub }
+  sidebar:
+    style: docked
+    contents:
+      - section: Tutorial
+        contents: [tutorials/first-project.md]
+      - section: Templates
+        contents:
+          - text: All templates
+            href: templates/index.qmd
+          - templates/analysis.qmd
+          - templates/r-analysis.qmd
+          - templates/tidyverse.qmd
+          - templates/simulation.qmd
+          - templates/bayes-pymc.qmd
+          - templates/reproducibility-py.qmd
+          - templates/reproducibility-r.qmd
+      - section: Examples
+        contents:
+          - text: All examples
+            href: examples/index.qmd
+          - examples/linear-regression/index.qmd
+      - section: How-to guides
+        contents:
+          - how-to/install.md
+          - how-to/limit-network-access.md
+          - how-to/check-reproducibility.md
+          - how-to/share-a-template.md
+      - section: Reference
+        contents: [standard.md]
+      - section: Explanation
+        contents:
+          - threat-model.md
+          - section: Design decisions
+            contents: decisions/*
+  page-footer:
+    left: "Made by [Joe Bak-Coleman](https://joebakcoleman.com). Version 0.1."
+    right: "Code: [GPL 3](https://www.gnu.org/licenses/gpl-3.0.html). Documents: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
+
+filters: [site/title.lua]
+
+format:
+  html:
+    theme:
+      light: [site/style.scss, site/light.scss]
+      dark: [site/style.scss, site/dark.scss]
+    respect-user-color-scheme: true
+    css: site/fonts.css
+    toc: true
+    toc-depth: 3
+    toc-title: On this page
+    code-copy: true

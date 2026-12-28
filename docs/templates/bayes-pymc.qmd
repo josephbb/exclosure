@@ -1,0 +1,5 @@
+# Bayesian analysis with PyMC
+
+For fitting Bayesian models to collected data. It comes with PyMC and the usual packages for checking and plotting models, and it asks agents to show you what the priors imply before they fit anything.
+
+{{< include _bayes-pymc.md >}}

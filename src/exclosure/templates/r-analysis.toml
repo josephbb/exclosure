@@ -1,0 +1,11 @@
+name = "r-analysis"
+description = "Analysis of data that someone collected, in R"
+language = "r"
+raw_data = true
+packages = ["dplyr", "ggplot2", "readr", "tidyr"]
+agents_can_write = ["src", "tests", "scratch"]
+
+[folders]
+"src/data" = "Read and clean the data"
+"src/models" = "Define and fit the models"
+"src/figures" = "Draw the figures"

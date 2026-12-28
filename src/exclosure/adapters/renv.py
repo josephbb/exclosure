@@ -1,0 +1,101 @@
+"""Install packages for R, and run R code. Only this file knows how renv works.
+
+A project's .Rprofile starts renv whenever R starts in the project folder. renv then
+makes R use only the packages in the project's own library, and R's basic ones. Without
+that, code could use any package that happens to be on the computer.
+"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from functools import cache
+from pathlib import Path
+
+from exclosure.core.errors import ExclosureError
+from exclosure.core.language import Language
+
+# Every project has these: renv itself, a reader for config.toml, and a test tool.
+_ALWAYS = ("renv", "RcppTOML", "testthat")
+_CREATE_PROJECT = Path(__file__).parent / "create_renv_project.R"
+
+
+class R(Language):
+    name = "r"
+    title = "R"
+    # A name only. CRAN lists just the newest version of each package.
+    package_name = re.compile(r"[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]")
+    main_script = "src/main.R"
+    lockfile = "renv.lock"
+    package_sites = ("cloud.r-project.org", "packagemanager.posit.co")
+    installs_when_needed = False
+    agent_settings = {}
+    agent_library = ".renv"
+
+    def lock_command(self, packages: list[str]) -> list[str]:
+        # --vanilla ignores the user's own R settings, which could add other packages.
+        return [str(_find_rscript()), "--vanilla", str(_CREATE_PROJECT), *_ALWAYS, *packages]
+
+    def install_command(self) -> list[str]:
+        # renv updates its own files in the project that it restores. Naming an empty folder
+        # as that project leaves the real one as it is.
+        restore = 'renv::restore(project = tempdir(), lockfile = "renv.lock", prompt = FALSE)'
+        return [str(_find_rscript()), "-e", restore]
+
+    def interpreter(self, library: Path) -> Path:
+        return _find_rscript()
+
+    def settings(self, library: Path, home: Path) -> dict[str, str]:
+        return {
+            "RENV_PATHS_ROOT": str(home / "cache" / "renv"),
+            "RENV_PATHS_LIBRARY": str(library),
+            # renv calls its list of R's basic packages a sandbox. It is not Exclosure's.
+            "RENV_PATHS_SANDBOX": str(home / "cache" / "renv-basic-packages"),
+            # Read-only folders would stop the user from deleting the project.
+            "RENV_SANDBOX_LOCKING_ENABLED": "FALSE",
+            "RENV_CONFIG_SYNCHRONIZED_CHECK": "FALSE",
+            # A helper that renv reaches over the network. In a build, which has no network,
+            # each start of R would wait ten seconds for it.
+            "RENV_WATCHDOG_ENABLED": "FALSE",
+            # The computer may have several copies of R, and their packages differ.
+            "PATH": f"{_find_rscript().parent}{os.pathsep}{os.environ['PATH']}",
+        }
+
+    def shared_files(self, home: Path) -> list[Path]:
+        return [home / "cache" / "renv"]  # A library is made of links to this folder.
+
+    def chosen_packages(self, project: Path) -> list[str]:
+        packages = json.loads((project / self.lockfile).read_text())["Packages"]
+        needed = {
+            entry.split()[0].split("(")[0]
+            for package in packages.values()
+            for kind in ("Depends", "Imports", "LinkingTo")
+            for entry in package.get(kind, [])
+        }
+        return sorted(set(packages) - needed - set(_ALWAYS))
+
+
+@cache
+def _find_rscript() -> Path:
+    """Return the copy of R to use.
+
+    On macOS, R from CRAN can use packages that are ready to run. Other copies, such as
+    those from Nix, must build each package, which is slow and often fails.
+    """
+    folders = os.environ["PATH"].split(os.pathsep)
+    found = [Path(path).resolve() for folder in folders if (path := shutil.which("Rscript", path=folder))]
+    if not found:
+        raise ExclosureError("Cannot find R.", "Install it from https://cran.r-project.org, then try again.")
+    if sys.platform == "darwin":
+        return next((path for path in found if _uses_ready_packages(path)), found[0])
+    return found[0]
+
+
+def _uses_ready_packages(rscript: Path) -> bool:
+    result = subprocess.run(
+        [rscript, "--vanilla", "-e", "cat(.Platform$pkgType)"],
+        capture_output=True, text=True, stdin=subprocess.DEVNULL,
+    )  # fmt: skip
+    return "binary" in result.stdout

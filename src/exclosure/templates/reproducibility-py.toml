@@ -1,0 +1,14 @@
+name = "reproducibility-py"
+description = "Check whether someone else's Python code and data reproduce their results"
+language = "python"
+raw_data = true
+packages = []
+agents_can_write = ["src", "tests", "scratch"]
+restructure = "whole"
+instructions = """
+- Look for the versions that the authors used in `requirements.txt`, `environment.yml`, or a lockfile. If they give none, use the newest versions from the time of the paper, and say so.
+- A notebook may have been run out of order. Compare its saved cell numbers with the order on the page, and report any mismatch.
+"""
+
+[folders]
+"src/audit" = "Where each file came from, and what got in the way"

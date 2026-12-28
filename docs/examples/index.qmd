@@ -1,0 +1,14 @@
+# Examples
+
+## Beginner
+
+```{=html}
+<div class="cards example-cards">
+  <a class="card" href="linear-regression/index.html">
+    <img src="linear-regression/card.png" width="883" height="680"
+         alt="Scatter plot of penguin bill measurements with an upward-sloping line for each species.">
+    <strong>Linear Regression (Python)</strong>
+    <span>See how accounting for penguin species reverses the slope in a linear regression.</span>
+  </a>
+</div>
+```

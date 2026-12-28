@@ -1,0 +1,9 @@
+name = "analysis"
+description = "Analysis of data that someone collected"
+raw_data = true
+packages = []
+agents_can_write = ["src", "tests", "scratch"]
+
+[folders]
+"src/data" = "Read and clean the data"
+"src/figures" = "Draw the figures"

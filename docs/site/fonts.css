@@ -1,0 +1,5 @@
+/* The fonts come with the site, so that readers' browsers contact no one else. */
+@font-face { font-family: Newsreader; src: url(fonts/newsreader-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Source Sans Pro"; src: url(fonts/source-sans-pro-regular.woff) format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Source Sans Pro"; src: url(fonts/source-sans-pro-italic.woff) format("woff"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Source Sans Pro"; src: url(fonts/source-sans-pro-semibold.woff) format("woff"); font-weight: 600; font-display: swap; }

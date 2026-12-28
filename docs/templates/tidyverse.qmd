@@ -1,0 +1,5 @@
+# Data analysis with the tidyverse
+
+For an analysis in R that uses packages from across the tidyverse. Setting it up takes longer than [Data analysis in R](r-analysis.qmd), because it installs many more packages.
+
+{{< include _tidyverse.md >}}

@@ -1,0 +1,17 @@
+name = "bayes-pymc"
+description = "Bayesian analysis of collected data with PyMC"
+raw_data = true
+packages = ["arviz", "matplotlib", "numpy", "pandas", "pymc", "scipy", "seaborn"]
+agents_can_write = ["src", "tests", "scratch"]
+instructions = """
+- Before you fit a model, draw data from its priors. Show the user what the priors imply.
+- For every fit, report divergences, R-hat, and effective sample sizes, even when they look fine.
+- After a fit, plot data drawn from the model beside the real data. The user judges whether the model fits.
+- Use the priors and the likelihood that the user chose. If the user changes one, compare the results with those from before.
+"""
+
+[folders]
+"src/data" = "Read and clean the data"
+"src/models" = "Define and fit the models"
+"src/simulation" = "Simulate data to check the models"
+"src/figures" = "Draw the figures"

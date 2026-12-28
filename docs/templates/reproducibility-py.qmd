@@ -1,0 +1,5 @@
+# Reproducibility check in Python
+
+For finding out whether the Python code and data that came with a paper still give its results. Exclosure seals the authors' files, and an agent runs a copy. For the steps, see [Check whether someone else's results reproduce](../how-to/check-reproducibility.md).
+
+{{< include _reproducibility-py.md >}}

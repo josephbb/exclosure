@@ -1,0 +1,10 @@
+# The choices that shape this analysis. Agents can read this file but not change it.
+#
+# Write your choices here, each with your reason in a comment. An agent asks you about
+# any important ones that are missing, and records your answers in scratch/config.toml.
+# Copy them here.
+#
+# For example:
+#
+# [cleaning]
+# max_age = 90        # The codebook flags higher values as errors.

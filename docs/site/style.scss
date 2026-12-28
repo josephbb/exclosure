@@ -1,0 +1,85 @@
+/*-- scss:defaults --*/
+$font-family-sans-serif: "Source Sans Pro", "Segoe UI", system-ui, sans-serif;
+$font-family-monospace: ui-monospace, Menlo, Consolas, monospace;
+$headings-font-family: Newsreader, "Iowan Old Style", Palatino, Georgia, serif;
+$headings-font-weight: 500;
+$font-size-root: 17px;
+$navbar-bg: $body-bg;
+$navbar-fg: $body-color;
+$navbar-hl: $link-color;
+$footer-bg: $body-bg;
+$footer-fg: $quiet;
+$sidebar-bg: $body-bg;
+$sidebar-fg: $quiet;
+$sidebar-hl: $link-color;
+$code-bg: $panel;
+$code-color: $body-color;
+$code-block-bg: $panel;
+$border-color: $line;
+$toc-color: $link-color;
+$border-radius: 2px;
+
+/*-- scss:rules --*/
+a { text-underline-offset: 0.19em; }
+h2, h2.anchored { border-bottom: 0; margin-top: 2.6rem; font-size: 1.65rem; }
+h3 { font-size: 1.25rem; }
+h1, h1.title { font-size: 2.3rem; line-height: 1.12; text-wrap: balance; }
+.navbar { border-bottom: 1px solid $line; }
+// Quarto marks the first link on every page that has the side menu.
+.navbar .nav-link.active:not(:hover) { color: $body-color; }
+.navbar-title { font: 500 1.4rem $headings-font-family; }
+.nav-footer { border-top: 1px solid $line; font-size: 0.9rem; }
+.sidebar-navigation, #TOC { font-size: 0.92rem; }
+
+/* A wide table scrolls by itself, so that the page never does. */
+main table.table { display: block; overflow-x: auto; font-size: 0.95rem; border: 0; }
+main table.table code { white-space: nowrap; }
+.table > :not(caption) > * > * { padding-inline: 0 1.4rem; background: none; border-color: $line; }
+@media (max-width: 600px) {
+  main table.table { font-size: 0.85rem; }
+  main table.table code:not(.sourceCode) { white-space: normal; overflow-wrap: anywhere; font-size: 0.8em; padding: 0; background: none; }
+  .table > :not(caption) > * > * { padding-inline: 0 0.7rem; }
+}
+.table > thead > tr > th { font-weight: 600; border-bottom: 1px solid $body-color; }
+
+/* Template and example galleries. */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.cards .card { padding: 1.1rem 1.2rem; gap: 0.45rem; background: none; border: 1px solid $line; color: $body-color; text-decoration: none; }
+.cards .card:hover, .cards .card:focus-visible { border-color: $link-color; }
+.cards strong { font: 500 1.25rem/1.2 $headings-font-family; color: $link-color; }
+.cards span { line-height: 1.4; }
+.cards small { margin-top: auto; padding-top: 0.4rem; color: $quiet; }
+.cards code { background: none; padding: 0; color: inherit; }
+.example-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.example-cards img { display: block; width: 100%; height: auto; }
+
+/* The home page. */
+.home [role=main] > section, .caption { max-width: 47rem; margin-inline: auto; padding-inline: 1.25rem; }
+.home [role=main] > .opening { padding-top: clamp(1.8rem, 5vw, 3.6rem); }
+.home [role=main] > section:last-child { padding-bottom: 3rem; }
+.opening h1 { font-size: clamp(2.9rem, 8vw, 4.3rem); line-height: 1; margin: 0; }
+.opening .tagline { font: 400 clamp(1.3rem, 3.6vw, 1.75rem) / 1.25 $headings-font-family; color: $link-color; margin: 0.6rem 0 1.5rem; }
+.opening .links a { display: inline-block; margin-right: 1.6rem; padding-block: 0.5rem; font-weight: 600; }
+
+.plot { display: block; width: 100%; height: max(190px, 15vw); fill: none; stroke-linecap: round; }
+.plot .short, .plot .tall { stroke: $grass; stroke-width: 1.5; }
+.plot .far { stroke: $grass-far; }
+.plot .flower { fill: $flower; }
+.plot .wire { stroke: $quiet; stroke-width: 1.3; }
+.plot .post { stroke: $quiet; stroke-width: 7; stroke-linecap: butt; }
+.plot .wool { fill: $wool; stroke: $soil; stroke-width: 2; }
+.plot .head { fill: $head; stroke: $body-bg; stroke-width: 1; }
+.plot .legs { stroke: $quiet; stroke-width: 4; }
+
+.ground { display: grid; grid-template-columns: 1fr 1fr; background: $soil; color: #f8fcfc; }
+.ground > div { padding: 1.1rem 1.25rem 1.3rem; max-width: 23.5rem; }
+.ground > div:first-child { justify-self: end; width: 100%; }
+.ground p { margin: 0; line-height: 1.45; }
+.ground strong { font: 500 1.2rem $headings-font-family; }
+.ground p code:not(.sourceCode) { background: none; color: #cfe3e1; padding: 0 0.7rem 0 0; }
+.caption { color: $quiet; font-size: 0.95rem; padding-top: 0.9rem; }
+
+.steps ol { list-style: none; padding: 0; counter-reset: step; }
+.steps li { counter-increment: step; position: relative; padding: 0 0 1.3rem 2.8rem; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -0.2rem; font: 400 1.7rem $headings-font-family; color: $link-color; }
+.steps p { margin-bottom: 0.4rem; }

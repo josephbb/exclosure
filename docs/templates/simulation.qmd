@@ -1,0 +1,5 @@
+# Simulation study
+
+For studying a model with data that the code generates. There is no raw data to seal. Simulated data stay in a folder of their own, so that nobody mistakes them for observations.
+
+{{< include _simulation.md >}}

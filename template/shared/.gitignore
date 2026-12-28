@@ -1,0 +1,29 @@
+# Raw data stays out of Git by default, because its terms may not allow sharing.
+# The signed manifests in records/ say exactly which files belong here.
+data/raw/
+
+.venv/
+scratch/.venv/
+scratch/removed-data/
+__pycache__/
+.pytest_cache/
+scratch/.renv/
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+
+# Temporary files that programs create again when they need them
+scratch/*cache*/
+*.pyc
+
+# Files that TeX creates while building the paper
+manuscript/*.aux
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.fdb_latexmk
+manuscript/*.fls
+manuscript/*.log
+manuscript/*.out
+manuscript/*.synctex.gz
+manuscript/*.toc

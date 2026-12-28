@@ -1,0 +1,5 @@
+# Templates
+
+A template sets up the folders, packages, and limits for one type of project. Choose the one closest to your work. You can change its folders, packages, and limits later, or [make a template of your own](../how-to/share-a-template.md).
+
+{{< include _gallery.md >}}

@@ -1,0 +1,31 @@
+[project]
+name = "exclosure"
+version = "0.1.0"
+description = "Keep raw data out of reach while AI agents help with the analysis"
+authors = [{ name = "Joe Bak-Coleman" }]
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = ["copier>=9.4"]
+
+[project.scripts]
+exclosure = "exclosure.cli:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/exclosure"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"copier.yml" = "exclosure/_template/copier.yml"
+"template" = "exclosure/_template/template"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "--import-mode=importlib"

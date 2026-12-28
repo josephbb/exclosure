@@ -1,0 +1,9 @@
+# Data analysis in Python
+
+For an analysis of data that you or someone else collected. It starts with no packages, so you add only what the analysis needs. For Bayesian models, start from [Bayesian analysis with PyMC](bayes-pymc.qmd) instead.
+
+{{< include _analysis.md >}}
+
+## Example
+
+[Linear Regression (Python)](../examples/linear-regression/index.qmd) takes this template from a data file to a figure.

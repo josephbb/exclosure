@@ -1,0 +1,11 @@
+name = "tidyverse"
+description = "Analysis of collected data in R, with the full tidyverse"
+language = "r"
+raw_data = true
+packages = ["tidyverse"]
+agents_can_write = ["src", "tests", "scratch"]
+
+[folders]
+"src/data" = "Read and clean the data"
+"src/models" = "Define and fit the models"
+"src/figures" = "Draw the figures"

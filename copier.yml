@@ -1,0 +1,74 @@
+# Questions for a new project. Copier skips any question that is already answered.
+_subdirectory: template
+
+title:
+  type: str
+  help: Title of the project
+  default: "{{ folder_name | default('My project') }}"
+
+author:
+  type: str
+  help: Author
+  default: Unknown
+
+folder_name:
+  type: str
+  when: false
+
+standard_version:
+  type: str
+  when: false
+
+template:
+  type: str
+  when: false
+
+folders:
+  type: yaml
+  when: false
+
+raw_data:
+  type: bool
+  when: false
+
+packages:
+  type: yaml
+  when: false
+
+high_security:
+  type: bool
+  when: false
+
+network_access:
+  type: str
+  when: false
+
+network_sites:
+  type: yaml
+  when: false
+
+instructions:
+  type: str
+  when: false
+
+language:
+  type: str
+  when: false
+
+agents_can_write:
+  type: yaml
+  when: false
+
+template_restructure:
+  type: str
+  when: false
+
+# Asked only by a template for checking someone else's work.
+restructure:
+  type: str
+  help: How far may agents restructure the original code?
+  choices:
+    Keep each file whole, and change only what stops it running: whole
+    Also split and merge files, once the code runs: reorganize
+  default: "{{ template_restructure or 'whole' }}"
+  when: "{{ template_restructure != '' }}"

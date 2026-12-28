@@ -1,0 +1,15 @@
+name = "simulation"
+description = "Simulation study with no collected data"
+raw_data = false
+packages = ["matplotlib", "numpy", "pandas", "scipy", "seaborn"]
+agents_can_write = ["src", "tests", "scratch"]
+instructions = """
+- Read the random seed from the settings, and use it in every simulation.
+- Show how much the results change between seeds, and how many runs each result comes from.
+- Check a simulation against a case whose answer you can work out by hand.
+"""
+
+[folders]
+"src/models" = "Define the models to simulate"
+"src/simulation" = "Run the simulations"
+"src/figures" = "Draw the figures"
