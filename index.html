@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c9524a86c904ce1384ba0b661e34084c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-7d4ec80df785345d8efcc5b50f432863.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-80a64ba3c6550ac34f7e07e84fdc4725.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-7d4ec80df785345d8efcc5b50f432863.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-f8ad80405950a380991da53fb1dec314.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-e78dcecdc09f2eb05a254071c63f2f0d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-f8ad80405950a380991da53fb1dec314.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -347,6 +347,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="exclosure" class="level1 unnumbered unlisted opening">
 <h1 class="unnumbered unlisted">Exclosure</h1>
 <p><span class="tagline">Keeping Science Safe from Agents</span></p>
+<div class="notice" role="note">
+<p><strong>Exclosure is experimental. Do not use it with sensitive data.</strong></p>
+<p>It is new, it has been tested on few computers, and its protections may have gaps. Agents can read everything in a project, and a hosted model receives what its agent reads.</p>
+</div>
 <p>AI agents can write and test an analysis. They can also drop awkward rows, fill in missing values, or type plausible numbers into a table, and then report that the job is done. Exclosure is a command-line tool and a project standard that keeps the data, the results, and the choices that shape them where agents cannot change them. You can then trace each result to the data as you received them, and to code that you approved.</p>
 <p><span class="links"><a href="./tutorials/first-project.html">Create your first project</a> <a href="https://github.com/josephbb/exclosure">Source code</a></span></p>
 </section>
