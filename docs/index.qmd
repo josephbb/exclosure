@@ -12,6 +12,12 @@ body-classes: home
 
 [Keeping Science Safe from Agents]{.tagline}
 
+::: {.notice role="note"}
+**Exclosure is experimental. Do not use it with sensitive data.**
+
+It is new, it has been tested on few computers, and its protections may have gaps. Agents can read everything in a project, and a hosted model receives what its agent reads.
+:::
+
 AI agents can write and test an analysis. They can also drop awkward rows, fill in missing values, or type plausible numbers into a table, and then report that the job is done. Exclosure is a command-line tool and a project standard that keeps the data, the results, and the choices that shape them where agents cannot change them. You can then trace each result to the data as you received them, and to code that you approved.
 
 [[Create your first project](tutorials/first-project.md) [Source code](https://github.com/josephbb/exclosure)]{.links}

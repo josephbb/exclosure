@@ -59,6 +59,9 @@ main table.table code { white-space: nowrap; }
 .home [role=main] > section:last-child { padding-bottom: 3rem; }
 .opening h1 { font-size: clamp(2.9rem, 8vw, 4.3rem); line-height: 1; margin: 0; }
 .opening .tagline { font: 400 clamp(1.3rem, 3.6vw, 1.75rem) / 1.25 $headings-font-family; color: $link-color; margin: 0.6rem 0 1.5rem; }
+.opening .notice { background: $notice; border-left: 5px solid $flower; padding: 1rem 1.2rem; margin-bottom: 1.6rem; }
+.opening .notice p { margin: 0; }
+.opening .notice p:first-child { font-size: 1.25rem; line-height: 1.3; margin-bottom: 0.35rem; }
 .opening .links a { display: inline-block; margin-right: 1.6rem; padding-block: 0.5rem; font-weight: 600; }
 
 .plot { display: block; width: 100%; height: max(190px, 15vw); fill: none; stroke-linecap: round; }

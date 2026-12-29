@@ -1,5 +1,8 @@
 # Exclosure
 
+> [!WARNING]
+> **Exclosure is experimental. Do not use it with sensitive data.** It is new, it has been tested on few computers, and its protections may have gaps. Agents can read everything in a project, and a hosted model receives what its agent reads.
+
 Exclosure lets AI agents help with an analysis while keeping the raw data out of their reach. It seals data with signed hashes, runs agents in a sandbox, and checks that nothing has changed.
 
 ## Install
