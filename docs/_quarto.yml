@@ -2,7 +2,16 @@
 project:
   type: website
   output-dir: _site
-  render: ["*.qmd", "templates/*.qmd", "examples/index.qmd", "examples/*/index.qmd", "**/*.md"]
+  # The standard and the threat model are off the site until their author has reviewed them. To
+  # put one back, take out its "!" entry below, and add the page to the navbar and the sidebar.
+  render:
+    - "*.qmd"
+    - "templates/*.qmd"
+    - "examples/index.qmd"
+    - "examples/*/index.qmd"
+    - "**/*.md"
+    - "!standard.md"
+    - "!threat-model.md"
   pre-render: uv run --quiet python site/describe_templates.py
   resources: ["CNAME", "site/fonts/*", "examples/*/*.csv"]
 
@@ -18,8 +27,6 @@ website:
       - { text: Templates, href: templates/index.qmd }
       - { text: Examples, href: examples/index.qmd }
       - { text: Guides, href: how-to/install.md }
-      - { text: Standard, href: standard.md }
-      - { text: Threat model, href: threat-model.md }
       - { icon: github, href: "https://github.com/josephbb/exclosure", aria-label: Source code on GitHub }
   sidebar:
     style: docked
@@ -48,11 +55,8 @@ website:
           - how-to/limit-network-access.md
           - how-to/check-reproducibility.md
           - how-to/share-a-template.md
-      - section: Reference
-        contents: [standard.md]
       - section: Explanation
         contents:
-          - threat-model.md
           - section: Design decisions
             contents: decisions/*
   page-footer:

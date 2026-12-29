@@ -46,4 +46,4 @@ A project can only tighten the computer's limit. If both list sites, agents can 
 - Exclosure installs the project's packages before a limited session starts, because the agent may be unable to. To add one, see [Add a package](../tutorials/first-project.md#add-a-package), then start a new session.
 - `exclosure run` has the same limit, because an agent may have written the code. `exclosure build` never has network access.
 
-Data can still leave in [a few ways](../threat-model.md#limits-on-network-access), such as through a hosted model.
+Data can still leave in a few ways, such as through a hosted model.
