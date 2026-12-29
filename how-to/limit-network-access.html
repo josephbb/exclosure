@@ -320,14 +320,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="nav-link" href="../how-to/install.html"> 
 <span class="menu-text">Guides</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../standard.html"> 
-<span class="menu-text">Standard</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../threat-model.html"> 
-<span class="menu-text">Threat model</span></a>
-  </li>  
   <li class="nav-item compact">
     <a class="nav-link" href="https://github.com/josephbb/exclosure"> <i class="bi bi-github" role="img" aria-label="Source code on GitHub">
 </i> 
@@ -494,44 +486,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
- <span class="menu-text">Reference</span></a>
+ <span class="menu-text">Explanation</span></a>
           <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../standard.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Exclosure project standard</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
- <span class="menu-text">Explanation</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../threat-model.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Exclosure threat model</span></a>
-  </div>
-</li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
  <span class="menu-text">Design decisions</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../decisions/0001-approve-code-with-signed-git-tags.html" class="sidebar-item-text sidebar-link">
@@ -688,7 +657,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Exclosure installs the project’s packages before a limited session starts, because the agent may be unable to. To add one, see <a href="../tutorials/first-project.html#add-a-package">Add a package</a>, then start a new session.</li>
 <li><code>exclosure run</code> has the same limit, because an agent may have written the code. <code>exclosure build</code> never has network access.</li>
 </ul>
-<p>Data can still leave in <a href="../threat-model.html#limits-on-network-access">a few ways</a>, such as through a hosted model.</p>
+<p>Data can still leave in a few ways, such as through a hosted model.</p>
 
 
 </section>
