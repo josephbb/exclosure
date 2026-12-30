@@ -1,0 +1,10 @@
+#!/bin/sh
+# Git runs this before each push, after: git config core.hooksPath hooks
+#
+# It gets the name of the remote, and a line for each branch: its name here, its commit, and the
+# same two on the remote. Someone can push a branch other than the current one, so check each.
+set -eu
+[ "$1" = github ] || exit 0 # Other remotes are not public.
+while read -r _ commit _; do
+    case "$commit" in *[!0]*) ./check.sh "$commit" </dev/null ;; esac # Only zeros means a deletion.
+done

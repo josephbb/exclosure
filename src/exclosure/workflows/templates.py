@@ -126,7 +126,8 @@ def _download(address: str) -> bytes:
     if urlsplit(address).scheme != "https":
         raise ExclosureError(f"{address} is not a secure address.", "Use one that starts with https://.")
     try:
-        with urlopen(address, timeout=30) as response:
+        # The check above allows only https.
+        with urlopen(address, timeout=30) as response:  # noqa: S310  # nosec B310
             if urlsplit(response.url).scheme != "https":
                 raise ExclosureError(
                     f"{address} leads to an address that is not secure.", "Use another source."

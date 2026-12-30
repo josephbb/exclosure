@@ -12,7 +12,7 @@ dependencies = ["copier>=9.4"]
 exclosure = "exclosure.cli:main"
 
 [dependency-groups]
-dev = ["pytest"]
+dev = ["bandit", "pytest", "ruff"]
 
 [build-system]
 requires = ["hatchling"]
@@ -29,3 +29,19 @@ packages = ["src/exclosure"]
 testpaths = ["tests"]
 pythonpath = ["tests"]
 addopts = "--import-mode=importlib"
+
+# check.sh runs both of these. Exclosure's purpose is to run other programs, so the rules that
+# question each such call are off. The rules against giving a command to a shell stay on.
+[tool.ruff.lint]
+select = ["B", "E", "F", "S", "UP", "W"]
+ignore = ["E501", "S603", "S607"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["exclosure.core.limits.Limits", "exclosure.core.network.Network"]
+
+[tool.ruff.lint.per-file-ignores]
+"docs/site/draw_plot.py" = ["S311"] # Its random points are only a drawing.
+"{tests,template}/**" = ["S"]
+
+[tool.bandit]
+skips = ["B404", "B603", "B607"]

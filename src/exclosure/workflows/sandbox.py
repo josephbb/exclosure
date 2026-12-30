@@ -33,6 +33,9 @@ _PASSED_ON = (
     "SSL_CERT_FILE", "NIX_SSL_CERT_FILE", "LC_*",
 )  # fmt: skip
 
+# The path of a socket can have only about 100 characters. The folders in here get random names.
+_SHORT_FOLDER = "/tmp"  # noqa: S108  # nosec B108
+
 # The sandbox refuses a connection at once, so waiting this long means that it did not.
 _SECONDS_TO_CONNECT = 5
 
@@ -87,9 +90,8 @@ def open_sandbox(
     sessions_folder().mkdir(parents=True, exist_ok=True)
     with (
         tempfile.TemporaryDirectory(prefix="session-", dir=sessions_folder()) as folder,
-        # The program's own temporary folder is the only place where it can use local sockets. It
-        # is in /tmp, because the path of a socket can have only about 100 characters.
-        tempfile.TemporaryDirectory(prefix="exclosure-", dir="/tmp", ignore_cleanup_errors=True) as sockets,
+        # The program's own temporary folder is the only place where it can use local sockets.
+        tempfile.TemporaryDirectory(prefix="exclosure-", dir=_SHORT_FOLDER, ignore_cleanup_errors=True) as sockets,
     ):
         profile, temporary = Path(folder) / "profile.json", Path(sockets).resolve()
         variables = {**_home_settings(home), **_temporary_settings(temporary), **settings}
