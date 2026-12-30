@@ -13,6 +13,7 @@ from exclosure.core.errors import ExclosureError
 from exclosure.core.project import AGENT_WRITABLE
 from exclosure.core.templates import all_templates, find_template, parse_template, template_path
 from exclosure.verify.checks import check_project, failures
+from exclosure.workflows.approve import require_decided
 from exclosure.workflows.new import create_project
 from exclosure.workflows.templates import (
     fetch_templates,
@@ -297,6 +298,60 @@ def test_tpl_4_instructions_are_shown_before_saving(home):
     declined = subprocess.run(command, input="no\n", capture_output=True, text=True)
     assert "Use the survey weights." in declined.stdout and "only this computer" in declined.stdout
     assert not template_path("survey").exists()
+
+
+WITH_SETTINGS = b"""name = "survey"
+description = "Survey analysis"
+settings = '''
+[cleaning]
+# A note.
+max_age = 90    # DECIDE: the oldest age to believe. {{ 7 * 7 }}
+'''
+"""
+
+
+@pytest.mark.parametrize(
+    "setting", ["max_age = 90", "max_age = 90  # The usual value.", 'text = """DECIDE\nmax_age = 90"""']
+)
+def test_tpl_6_a_template_cannot_make_a_choice(setting):
+    content = f'name = "x"\ndescription = "x"\nsettings = {json.dumps(setting)}\n'
+    with pytest.raises(ExclosureError) as caught:
+        parse_template(content.encode(), "x")
+    assert caught.value.requirement == "TPL-6"
+
+
+def test_tpl_7_settings_cannot_hide_text():
+    content = 'name = "x"\ndescription = "x"\nsettings = "a = 1 # DECIDE \\u202e"\n'
+    with pytest.raises(ExclosureError) as caught:
+        parse_template(content.encode(), "x")
+    assert caught.value.requirement == "TPL-7"
+
+
+def test_settings_must_be_valid():
+    content = 'name = "x"\ndescription = "x"\nsettings = "a = # DECIDE"\n'
+    with pytest.raises(ExclosureError, match="not valid TOML"):
+        parse_template(content.encode(), "x")
+
+
+def test_a_project_starts_with_settings_to_decide_and_does_not_pass_them_on(home):
+    template = parse_template(WITH_SETTINGS, "x")
+    assert parse_template(template.to_toml().encode(), "x") == template
+    project = create_project(home / "p", None, ask=False, template=template)
+    text = (project.root / "config.toml").read_text()
+    assert tomllib.loads(text) == {"cleaning": {"max_age": 90}}
+    assert "# DECIDE: the oldest age to believe. {{ 7 * 7 }}" in text
+    with pytest.raises(ExclosureError) as caught:
+        require_decided(project)
+    assert caught.value.requirement == "CFG-6"
+    assert template_from_project(project, "copy", "x").settings == ""
+
+
+def test_tpl_4_settings_are_shown_before_saving(home):
+    source = home / "x.toml"
+    source.write_bytes(WITH_SETTINGS)
+    command = [sys.executable, "-m", "exclosure.cli", "template", "download", source]
+    shown = subprocess.run(command, input="no\n", capture_output=True, text=True).stdout
+    assert "DECIDE: the oldest age to believe." in shown
 
 
 def test_quotes_and_backslashes_in_instructions_survive():

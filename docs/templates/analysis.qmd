@@ -1,4 +1,4 @@
-# Data analysis in Python
+# Data analysis in Python {.human-tested}
 
 For an analysis of data that you or someone else collected. It starts with no packages, so you add only what the analysis needs. For Bayesian models, start from [Bayesian analysis with PyMC](bayes-pymc.qmd) instead.
 

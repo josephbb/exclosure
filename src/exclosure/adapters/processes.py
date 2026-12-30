@@ -29,9 +29,9 @@ class Process:
 def running_processes() -> dict[int, Process]:
     """Return the running programs by process ID."""
     # The program and the command can both contain spaces, so each needs its own call.
-    commands = dict(_split(line, 1) for line in _ps("pid=,command="))
+    commands = dict(_split(line, 1) for line in _ps("pid", "command"))
     found = {}
-    for line in _ps("pid=,ppid=,lstart=,comm="):
+    for line in _ps("pid", "ppid", "lstart", "comm"):
         number, parent, *date, program = _split(line, 7)
         if number in commands:  # It may have ended between the two calls.
             started = datetime.strptime(" ".join(date), "%a %b %d %H:%M:%S %Y")
@@ -51,6 +51,8 @@ def with_descendants(number: int, processes: dict[int, Process]) -> list[int]:
 
 def working_folder(process: Process) -> Path | None:
     """Return the folder that a program works in, if this computer tells us."""
+    with suppress(OSError):
+        return Path(f"/proc/{process.id}/cwd").readlink()  # Only Linux has this.
     try:
         result = subprocess.run(
             ["lsof", "-a", "-d", "cwd", "-p", str(process.id), "-Fn"],
@@ -66,10 +68,12 @@ def _split(line: str, times: int) -> list[str]:
     return line.split(None, times)
 
 
-def _ps(columns: str) -> list[str]:
+def _ps(*columns: str) -> list[str]:
+    # Each column needs its own -o. In "pid=,comm=", Linux takes all that follows the first = as a title.
+    options = [option for column in columns for option in ("-o", f"{column}=")]
     try:
         result = subprocess.run(
-            ["ps", "-axww", "-o", columns],
+            ["ps", "-axww", *options],
             capture_output=True, text=True, stdin=subprocess.DEVNULL,
             env={**os.environ, "LC_ALL": "C"},  # Gives dates in English.
         )  # fmt: skip
@@ -82,7 +86,7 @@ def _ps(columns: str) -> list[str]:
             "AGT-13",
         )
     # A program that is ending can have no command, and then its line is too short.
-    needed = 2 if columns.count(",") == 1 else 8
+    needed = len(columns) + (4 if "lstart" in columns else 0)  # A date has five words.
     return [line for line in result.stdout.splitlines() if len(line.split()) >= needed]
 
 

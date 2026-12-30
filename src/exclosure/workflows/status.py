@@ -3,9 +3,9 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from exclosure.adapters import nono
+from exclosure.adapters import nono_records
 from exclosure.adapters.processes import Process, running_processes, with_descendants, working_folder
-from exclosure.core.machine import sessions_folder
+from exclosure.core.machine import history_folder, sessions_folder
 
 # Agents that people run in a terminal. An agent with another name is not found.
 _AGENT_PROGRAMS = {"opencode", "opencode-cli", "claude", "codex"}
@@ -31,24 +31,28 @@ def running_sessions() -> list[Session]:
     """Return the protected sessions, then the agents outside the sandbox."""
     processes = running_processes()
     protected = {
-        number for number, process in processes.items() if nono.is_sandbox(process.command, sessions_folder())
+        number: folder
+        for store in (history_folder(), None)
+        for number, folder in nono_records.running_sandboxes(store, sessions_folder()).items()
+        if number in processes
     }
     agents = {number for number, process in processes.items() if process.program in _AGENT_PROGRAMS}
     sessions = [
         Session(
             processes[number],
-            working_folder(processes[number]),
+            folder,
             protected=True,
             # When Exclosure ends before its session does, process 1 adopts the session.
             watched=processes[number].parent != 1,
             process_ids=tuple(with_descendants(number, processes)),
         )
-        for number in sorted(protected)
+        for number, folder in sorted(protected.items())
     ]
     outside = [
         Session(processes[number], working_folder(processes[number]), protected=False)
         for number in sorted(agents)
-        if not _ancestors(number, processes) & protected and not _is_helper(processes[number], processes)
+        if not _ancestors(number, processes) & protected.keys()
+        and not _is_helper(processes[number], processes)
     ]
     return sessions + outside
 

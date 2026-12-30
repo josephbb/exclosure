@@ -1,0 +1,162 @@
+# Data from an API (Python)
+
+How much of a journal can anyone read for free, and has that changed? The data come from [OpenAlex](https://openalex.org), a free index of research papers, and only a script can fetch them. In this example, an agent writes that script. You read and approve it. Exclosure then runs it, adds your API key, and seals what it downloads. The analysis uses only the sealed files.
+
+It uses the [`api-data`](../../templates/api-data.qmd) template. If you're new to Exclosure, start with [Linear Regression (Python)](../linear-regression/index.qmd).
+
+## The question
+
+We look at *Ecology Letters* from 2010 to 2025. OpenAlex sorts the articles that are free to read into kinds:
+
+| Kind | What it means |
+|---|---|
+| Hybrid | Free from the publisher under an open license, in a journal that also charges readers |
+| Bronze | Free on the publisher's site, but with no open license |
+| Green | Not free from the publisher, but there is a free copy in a repository |
+
+Which of these count is a scientific choice, so the agent asks you about it.
+
+[Piwowar et al. (2018)](https://doi.org/10.7717/peerj.4375) measured the growth of open access across all fields, and these kinds follow theirs. [Priem, Piwowar, and Orr (2022)](https://doi.org/10.48550/arXiv.2205.01833) describe OpenAlex. Its data are free to share under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+## 1. Create the project
+
+```bash
+exclosure new ~/Projects/open-access --template api-data --defaults
+cd ~/Projects/open-access
+```
+
+## 2. Choose what to download
+
+What you download decides what you can conclude, so it's your choice. The template starts `config.toml` with settings marked `DECIDE`. Replace them with your own, and give your reasons:
+
+```toml
+[download]
+source = "api.openalex.org"    # Free, and it covers the whole period.
+journal = "1461-023X"          # Ecology Letters. We study one journal in depth.
+years = [2010, 2025]           # Whole years only, and 2026 is not over.
+```
+
+The journal's number is its ISSN.
+
+## 3. Set up your API key
+
+Without a key, OpenAlex answers a few requests a day, and only if the script asks for pages by number. It refuses its other way, a cursor. A [free key](https://openalex.org/settings/api-key) allows more, and both ways. Neither the agent nor its script ever sees the key. Tell Exclosure which site it's for, and how to get it:
+
+```bash
+exclosure key add openalex api.openalex.org --parameter api_key --command 'cat ~/.secrets/openalex'
+```
+
+Your key may be somewhere else, such as in a password manager. [Download data with a script](../../how-to/download-data.md#set-up-an-api-key-if-you-need-one) lists other commands.
+
+Which key you use doesn't affect the results, so it doesn't belong in `config.toml`. Give its name in `exclosure.toml`, which holds the project's setup:
+
+```toml
+[download]
+key = "openalex"
+```
+
+Commit the project:
+
+```bash
+git add .
+git commit -m "Start project"
+```
+
+## 4. Have the script written
+
+```bash
+exclosure start
+```
+
+> Write a script in src/download/ that downloads the articles that config.toml describes from OpenAlex. Save them as you receive them, and don't clean them. Try it in scratch/.
+
+OpenAlex lists 3,193 works in the journal for these years, but marks only 2,502 of them as articles. Most of the others are reviews. Which to count is a scientific choice, so the agent asks:
+
+<!-- SCREENSHOT works.png: the agent's question about which works to count. -->
+
+We count only articles. Add the choice to `config.toml`, with your reason:
+
+```toml
+type = "article"               # Original research. Leaves out reviews, covers and corrections.
+```
+
+The agent then tries the script. Its copy goes to `scratch/`, so it's only a trial:
+
+<!-- SCREENSHOT script-report.png: the agent's report on its trial download. -->
+
+## 5. Read the script
+
+Read `src/download/` before you approve it. Check four things:
+
+- **It contacts only OpenAlex.** The one address in it should be `api.openalex.org`.
+- **It never mentions a key.** nono adds the key later, outside the script.
+- **It gets everything.** OpenAlex sends the articles in pages. The script should compare the number that it saved with the total that OpenAlex reports.
+- **It stops if something goes wrong**, so that an incomplete download is never sealed.
+
+<!-- To finish from the real session: what this review found, and the name of the script. -->
+
+## 6. Download and seal
+
+```bash
+git add .
+git commit -m "Add the download"
+exclosure data download src/download/download.py --source https://openalex.org --license CC0
+```
+
+<!-- SCREENSHOT download.png: the approval, the download, and the sealed files. -->
+
+## 7. Ask for the analysis
+
+> The articles are now sealed in data/raw/. For each year, work out the share that is free to read. Save a table and a figure. I haven't decided which kinds of free access should count.
+
+The agent stops and asks, because the answer changes the numbers:
+
+<!-- SCREENSHOT question.png: the agent's question about which kinds count. In the rehearsal it offered every kind, only the publisher's own versions, or only those with an open license. It also found three articles whose status looks wrong: OpenAlex calls them free, but the free copy is a preprint, and the journal's own version is closed. -->
+
+There is a case for more than one answer. A reader can use any free copy, but only an open license makes sure that the article stays free. So we ask for both:
+
+> Do it both ways: every article that is free to read anywhere, and only those that are free from the publisher under an open license. Leave the three odd records out of the second one, because the journal's own version is closed.
+
+<!-- SCREENSHOT report.png: the agent's report, with both results together. -->
+
+## 8. Save your choices and build
+
+The agent recorded your answers in `scratch/config.toml`, because only you can change `config.toml`. Read its comments, replace any that don't give your reason, and copy the file over:
+
+```bash
+cp scratch/config.toml config.toml
+```
+
+Commit the code and settings, then build:
+
+```bash
+git add .
+git commit -m "Work out the share that is free to read"
+exclosure build
+```
+
+The build runs the analysis from the sealed files, without network access or your key. Check the project, then commit the results:
+
+```bash
+exclosure verify
+git add .
+git commit -m "Build results"
+```
+
+<!-- SCREENSHOT figure.png: the figure from results/. Then say in two or three sentences what it shows, from the real numbers. In the rehearsal, the share rose from 22% to 84% when any free copy counts, and from 4% to 68% under an open license. Both rise, but free copies passed half of the articles in 2017, and open licenses only in 2023 (2022 was exactly half). -->
+
+These numbers describe one journal, and what OpenAlex knew on the day of the download. They don't say why the share grew.
+
+## What if OpenAlex changes?
+
+It will. OpenAlex adds articles, corrects records, and finds new free copies of old articles, so the same script can return something else next month. Your results don't change, because they come from the sealed files.
+
+To see what is different now, run the script again. This time it saves to `scratch/`, which doesn't touch the sealed files:
+
+```bash
+exclosure run src/download/download.py --output scratch/download-again
+```
+
+This has no key, so it works only if the script asks for pages by number. Then ask the agent to compare the articles in the two downloads. The files themselves never match, because each one records how long OpenAlex took to answer. If you decide to use the newer data, [replace the download](../../how-to/download-data.md). Exclosure keeps the record of the old one, so a reader can see that the data changed, and when.
+
+<!-- Check against the real session: the command above, and its result. -->

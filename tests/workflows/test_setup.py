@@ -12,6 +12,7 @@ import pytest
 from exclosure.adapters import opencode
 from exclosure.core.errors import ExclosureError
 from exclosure.core.machine import agent_home, load_machine, save_machine
+from exclosure.core.network import ASK, LISTED, LOCAL, Network
 from exclosure.workflows.setup import set_up_computer
 
 needs_nono = pytest.mark.skipif(shutil.which("nono") is None, reason="nono is not installed")
@@ -148,3 +149,11 @@ def test_a_named_agent_sets_only_the_model():
     chosen = opencode.session_settings("local/two")
     assert json.loads(chosen.pop("OPENCODE_CONFIG_CONTENT")) == {"model": "local/two"}
     assert chosen == opencode.session_settings(None)
+
+
+@pytest.mark.parametrize("network", [Network(ASK), Network(LISTED, ("pypi.org",)), Network(LOCAL)], ids=str)
+def test_opencode_looks_up_new_models_only_with_open_access(network):
+    """With any other access, the lookup would fail or ask the user, at every start."""
+    setting = "OPENCODE_DISABLE_MODELS_FETCH"
+    assert setting not in opencode.session_settings(None)
+    assert opencode.session_settings(None, network=network)[setting] == "1"

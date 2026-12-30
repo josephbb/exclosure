@@ -10,5 +10,23 @@
     <strong>Linear Regression (Python)</strong>
     <span>See how accounting for penguin species reverses the slope in a linear regression.</span>
   </a>
+  <a class="card" href="sleep/index.html">
+    <img src="sleep/card.png" width="945" height="728"
+         alt="Extra hours of sleep with two drugs, with a line joining each person's two measurements.">
+    <strong>Paired Comparison (R)</strong>
+    <span>Compare two sleeping drugs, and see why the agent has to ask how the study was designed.</span>
+  </a>
+</div>
+```
+
+## Intermediate
+
+```{=html}
+<div class="cards example-cards">
+  <a class="card" href="registered-report/index.html">
+    <strong>Registered Report</strong>
+    <span>Settle the whole analysis on simulated data, then switch to the real data and fill in the paper.</span>
+    <small>Coming soon</small>
+  </a>
 </div>
 ```

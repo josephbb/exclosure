@@ -1,12 +1,17 @@
 """Create projects, and use them without Exclosure."""
 
+import os
+import shutil
 import subprocess
 import tomllib
 
 import pytest
+from conftest import stand_in
 
 from exclosure.core.errors import ExclosureError
+from exclosure.core.project import Project
 from exclosure.verify.checks import check_project, failures
+from exclosure.workflows.local_signatures import data_is_signed, instructions_are_signed
 from exclosure.workflows.new import create_project
 
 
@@ -31,6 +36,24 @@ def test_answers_with_quotes_survive(home):
         "title": 'Cats "R" Us \\', "author": "José", "template": "analysis", "language": "python"
     }  # fmt: skip
     assert read["config.toml"] == {}
+
+
+@pytest.mark.skipif(shutil.which("nono") is None, reason="nono is not installed")
+def test_a_project_is_signed_even_if_its_packages_cannot_be_found(home, monkeypatch):
+    stand_in(home, "exit 1", "uv")
+    monkeypatch.setenv("PATH", str(home), prepend=os.pathsep)
+    with pytest.raises(ExclosureError, match="'uv lock --quiet' failed"):
+        create_project(home / "cats", None, ask=False)
+    project = Project(home / "cats")
+    assert instructions_are_signed(project) and data_is_signed(project)
+
+
+def test_an_older_nono_stops_before_there_are_any_files(home, monkeypatch):
+    stand_in(home, "echo nono 0.68.0", "nono")
+    monkeypatch.setenv("PATH", str(home), prepend=os.pathsep)
+    with pytest.raises(ExclosureError, match="AGT-5"):
+        create_project(home / "cats", None, ask=False)
+    assert not (home / "cats").exists()
 
 
 def test_refuses_a_folder_that_is_in_use(home):

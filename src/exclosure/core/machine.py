@@ -8,6 +8,7 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from exclosure.core.api_key import ApiKey
 from exclosure.core.errors import ExclosureError
 from exclosure.core.network import Network, parse_network
 
@@ -24,6 +25,8 @@ class Machine:
     agents: dict[str, str] = field(default_factory=dict)
     # The most that any agent can reach. A project can only ask for less.
     network: Network = Network()
+    # The API keys that a download can use.
+    keys: dict[str, ApiKey] = field(default_factory=dict)
 
 
 def config_path() -> Path:
@@ -38,6 +41,19 @@ def agent_home() -> Path:
 def build_home() -> Path:
     """Return the folder for builds' packages. Agents cannot write to it."""
     return Path.home() / ".local" / "share" / "exclosure" / "build-home"
+
+
+def trust_folder() -> Path:
+    """Return the folder for the key that nono signs with. Agents cannot read it."""
+    return config_path().parent / "trust"
+
+
+def history_folder() -> Path:
+    """Return the place for nono's records and snapshots of agents' sessions, in all projects.
+
+    Agents cannot read or change it.
+    """
+    return Path.home() / ".local" / "share" / "exclosure" / "history"
 
 
 def sessions_folder() -> Path:
@@ -62,6 +78,7 @@ def load_machine() -> Machine | None:
             env_file=Path(env_file).expanduser() if env_file else None,
             agents=dict(content.get("agents", {})),
             network=parse_network(content.get("network"), str(path)),
+            keys={name: ApiKey(name, **table) for name, table in content.get("keys", {}).items()},
         )
     except (tomllib.TOMLDecodeError, KeyError, TypeError, AttributeError) as error:
         raise ExclosureError(
@@ -75,6 +92,16 @@ def require_machine() -> Machine:
     if machine is None:
         raise ExclosureError("This computer is not set up for Exclosure yet.", "Run 'exclosure setup'.")
     return machine
+
+
+def require_key(name: str) -> ApiKey:
+    keys = require_machine().keys
+    if name not in keys:
+        raise ExclosureError(
+            f"There is no API key named {name}.",
+            f"Set it up first: exclosure key add {name} SITE --command COMMAND --parameter NAME",
+        )
+    return keys[name]
 
 
 def save_machine(machine: Machine) -> Path:
@@ -95,6 +122,8 @@ def save_machine(machine: Machine) -> Path:
         lines += ["", "[agents]"]
         lines += [f"{json.dumps(name)} = {json.dumps(model)}" for name, model in machine.agents.items()]
     lines += ["", *machine.network.to_toml()]
+    for key in machine.keys.values():
+        lines += ["", *key.to_toml()]
     path = config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n")

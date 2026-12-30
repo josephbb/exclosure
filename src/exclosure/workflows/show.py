@@ -4,8 +4,9 @@ from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+from exclosure.adapters.nono_trust import signature_of
 from exclosure.colors import BLUE, BOLD, DIM, GREEN, MAGENTA, RED, colored
-from exclosure.core.project import OUTPUTS, Project
+from exclosure.core.project import INSTRUCTIONS, OUTPUTS, Project
 
 _NAME_WIDTH = 28
 
@@ -70,8 +71,8 @@ def _draw_folder(project: Project, folder: Path, indent: str) -> Iterator[str]:
 
 def _is_shown(root: Path, path: Path, uses: dict) -> bool:
     """Show the top level, and below it only folders that have a rule or a described use."""
-    if path.name.startswith("."):
-        return False
+    if path.name.startswith(".") or path == signature_of(root / INSTRUCTIONS):
+        return False  # Nobody edits these by hand.
     name = str(path.relative_to(root))
     described = (*_BY_FOLDER, *uses)
     return path.parent == root or any(other == name or other.startswith(f"{name}/") for other in described)

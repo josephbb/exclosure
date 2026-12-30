@@ -4,9 +4,14 @@ import json
 import os
 import re
 import subprocess
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 
+from exclosure.adapters.nono import key_variables
+from exclosure.core.api_key import ModelKey
 from exclosure.core.errors import ExclosureError
+from exclosure.core.network import OPEN, Network
 
 # Without this, OpenCode silently uses a free hosted model when it cannot read its
 # configuration, and the project's contents leave the computer.
@@ -16,18 +21,156 @@ OPENCODE_SETTINGS = {"OPENCODE_DISABLE_FREE_MODELS": "1"}
 # agent can read it but not change it.
 LABEL_FOLDER = Path(__file__).parent / "opencode_label"
 
-# The settings for a session. OpenCode's own title would replace Exclosure's.
+# The settings for a session. OpenCode's own title would replace Exclosure's. OpenCode cannot
+# update itself there, because it cannot write to its own program.
 SESSION_SETTINGS = {
     **OPENCODE_SETTINGS,
+    "OPENCODE_DISABLE_AUTOUPDATE": "1",
     "OPENCODE_CLI_CONFIG_CONTENT": json.dumps({"plugins": [str(LABEL_FOLDER)], "terminal": {"title": False}}),
 }
 
 
-def session_settings(model: str | None) -> dict[str, str]:
-    """Return the settings for a session, which may name the model to use."""
-    if model is None:
-        return SESSION_SETTINGS
-    return {**SESSION_SETTINGS, "OPENCODE_CONFIG_CONTENT": json.dumps({"model": model})}
+# The providers that OpenCode can use without an address in the user's settings, and the
+# variables that OpenCode looks in for their keys.
+_KNOWN = {
+    "openai": ("https://api.openai.com/v1", ("OPENAI_API_KEY",)),
+    "anthropic": ("https://api.anthropic.com/v1", ("ANTHROPIC_API_KEY",)),
+    "google": (
+        "https://generativelanguage.googleapis.com/v1beta",
+        ("GEMINI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY", "GOOGLE_API_KEY"),
+    ),
+}
+# The header that each kind of provider puts its key in. All others use Authorization.
+_HEADERS = {
+    "anthropic": "x-api-key",
+    "anthropic-compatible": "x-api-key",
+    "google": "x-goog-api-key",
+    "azure": "api-key",
+}
+# What the agent's copy of the settings has in place of a key.
+_REMOVED = "kept-by-nono"
+
+
+@dataclass(frozen=True)
+class Provider:
+    """A source of models that needs a key."""
+
+    name: str
+    address: str
+    header: str
+    # Left out of printed output, so that no error message can show it.
+    key: str = field(repr=False)
+
+
+def session_settings(
+    model: str | None, keys: Sequence[ModelKey] = (), network: Network = Network()
+) -> dict[str, str]:
+    """Return the settings for a session, which may name the model to use.
+
+    They replace each key and address with nono's own. OpenCode reads those from variables
+    that nono sets.
+    """
+    content: dict = {"model": model} if model else {}
+    if keys:
+        content["providers"] = {}
+    for key in keys:
+        address, stand_in = key_variables(key)
+        provider = {"baseURL": f"{{env:{address}}}", "apiKey": f"{{env:{stand_in}}}"}
+        content["providers"][key.provider] = {"settings": provider}
+    settings = {"OPENCODE_CONFIG_CONTENT": json.dumps(content)} if content else {}
+    if network.access != OPEN:
+        # OpenCode looks up new models at every start. That would fail, or ask the user each time.
+        settings["OPENCODE_DISABLE_MODELS_FETCH"] = "1"
+    return {**SESSION_SETTINGS, **settings}
+
+
+def providers_with_keys(folder: Path, variables: Mapping[str, str]) -> list[Provider]:
+    """Return the providers in the user's settings that have a key, and any known ones in the variables."""
+    providers = _read_providers(folder)
+    for name, (_, names) in _KNOWN.items():
+        if any(variables.get(variable) for variable in names):
+            providers.setdefault(name, {})
+    found = []
+    for name, settings in providers.items():
+        address, names = _KNOWN.get(name, ("", ()))
+        written = settings.get("apiKey") or next((f"{{env:{n}}}" for n in names if variables.get(n)), "")
+        if not written:
+            continue  # A model on this computer may need no key.
+        kind = re.sub(r"^(@opencode/ai/providers|@ai-sdk)/", "", settings.get("package") or name).split("/")[
+            0
+        ]
+        found.append(
+            Provider(
+                name=name,
+                address=_fill_in(settings.get("baseURL") or address, folder, variables),
+                header=_HEADERS.get(kind, "Authorization"),
+                key=_fill_in(written, folder, variables),
+            )
+        )
+    return found
+
+
+def unused_keys(folder: Path, variables: Mapping[str, str]) -> list[str]:
+    """Return the names of API keys in the variables that no provider uses."""
+    used = {name for _, names in _KNOWN.values() for name in names}
+    for settings in _read_providers(folder).values():
+        used |= set(re.findall(r"\{env:([^}]+)\}", settings.get("apiKey") or ""))
+    return [name for name in variables if name.endswith("_API_KEY") and name not in used]
+
+
+def addresses_without_keys(folder: Path) -> dict[str, str]:
+    """Return the address of each provider in the user's settings that has no key, by name."""
+    return {
+        name: settings["baseURL"]
+        for name, settings in _read_providers(folder).items()
+        if settings.get("baseURL") and not settings.get("apiKey")
+    }
+
+
+def without_keys(text: str) -> str:
+    """Return a settings file's text with each provider's key taken out."""
+    cleaned = re.sub(r'("apiKey"\s*:\s*)"(?:\\.|[^"\\])*"', rf'\1"{_REMOVED}"', text)
+    if any(settings.get("apiKey", _REMOVED) != _REMOVED for settings in _providers(_parse(cleaned)).values()):
+        raise ExclosureError(
+            "Exclosure could not take a model's key out of your OpenCode settings.",
+            'Write each key on one line, as "apiKey": "KEY", then run \'exclosure setup\' again.',
+            "KEY-5",
+        )
+    return cleaned
+
+
+def _read_providers(folder: Path) -> dict[str, dict]:
+    """Return the settings of each provider, by name."""
+    found: dict[str, dict] = {}
+    for path in configuration_files(folder):
+        for name, settings in _providers(read_configuration(path)).items():
+            found[name] = {**found.get(name, {}), **settings}
+    return found
+
+
+def _providers(content: dict) -> dict[str, dict]:
+    """Return each provider's settings. OpenCode 2 also accepts the names that version 1 used."""
+    found: dict[str, dict] = {}
+    for table, field_name, package in (("provider", "options", "npm"), ("providers", "settings", "package")):
+        for name, provider in (content.get(table) or {}).items():
+            settings = {key: value for key, value in (provider.get(field_name) or {}).items() if value}
+            if provider.get(package):
+                settings["package"] = provider[package]
+            found[name] = {**found.get(name, {}), **settings}
+    return found
+
+
+def _fill_in(text: str, folder: Path, variables: Mapping[str, str]) -> str:
+    """Replace references such as {env:NAME} and {file:PATH}, as OpenCode does."""
+
+    def read(match: re.Match) -> str:
+        try:
+            return (folder / Path(match[1]).expanduser()).read_text().strip()
+        except OSError:
+            return ""
+
+    text = re.sub(r"\{env:([^}]+)\}", lambda match: variables.get(match[1], ""), text)
+    return re.sub(r"\{file:([^}]+)\}", read, text)
 
 
 def opencode_command(program: str, arguments: list[str]) -> list[str]:
@@ -96,9 +239,8 @@ def read_configuration(path: Path) -> dict:
     The error does not quote the file, because it may contain an API key.
     """
     text = path.read_text()
-    without_comments = _outside_strings(r"//[^\n]*|/\*.*?\*/", text)
     try:
-        content = json.loads(_outside_strings(r",(?=\s*[}\]])", without_comments))
+        return _parse(text)
     except json.JSONDecodeError as error:
         line = text.splitlines()[error.lineno - 1 : error.lineno]
         hint = " Comments must start with //, not #." if line and line[0].lstrip().startswith("#") else ""
@@ -106,6 +248,11 @@ def read_configuration(path: Path) -> dict:
             f"OpenCode ignores all of {path}, because line {error.lineno} is not valid.{hint}",
             f"Correct line {error.lineno}, then run 'exclosure setup' again.",
         ) from error
+
+
+def _parse(text: str) -> dict:
+    without_comments = _outside_strings(r"//[^\n]*|/\*.*?\*/", text)
+    content = json.loads(_outside_strings(r",(?=\s*[}\]])", without_comments))
     return content if isinstance(content, dict) else {}
 
 

@@ -170,6 +170,11 @@ def _print(template: Template) -> None:
         print("  High security: settings and manuscripts are read-only")
     print(f"  Agents can write to: {describe_writable(template.agents_can_write)}")
     print(f"  Agents can reach: {template.network}")
+    if template.limits:
+        print(f"  Agents and code can use, only on Linux: {template.limits}")
     if template.instructions:
         print("  Instructions for agents:")
         print("\n".join(f"    {line}" for line in template.instructions.splitlines()))
+    if template.settings:
+        print("  Settings for you to decide:")
+        print("\n".join(f"    {line}" for line in template.settings.splitlines()))

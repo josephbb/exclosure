@@ -14,6 +14,7 @@ $sidebar-fg: $quiet;
 $sidebar-hl: $link-color;
 $code-bg: $panel;
 $code-color: $body-color;
+$pre-color: $body-color;
 $code-block-bg: $panel;
 $border-color: $line;
 $toc-color: $link-color;
@@ -30,6 +31,9 @@ h1, h1.title { font-size: 2.3rem; line-height: 1.12; text-wrap: balance; }
 .navbar-title { font: 500 1.4rem $headings-font-family; }
 .nav-footer { border-top: 1px solid $line; font-size: 0.9rem; }
 .sidebar-navigation, #TOC { font-size: 0.92rem; }
+
+/* Quarto wraps long lines of code, but not of output. */
+main pre:not(.sourceCode) > code { white-space: pre-wrap; }
 
 /* A wide table scrolls by itself, so that the page never does. */
 main table.table { display: block; overflow-x: auto; font-size: 0.95rem; border: 0; }
@@ -81,6 +85,25 @@ main table.table code { white-space: nowrap; }
 .ground strong { font: 500 1.2rem $headings-font-family; }
 .ground p code:not(.sourceCode) { background: none; color: #cfe3e1; padding: 0 0.7rem 0 0; }
 .caption { color: $quiet; font-size: 0.95rem; padding-top: 0.9rem; }
+
+/* Labels for content that applies to only one operating system. */
+.osflag { display: inline-block; font: 600 0.72em/1.4 $font-family-sans-serif; padding: 0.05em 0.5em; border: 1px solid currentColor; border-radius: 2px; vertical-align: middle; white-space: nowrap; }
+.osflag.mac { color: $grass; }
+.osflag.linux { color: $flower; }
+h2 .osflag, h3 .osflag { font-size: 0.62em; margin-left: 0.4em; }
+
+/* A quieter-than-a-callout note for a caveat that applies to one operating system. */
+.osnote { margin: 1rem 0; padding: 0.55rem 0.9rem; border-left: 3px solid; border-radius: 0 3px 3px 0; font-size: 0.95em; }
+.osnote > :last-child { margin-bottom: 0; }
+.osnote.linux { border-left-color: $flower; background: rgba($flower, 0.1); }
+.osnote.mac { border-left-color: $grass; background: rgba($grass, 0.1); }
+.osnote .osflag { margin-right: 0.45em; }
+/* A table cell can hold only inline text, so there the note is a span. */
+td .osnote { display: block; margin: 0.4rem 0 0; }
+
+/* A label for what a person has gone through, with a small person and a check mark. */
+.human-tested { display: inline-flex; align-items: center; gap: 0.35em; width: fit-content; font: 600 0.8rem/1.4 $font-family-sans-serif; padding: 0.1em 0.6em 0.1em 0.45em; color: $grass; border: 1px solid currentColor; border-radius: 1em; white-space: nowrap; }
+.human-tested::before { content: ""; width: 1.15em; height: 1.15em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='4.8' r='2.7'/%3E%3Cpath d='M1.3 13.7c0-2.8 2-4.6 4.7-4.6 1 0 1.9.2 2.6.7M9.3 12.2l1.9 1.9 3.6-4.2'/%3E%3C/svg%3E") center / contain no-repeat; }
 
 .steps ol { list-style: none; padding: 0; counter-reset: step; }
 .steps li { counter-increment: step; position: relative; padding: 0 0 1.3rem 2.8rem; }

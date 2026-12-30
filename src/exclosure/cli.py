@@ -7,6 +7,7 @@ from exclosure import __version__
 from exclosure.colors import visible
 from exclosure.commands.agents import add_agent_commands
 from exclosure.commands.computer import add_network_command, add_setup_command
+from exclosure.commands.keys import add_key_commands
 from exclosure.commands.projects import add_project_commands
 from exclosure.commands.results import add_result_commands
 from exclosure.commands.templates import add_template_commands
@@ -35,6 +36,7 @@ def _parser() -> argparse.ArgumentParser:
     add_project_commands(commands)
     add_agent_commands(commands)
     add_network_command(commands)
+    add_key_commands(commands)
     add_result_commands(commands)
     add_template_commands(commands)
     return parser

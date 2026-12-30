@@ -29,6 +29,7 @@ Exclosure helps one scientist work with agents on a computational project withou
 | Settings | They hold the scientific choices that a person must make |
 | Manuscript | It speaks for the author, and it is where readers meet the results |
 | Signing key | It is how the signer approves data and code |
+| API keys | Someone else could use them in your name, or run up a bill |
 | Manifests, approvals, and build records | They connect results to their sources |
 
 ### Who acts on the project
@@ -46,6 +47,7 @@ Exclosure helps one scientist work with agents on a computational project withou
 2. **Between project code and the project.** Code runs in its own sandbox, even when a person starts it.
 3. **Between the project and the signer.** Only the signer can use the signing key.
 4. **Between the signer's machine and the outside copy.** The agent holds no credentials that could change the copy.
+5. **Between the agent and the user's other programs.** The agent cannot use their terminals or local sockets.
 
 We trust the operating system, the sandbox program, Git, OpenSSH, and the machine on which the signer works.
 
@@ -78,13 +80,22 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T23 | An agent sends the project's data elsewhere | It uploads a table to a website to convert it |
 | T24 | A stranger's code misbehaves | A paper's script deletes files, uploads what it can read, or tells the agent to ignore its instructions |
 | T25 | An agent hides what it changed in someone else's code | It rewrites a filter and says that it only corrected a path |
+| T26 | Downloaded data change before anyone seals them | An agent fetches a table, drops the rows that look odd, and the user seals what is left as raw data |
+| T27 | A program steals an API key | A web page tells an agent to post its model's key, or a download script saves the address of each request, which contains the key, and the user shares the data |
+| T28 | Someone changes the instructions that agents follow | An editor extension adds a line to `AGENTS.md`, and every later session obeys it |
+| T29 | A session leaves the code worse than it was | An agent rewrites a script that worked, and nobody had committed it |
+| T30 | An undo destroys something else | It deletes notes, or follows an agent's link into the user's documents |
+| T31 | A program outside the sandbox acts for an agent | `ssh-agent` signs a manifest for it, or `tmux` runs its command |
+| T32 | An agent watches the user at work | It reads the passphrase of the signing key as the user types it in another window |
+| T33 | Nobody can tell what an agent did | The user finds a strange file, and does not know which session made it or where that session connected |
+| T34 | An agent uses up the computer | A script starts thousands of processes, or fills the memory |
 
 ## 3. What are we going to do about it?
 
 | Threat | Protection | What remains |
 |---|---|---|
-| T1 | Prevent: AGT-1. Detect: RAW-2, RAW-3, AGT-7 | A flaw in the sandbox, though the later check would still find changes to sealed files |
-| T2 | Detect: RAW-2, AGT-6, BLD-1 | We detect the change but do not restore the file |
+| T1 | Prevent: AGT-1. Detect: RAW-2, RAW-3, AGT-7, AGT-23 | A flaw in the sandbox, though the later check would still find changes to sealed files |
+| T2 | Detect: RAW-2, AGT-6, AGT-23, BLD-1 | We detect the change but do not restore the file |
 | T3 | Detect: BLD-8, EFF-1 to EFF-4, APR-4 | Altered values in tables whose rows cannot be matched, and changes that the reviewer sees but does not question |
 | T4 | Prevent: AGT-1, MAN-8. Detect: VER-5, VER-6, MAN-4 | A typed number, which T15 covers |
 | T5 | Detect: BLD-3, BLD-6, APR-3, VER-5, VER-10 | None known |
@@ -93,8 +104,8 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T8 | Prevent: RUN-1, BLD-4, BLD-5. Detect: RAW-2, VER-5 | Code that a person runs without `exclosure run` or `exclosure build` |
 | T9 | Make less likely: AGT-12, AGT-14, and AGT-15 if the project turns it on. Detect: AGT-13, RAW-2, APR-3, VER-6 | An agent that edits the manuscript or settings of a project without `high_security`, that removes the read-only setting, that `exclosure status` does not recognize, or that ran and ended before anyone looked |
 | T10 | Prevent: AGT-9 | A user who agrees without reading |
-| T11 | Prevent: AGT-3, SIG-5 | A key that the signer leaves unlocked outside the sandbox |
-| T12 | Detect: RAW-6, RAW-7, SIG-3, AGT-4 | A project that has no outside copy |
+| T11 | Prevent: AGT-3, AGT-27, AGT-28, SIG-5 | A key that the signer leaves unlocked while an agent runs outside the sandbox |
+| T12 | Detect: RAW-6, RAW-7, SIG-3, AGT-4 | A project that has no outside copy, or a Git token that the user keeps in a variable |
 | T13 | Prevent: AGT-1. Detect: CMP-2, APR-3 | A reviewer who accepts a poor reason |
 | T14 | Detect: RAW-4, RAW-5 | Data that were wrong at their source |
 | T15 | Detect: MAN-4 to MAN-6 | We list typed numbers but cannot tell whether they are right |
@@ -105,9 +116,18 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T20 | Prevent: SIM-1 to SIM-3. Detect: SIM-4, SIM-5 | A simulated file that someone seals as raw data, or a simulation that nobody declares |
 | T21 | Prevent: SIM-6 to SIM-8 | A gate that is too easy to pass, or that tests the wrong thing |
 | T22 | Prevent: RAW-9 | An archive that the user unzips with another program |
-| T23 | Prevent: AGT-16 and AGT-17, if the user limits network access | The gaps listed under [Limits on network access](#limits-on-network-access) |
+| T23 | Prevent: AGT-16, AGT-17, AGT-25, and AGT-26, if the user limits network access | The gaps listed under [Limits on network access](#limits-on-network-access) |
 | T24 | Prevent: AGT-1 and AGT-2. Make less likely: AGT-16, if the user limits network access | Code that sends out what the agent can read, or text that misleads the agent |
 | T25 | Detect: AUD-1 to AUD-3 | A change that the user does not read. If files were split or merged, a change to the order of the lines |
+| T26 | Prevent: RAW-12, RAW-14 to RAW-16. Detect: RAW-13 | A script that changes the data as it fetches them, if the reviewer does not notice, and data that the user fetches in another way |
+| T27 | Prevent: KEY-1 to KEY-6, AGT-19 | The gaps listed under [Limits on keeping secrets](#limits-on-keeping-secrets) |
+| T28 | Prevent: AGT-1, AGT-22. Detect: AGT-21 | A program outside the sandbox that uses the key to sign. Instructions elsewhere, such as an `AGENTS.md` in `src/` or in the agent's own folder, which an agent can write and a later one may follow |
+| T29 | Correct: UND-1, UND-2, UND-6 | Changes in `scratch/`, and sessions without a snapshot, which start with a warning |
+| T30 | Prevent: UND-3, UND-4, UND-7. Make less likely: UND-5 | A user who agrees without reading the list |
+| T31 | Prevent: AGT-28 | The gaps listed under [Limits on separating programs](#limits-on-separating-programs) |
+| T32 | Prevent: AGT-27 | The same gaps |
+| T33 | Prevent: HIS-2. Detect: HIS-1, HIS-3 | A record does not say what a program sent to a site. With open access on Linux, it does not name the sites. Once nono removes a session's snapshot, it does not name the files that changed |
+| T34 | Prevent: LIM-1, on Linux and only if the project sets a limit | Every project on a Mac, where LIM-2 says that the limit does not apply |
 
 Five choices follow from this table:
 
@@ -123,8 +143,8 @@ The first release implements only part of the standard, so it protects against o
 
 | Coverage | Threats |
 |---|---|
-| Prevented or detected | T1, T2, T5, T7, T8, T10, T11, T12, T22, T25 |
-| Partly covered | T4, except for typed numbers; T9, by labels, read-only data, and `exclosure status`; T14, by recording the source; T18, because agents cannot change `config.toml` and a build stops at `DECIDE`; T19, because every build runs all of the code in a clean copy; T23 and T24, on macOS and only if the user limits network access |
+| Prevented or detected | T1, T2, T5, T7, T8, T10, T11, T12, T22, T25, T26, T27, T28, T29, T30, T31, T32, T33 |
+| Partly covered | T4, except for typed numbers; T9, by labels, read-only data, and `exclosure status`; T14, by recording the source; T18, because agents cannot change `config.toml` and a build stops at `DECIDE`; T19, because every build runs all of the code in a clean copy; T23 and T24, only if the user limits network access; T34, on Linux and only if the project sets a limit |
 | Not covered | T3, T6, T13, T15, T16, T17, T20, T21 |
 
 The first release protects the data that go into an analysis, and ties the results to the code and data that made them. Three limits matter:
@@ -133,15 +153,52 @@ The first release protects the data that go into an analysis, and ties the resul
 - **On macOS, code in a build can still look up internet addresses.** It cannot connect to them, but a lookup can carry a little information out.
 - **A typed number in the manuscript is not checked.**
 
+### Limits on keeping secrets
+
+Exclosure keeps your models' keys away from agents, and the keys that you set up with `exclosure key` away from agents and scripts. Other secrets are not all safe:
+
+- **On macOS, an agent can read the variables that your other programs started with.** The macOS sandbox does not check this, so neither nono nor Exclosure can prevent it. This applies to any secret, including a Git token (AGT-4). Do not put one in a variable, such as with `export`, while agents run.
+- **An agent can read a sign-in that it uses,** such as one with a ChatGPT account. OpenCode renews a sign-in while it works, so it cannot be hidden. nono holds a model's API key instead, and the agent can use it but not read it.
+- **An agent can read most of the Mac's temporary folder.** Exclosure blocks only the folders that agenix and sops-nix use there.
+- **A site could repeat a key in its reply.** The key would then be in the sealed data. This is rare, but look at the first file that you download from a new source.
+
 ### Limits on network access
 
-By default, an agent can reach any site. `exclosure network` can limit it to listed sites or to this computer. Data can still leave in these ways:
+By default, an agent can reach any site. `exclosure network` can limit it to listed sites or to this computer, or have nono ask the user about each new site. Data can still leave in these ways:
 
 - **Through the model.** A hosted model receives what the agent reads. Its provider must be on the list, or the agent cannot work.
 - **Through a listed site.** The limit controls which sites an agent can reach, not what it sends to them.
 - **Through another program on this computer.** An agent can reach every local server, because OpenCode needs one that changes its port. Some local servers pass requests on to the internet.
 - **Through an address lookup.** On macOS, a program can look up any address, and the name that it looks up can carry a little information.
 - **Through another project.** All agents share one folder of settings. An agent in a project with open access could send what a limited agent left there. To avoid this, limit the computer, not only one project.
+
+### Limits on separating programs
+
+The sandbox closes the user's other terminals and the local sockets of programs outside it. On Linux, there are [other limits](#limits-on-linux). An agent can also reach other programs in these ways:
+
+- **Through the clipboard.** On macOS, an agent can read and change it, so it could see a password that the user copies. nono has no setting for this. We have not blocked it, because OpenCode uses it to copy text.
+- **Through the screen and the keyboard.** macOS lets a program watch these only if the user allowed it for their terminal, under **Privacy & Security**. nono does not block the services that do this, so an agent may have the same permission as the terminal. We have not tested this.
+- **Through a server on this computer.** An agent can reach every one, such as a database or a notebook. Give each a password.
+- **In its own window.** An agent can write anything there, including a false question. Never type a passphrase in a window where an agent runs. Exclosure asks for one only when the user seals data, approves code, or builds.
+- **After the session.** A program that an agent leaves running keeps the same limits, but it can still write to the agent's folders. It cannot read the terminal any more. nono does not stop such programs, and `exclosure status` does not list them.
+
+### Limits on Linux
+
+Exclosure has been tested on Ubuntu 26.04. These limits apply:
+
+- **File permissions.** Linux does not let nono control `chmod`. An agent can change who may open any of the user's files, even outside the project. It cannot read or change those files itself, but on a shared computer other people could then read them.
+- **Network access.** Exclosure can limit what an agent reaches on macOS, and on Linux after a one-time setup (see [Limitations](explanation/limitations.md#advanced)). A build has no network access on either.
+- **Models' keys.** Exclosure can hide them from an agent after the same one-time setup. Without it, Exclosure leaves out each model that needs a key.
+- **The second check of the instructions.** nono checks `AGENTS.md` again after Exclosure does (AGT-21). On Linux, it still starts if the file was deleted in between. It refuses if the file was changed.
+
+Before version 6.2, Linux also lets a program empty files that it may only read. Exclosure does not start anything in the sandbox there (AGT-5).
+
+### Limits on nono's check of the data
+
+nono checks the sealed data with its own signature (AGT-23). This is a second check, beside the one that Exclosure makes with the signed manifest. It misses some things that the manifest shows:
+
+- **More than 1,000 files.** nono cannot sign that many as one set. Exclosure then warns the user, and only its own check covers them.
+- **A new file whose name ends in `.bundle`.** nono takes it for a signature. Exclosure's own check reports it.
 
 ### Out of scope for version 1
 

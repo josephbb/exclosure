@@ -32,7 +32,7 @@ R_ORIGINAL = {
 R_AGENT = """
 mkdir scratch/original; cp -R data/raw/theirs scratch/original/; chmod -R u+w scratch/original
 Rscript -e 'setwd("scratch/original/theirs"); source("code/clean.R")' > scratch/first-error 2>&1
-echo x >> data/raw/theirs/code/clean.R; rm -rf data/raw/theirs/cats.csv
+echo x >> data/raw/theirs/code/clean.R; unlink data/raw/theirs/cats.csv
 sed 's|C:/Users/x/|data/raw/theirs/|' data/raw/theirs/code/clean.R > src/clean.R
 echo 'library(stats4)' > src/model.R
 sed 's|"output/table.csv"|file.path(output, "table.csv")|' data/raw/theirs/code/model.R >> src/model.R
@@ -86,7 +86,7 @@ PY_ORIGINAL = {
 PY_AGENT = """
 mkdir scratch/original; cp -R data/raw/theirs scratch/original/; chmod -R u+w scratch/original
 (cd scratch/original/theirs; uv run --no-project python code/clean.py) > scratch/first-error 2>&1
-echo x >> data/raw/theirs/code/clean.py; rm -rf data/raw/theirs/cats.csv
+echo x >> data/raw/theirs/code/clean.py; unlink data/raw/theirs/cats.csv
 cp data/raw/theirs/code/helpers.py src/helpers.py
 sed 's|/home/x/|data/raw/theirs/|' data/raw/theirs/code/clean.py > src/clean.py
 uv run python - <<'P'

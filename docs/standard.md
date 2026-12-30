@@ -14,7 +14,7 @@ Exclosure cannot tell you whether the data were right to begin with or whether t
 
 ## About this document
 
-This reference defines what an Exclosure project contains and what `exclosure` must do to protect, build, and verify it. For the reasons behind the requirements, see the [threat model](threat-model.md).
+This reference defines what an Exclosure project contains and what `exclosure` must do to protect, build, and verify it. For the reasons behind the main choices, see the design decisions, starting with [the first](decisions/0001-approve-code-with-signed-git-tags.md).
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they appear in all capitals.
 
@@ -41,6 +41,8 @@ A project uses one language: Python, with its packages listed in `uv.lock`, or R
 | **Effect report**         | A comparison of the data and results before and after a change                                     |
 | **Export**                | A figure, table, or number that project code writes for use in a manuscript                        |
 | **Gate**                  | A check on simulated data that must pass before later steps can run                                |
+| **Local signature**       | A signature that nono checks before an agent starts. It works only on the computer that made it    |
+| **Local socket**          | A place where a running program takes requests from others on the same computer                    |
 | **Manifest**              | A list of sealed files and their SHA-256 hashes                                                    |
 | **Original**               | Someone else's code and data, sealed as received, that a project checks                            |
 | **Project code**          | The files in `src/`, `config.toml`, `exclosure.toml`, `pyproject.toml`, and lockfiles              |
@@ -51,9 +53,11 @@ A project uses one language: Python, with its packages listed in `uv.lock`, or R
 | **Recorded step**         | A step that cannot be reliably repeated, such as manual validation or labeling by a language model |
 | **Reference environment** | The one machine setup on which a rebuild is expected to match exactly                              |
 | **Seal**                  | To add files to a manifest and sign it                                                             |
+| **Session record**        | What nono noted about one session: when it ran, and which sites the agent tried to reach           |
 | **Setting**               | A value in `config.toml` that a person chooses and that can change a result                        |
 | **Signer**                | The person who holds the project's signing key                                                     |
 | **Simulated data**        | Data that code generates, as opposed to data that someone observed or measured                     |
+| **Snapshot**              | A copy of `src/` and `tests/` from before a session, which `exclosure restore` returns to           |
 | **Template**               | A file that lists the folders and packages for one type of project                                 |
 | **Typed number**          | A number written directly in a manuscript's TeX files, not taken from an export                    |
 
@@ -73,13 +77,13 @@ A project uses one language: Python, with its packages listed in `uv.lock`, or R
 | `records/` | Manifests, signatures, build records, and reviews of typed numbers | Read |
 | `config.toml` | Settings: the choices that shape the analysis | Read |
 | `exclosure.toml` | Project type, limits on agents, steps, and comparison rules | Read |
-| Everything else | Agent rules, lockfiles, and Git data | Read |
+| Everything else | Agent rules, local signatures, lockfiles, and Git data | Read |
 
 ## Requirements
 
 ### First release
 
-The first release covers 71 of the requirements below, each marked *(First release)*. The others come later. This release lets a scientist seal raw data, start an agent that cannot change protected paths, approve code, build results from it, and check all of these at any time.
+The first release covers 113 of the requirements below, each marked *(First release)*. The others come later. This release lets a scientist seal raw data, start an agent that cannot change protected paths, approve code, build results from it, and check all of these at any time.
 
 A build in the first release runs the whole project as one step, and records which code, data, and packages it used. The first release does not cover separate steps, recorded steps, effect reports, simulations, rebuilds, or manuscripts. `exclosure verify` reports the checks that it does not yet perform as not checked (VER-2).
 
@@ -134,6 +138,13 @@ The values let the agent and `exclosure run` try the code. The user chose the fi
 - **RAW-9.** *(First release)* `exclosure data add` MUST refuse an archive if a file in it is a link, is encrypted, or would be written outside the archive's own folder.
 - **RAW-10.** *(First release)* When `exclosure data add` takes files from a Git address, the manifest MUST state the address and the commit for each file.
 - **RAW-11.** *(First release)* `exclosure data add` MUST NOT seal a link from a Git repository. It MAY seal a copy of the file that the link leads to, if that file is in the repository.
+- **RAW-12.** *(First release)* `exclosure data download` MUST run only a script in `src/` that belongs to the most recently approved version of the project code.
+- **RAW-13.** *(First release)* When `exclosure data download` seals a file, the manifest MUST state the script that wrote it, and that script's commit and approval.
+- **RAW-14.** *(First release)* A script started with `exclosure data download` MUST NOT be able to change the project.
+- **RAW-15.** *(First release)* Agents MUST NOT be able to change what the script wrote before `exclosure data download` seals it.
+- **RAW-16.** *(First release)* If the script fails, `exclosure data download` MUST NOT seal anything.
+- **RAW-17.** *(First release)* A script started with `exclosure data download` MUST have no more network access than an agent in the same project.
+- **RAW-18.** *(First release)* `exclosure data download` MUST refuse to run while `config.toml` contains the word `DECIDE`.
 
 ### Recorded steps
 
@@ -145,11 +156,14 @@ The values let the agent and `exclosure run` try the code. The user chose the fi
 
 ### Signatures
 
-- **SIG-1.** *(First release)* Signatures MUST be verifiable with OpenSSH's `ssh-keygen`.
+- **SIG-1.** *(First release)* Signatures on manifests and approvals MUST be verifiable with OpenSSH's `ssh-keygen`.
 - **SIG-2.** *(First release)* Every signed record MUST state the signer's name and key ID.
 - **SIG-3.** *(First release)* `exclosure verify` MUST accept the trusted public key from outside the project.
 - **SIG-4.** *(First release)* If `exclosure verify` uses a public key stored in the project, it MUST say that the signer's identity was not independently checked.
 - **SIG-5.** *(First release)* The signing key MUST NOT be stored in the project.
+- **SIG-6.** *(First release)* `exclosure` MUST NOT sign a manifest or an approval in a project that was signed with another key.
+- **SIG-7.** *(First release)* If a computer already has a signing key in its settings, `exclosure setup` MUST say what a new key changes before it makes one, and stop unless the user agrees.
+- **SIG-8.** *(First release)* `exclosure` MUST NOT change, move, or delete a signing key that the user already has.
 
 ### Agent sessions
 
@@ -171,6 +185,51 @@ The values let the agent and `exclosure run` try the code. The user chose the fi
 - **AGT-16.** *(First release)* If the user or the project limits network access, an agent MUST NOT be able to connect to any address that the limit does not allow. The strictest of the two limits applies.
 - **AGT-17.** *(First release)* Code started with `exclosure run` MUST have no more network access than an agent in the same project.
 - **AGT-18.** *(First release)* An agent MUST NOT be able to write to a project folder that `agents_can_write` in `exclosure.toml` leaves out. Without that setting, an agent can write only to `scratch/`.
+- **AGT-19.** *(First release)* On macOS, an agent MUST NOT be able to read the secrets that agenix or sops-nix decrypts to the temporary folder or `/run`.
+- **AGT-20.** *(First release)* When Exclosure updates the agent's copy of the OpenCode settings, it MUST NOT follow a link out of the agent's own folder.
+- **AGT-21.** *(First release)* `exclosure start` MUST refuse to start the agent if `AGENTS.md` is not the version that the user signed on this computer.
+- **AGT-22.** *(First release)* An agent MUST NOT be able to make or change a local signature.
+- **AGT-23.** *(First release)* `exclosure start` MUST refuse to start the agent if nono finds that the files in `data/raw/` are not the ones that have a local signature.
+- **AGT-24.** *(First release)* Exclosure MUST warn the user if nono cannot check the files in `data/raw/`.
+- **AGT-25.** *(First release)* If network access is `ask`, an agent MUST NOT be able to reach a site that is not listed until the user agrees.
+- **AGT-26.** *(First release)* An agent MUST NOT be able to agree for the user.
+- **AGT-27.** *(First release)* An agent MUST NOT be able to read what the user types in another terminal, or write to it.
+- **AGT-28.** *(First release)* A program in the sandbox MUST NOT be able to use the local sockets of programs outside it.
+
+On macOS, AGT-4 does not hold for a credential that another running program received in a variable, because agents can read those variables. Do not put one in a variable, such as with `export`, while agents run.
+
+### Undoing a session
+
+- **UND-1.** *(First release)* `exclosure start` MUST save the state of `src/` and `tests/` before a session that can change them, or say that the session cannot be undone.
+- **UND-2.** *(First release)* An agent MUST NOT be able to read or change a snapshot.
+- **UND-3.** *(First release)* `exclosure restore` MUST NOT change anything outside `src/` and `tests/`.
+- **UND-4.** *(First release)* A snapshot MUST NOT contain a file that a link in the project leads to.
+- **UND-5.** *(First release)* Before it changes anything, `exclosure restore` MUST list the files that it will change, mark those that changed after the session, and ask.
+- **UND-6.** *(First release)* `exclosure restore` MUST name any file that it could not restore.
+- **UND-7.** *(First release)* `exclosure restore` MUST refuse to start during a protected session in the project.
+
+### Session records
+
+- **HIS-1.** *(First release)* Exclosure MUST keep a session record of every agent session.
+- **HIS-2.** *(First release)* An agent MUST NOT be able to read or change a session record.
+- **HIS-3.** *(First release)* `exclosure history` MUST say if a session record does not match the log that nono kept during the session.
+
+### Resource limits
+
+- **LIM-1.** *(First release)* On Linux, a program in the sandbox MUST NOT be able to use more memory or processes than `exclosure.toml` allows.
+- **LIM-2.** *(First release)* If this computer cannot apply a limit, Exclosure MUST say so.
+- **LIM-3.** *(First release)* Exclosure MUST NOT read a mistake in a limit as no limit.
+
+LIM-1 has been tested on Ubuntu 26.04.
+
+### API keys
+
+- **KEY-1.** *(First release)* A script that uses an API key MUST NOT be able to read the key.
+- **KEY-2.** *(First release)* Exclosure MUST send an API key only to the site that the user set it up for.
+- **KEY-3.** *(First release)* Agents, `exclosure run`, and `exclosure build` MUST NOT be able to use a key that was set up with `exclosure key`.
+- **KEY-4.** *(First release)* Exclosure MUST NOT write an API key to a file.
+- **KEY-5.** *(First release)* An agent MUST NOT be able to read a model's API key that the user keeps in OpenCode's settings or in the environment file.
+- **KEY-6.** *(First release)* Exclosure MUST NOT give an agent an API key from the user's variables.
 
 ### Audits of someone else's work
 
@@ -186,6 +245,8 @@ The values let the agent and `exclosure run` try the code. The user chose the fi
 - **TPL-3.** *(First release)* A template MUST NOT let an agent write to any project folder except `src/`, `tests/`, and `scratch/`.
 - **TPL-4.** *(First release)* `exclosure template download` MUST show each template before it saves it, unless the user passes `--yes`.
 - **TPL-5.** *(First release)* A template's instructions for agents MUST NOT contain characters that do not show.
+- **TPL-6.** *(First release)* Each setting that a template adds to `config.toml` MUST be marked `DECIDE`.
+- **TPL-7.** *(First release)* The settings in a template MUST NOT contain characters that do not show.
 
 ### Exploratory runs
 

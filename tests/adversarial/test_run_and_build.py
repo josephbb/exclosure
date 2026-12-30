@@ -3,6 +3,7 @@
 import json
 import shutil
 import subprocess
+import sys
 
 import pytest
 from conftest import commit, everything, git
@@ -12,7 +13,7 @@ from exclosure.core.errors import ExclosureError
 from exclosure.core.machine import build_home
 from exclosure.core.records import record_paths
 from exclosure.verify.checks import FAILED, NOT_CHECKED, PASSED, check_project
-from exclosure.workflows import build as build_workflow
+from exclosure.workflows import clean_copy as clean_copy_workflow
 from exclosure.workflows.build import build_project
 from exclosure.workflows.run import run_code
 
@@ -242,6 +243,7 @@ def test_builds_leave_no_temporary_files(project):
     assert not list((build_home().parent / "workspaces").iterdir())
 
 
+@pytest.mark.skipif(sys.platform == "linux", reason="nono does not share /dev/shm")
 def test_parallel_code_works_in_a_build(project):
     commit(
         project,
@@ -286,7 +288,7 @@ def test_ver_10_changed_code_makes_results_out_of_date(project):
 
 def test_data_changed_during_a_build_stop_it(project, monkeypatch):
     commit(project, GOOD)
-    run = build_workflow.run_script
+    run = clean_copy_workflow.run_script
 
     def change_data(*arguments):
         exit_code = run(*arguments)
@@ -295,10 +297,24 @@ def test_data_changed_during_a_build_stop_it(project, monkeypatch):
         data.write_text("changed")
         return exit_code
 
-    monkeypatch.setattr(build_workflow, "run_script", change_data)
+    monkeypatch.setattr(clean_copy_workflow, "run_script", change_data)
     with pytest.raises(ExclosureError, match="does not count"):
         build_project(project)
     assert not record_paths(project) and not list((project.root / "results").iterdir())
+
+
+@pytest.mark.parametrize("other_site", [{}, {"SITE": "second"}])
+def test_the_first_problem_is_reported_if_the_packages_cannot_be_installed(
+    project, monkeypatch, capfd, other_site
+):
+    """A second try, if the language has another site, must not hide why the first one failed."""
+    commit(project, GOOD)
+    script = 'echo "a problem with the ${SITE:-first} site"; exit 1'
+    monkeypatch.setattr(Python, "install_command", lambda self: ["sh", "-c", script])
+    monkeypatch.setattr(Python, "other_site", lambda self, project: other_site)
+    with pytest.raises(ExclosureError, match="a problem with the first site"):
+        build_project(project)
+    assert ("Trying another site" in capfd.readouterr().out) == bool(other_site)
 
 
 def test_bld_13_a_package_cannot_change_the_code_while_it_installs(project, monkeypatch):

@@ -47,6 +47,7 @@ def template_from_project(project: Project, name: str, description: str) -> Temp
         raw_data=project.raw.is_dir(), high_security=project.high_security, network=project.network,
         instructions=_own_instructions(project), language=language_of(project).name,
         agents_can_write=project.agent_writable, restructure=project.restructure,
+        limits=project.limits,
     )  # fmt: skip
     return parse_template(template.to_toml().encode(), "The new template")
 

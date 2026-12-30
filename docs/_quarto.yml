@@ -23,7 +23,7 @@ website:
   search: { location: navbar, type: overlay }
   navbar:
     right:
-      - { text: Get started, href: tutorials/first-project.md }
+      - { text: Learn, href: tutorials/index.md }
       - { text: Templates, href: templates/index.qmd }
       - { text: Examples, href: examples/index.qmd }
       - { text: Guides, href: how-to/install.md }
@@ -31,8 +31,27 @@ website:
   sidebar:
     style: docked
     contents:
-      - section: Tutorial
-        contents: [tutorials/first-project.md]
+      - section: Learn Exclosure
+        contents:
+          - text: All lessons
+            href: tutorials/index.md
+          - tutorials/set-up-your-computer.md
+          - tutorials/first-project.md
+          - tutorials/break-the-protections.md
+          - tutorials/keep-your-choices.md
+          - tutorials/swap-a-file.md
+          - tutorials/undo-an-agents-work.md
+          - tutorials/share-a-project.md
+          - tutorials/catch-up.md
+      - section: Go further
+        contents:
+          - tutorials/make-a-template.md
+          - tutorials/keep-a-copy.md
+          - tutorials/limit-an-agent.md
+          - tutorials/use-several-models.md
+          - tutorials/download-with-a-key.md
+          - tutorials/check-a-paper.md
+          - tutorials/preregister-a-study.md
       - section: Templates
         contents:
           - text: All templates
@@ -40,6 +59,7 @@ website:
           - templates/analysis.qmd
           - templates/r-analysis.qmd
           - templates/tidyverse.qmd
+          - templates/api-data.qmd
           - templates/simulation.qmd
           - templates/bayes-pymc.qmd
           - templates/reproducibility-py.qmd
@@ -49,14 +69,29 @@ website:
           - text: All examples
             href: examples/index.qmd
           - examples/linear-regression/index.qmd
+          - examples/sleep/index.qmd
+          - examples/registered-report/index.qmd
       - section: How-to guides
         contents:
           - how-to/install.md
+          - how-to/work-alongside-an-agent.md
+          - how-to/sign-on-this-computer.md
+          - how-to/see-past-sessions.md
+          - how-to/undo-a-session.md
+          - how-to/add-and-remove-data.md
+          - how-to/download-data.md
+          - how-to/add-a-package.md
           - how-to/limit-network-access.md
+          - how-to/limit-memory-and-processes.md
           - how-to/check-reproducibility.md
           - how-to/share-a-template.md
+          - how-to/troubleshoot.md
+      - section: Reference
+        contents:
+          - reference/commands.md
       - section: Explanation
         contents:
+          - explanation/limitations.md
           - section: Design decisions
             contents: decisions/*
   page-footer:
@@ -76,3 +111,4 @@ format:
     toc-depth: 3
     toc-title: On this page
     code-copy: true
+    code-overflow: wrap

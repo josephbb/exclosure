@@ -38,7 +38,7 @@ The script builds the website and tests the code in a clean copy. It stops if a 
 ## Connect the domain, after the first release
 
 1. In your own GitHub **Settings**, under **Pages**, add `exclosure.dev`. Copy the TXT record that GitHub shows to your DNS provider, then select **Verify**. This stops other people from publishing a site at the address.
-2. In the repository's **Settings**, under **Pages**, choose the `gh-pages` branch and the `/ (root)` folder. Check that the custom domain is `exclosure.dev`.
+2. In the repository's **Settings**, under **Pages**, choose the `gh-pages` branch and the `/ (root)` folder, if GitHub has not done so already. Check that the custom domain is `exclosure.dev`.
 3. Add these DNS records. On Cloudflare, set each one to **DNS only**, so that GitHub can issue the certificate.
 
    | Type | Name | Content |

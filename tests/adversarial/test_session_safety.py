@@ -14,14 +14,14 @@ from datetime import datetime
 
 import pytest
 
-from exclosure.adapters import nono
+from exclosure.adapters import nono, nono_records
 from exclosure.adapters.opencode import LABEL_FOLDER, SESSION_SETTINGS
 from exclosure.adapters.processes import Process, running_processes
 from exclosure.core.locking import lock_files, unlocked_files
 from exclosure.core.machine import load_machine, sessions_folder
 from exclosure.workflows import status as status_workflow
 from exclosure.workflows.agent import run_session
-from exclosure.workflows.sandbox import SESSION_VARIABLE
+from exclosure.workflows.sandbox import SESSION_VARIABLE, passed_on
 from exclosure.workflows.status import running_sessions
 
 needs_nono = pytest.mark.skipif(shutil.which("nono") is None, reason="nono is not installed")
@@ -46,18 +46,19 @@ def status(folder):
 
 @pytest.fixture
 def fake_agent(home):
-    """Return a program that has an agent's name and only waits."""
+    """Return the command for a program that has an agent's name and only waits."""
     path = home / "bin" / "codex"
     path.parent.mkdir()
-    # A copy, not a script, because a script would appear under the shell's name.
-    shutil.copy("/bin/sleep", path)
+    # A copy, not a script, because a script would appear under the shell's name. Ubuntu's
+    # sleep does not work under another name.
+    shutil.copy("/bin/bash", path)
     if sys.platform == "darwin":  # macOS refuses to run a copied system program as it is.
         subprocess.run(["codesign", "--force", "--sign", "-", path], check=True, capture_output=True)
-    return path
+    return [path, "-c", "sleep 30; true"]
 
 
 def test_agt_13_an_agent_outside_the_sandbox_is_reported(project, fake_agent):
-    agent = subprocess.Popen([fake_agent, "30"], cwd=project.root / "src")
+    agent = subprocess.Popen(fake_agent, cwd=project.root / "src")
     try:
         assert wait_for_session(project.root, lambda session: not session.protected)
         result = status(project.root)
@@ -73,7 +74,7 @@ def test_agt_13_an_agent_outside_the_sandbox_is_reported(project, fake_agent):
 def test_agt_13_a_project_with_a_similar_name_is_not_confused(project, fake_agent):
     other = project.root.with_name(project.root.name + "-two")
     other.mkdir()
-    agent = subprocess.Popen([fake_agent, "30"], cwd=other)
+    agent = subprocess.Popen(fake_agent, cwd=other)
     try:
         assert wait_for_session(other)
         assert status(project.root).returncode == 0
@@ -105,6 +106,23 @@ def test_agt_13_status_tells_how_to_stop_a_frozen_session(project):
         session.kill()
         for number in set(found.process_ids if found else ()) & set(running_processes()):
             os.kill(number, signal.SIGKILL)
+
+
+@needs_nono
+@pytest.mark.parametrize("moved", [False, True], ids=["usual place", "own XDG_STATE_HOME"])
+def test_agt_13_a_trial_run_is_protected(project, home, moved, monkeypatch):
+    """nono keeps its list where the user says, and a sandbox does not receive that setting."""
+    if moved:
+        monkeypatch.setenv("XDG_STATE_HOME", str(home / "elsewhere"))
+    (project.root / "scratch" / "wait.py").write_text("import time\ntime.sleep(3)\n")
+    trial = subprocess.Popen(
+        [*EXCLOSURE, "run", "scratch/wait.py"], cwd=project.root, stdout=subprocess.DEVNULL
+    )
+    try:
+        found = wait_for_session(project.root)
+        assert found and found.protected
+    finally:
+        assert trial.wait(timeout=60) == 0
 
 
 def test_agt_13_an_agent_can_tell_that_it_is_protected(project, monkeypatch):
@@ -153,9 +171,29 @@ def test_agt_14_sealing_data_does_not_lock_other_files(project):
     (project.root / "config.toml").open("a").close()
 
 
+@needs_nono
 def test_agt_13_another_nono_profile_is_not_an_exclosure_session(home):
-    other = " ".join(nono.sandboxed(home / "mine.json", ["codex"]))
-    assert not nono.is_sandbox(other, sessions_folder())
+    profile = home / "mine.json"
+    profile.write_text('{"extends": "default", "meta": {"name": "mine", "version": "1.0.0"}}')
+    running = subprocess.Popen(
+        nono.sandboxed(profile, ["/bin/sleep", "20"]), env=passed_on(), stdout=subprocess.DEVNULL
+    )
+    try:
+        deadline = time.monotonic() + 10
+        # A folder that holds the profile shows that the session is found, and only then excluded.
+        while running.pid not in nono_records.running_sandboxes(None, home) and time.monotonic() < deadline:
+            time.sleep(0.1)
+        assert running.pid in nono_records.running_sandboxes(None, home)
+        assert running.pid not in nono_records.running_sandboxes(None, sessions_folder())
+        assert running.pid not in [session.process.id for session in running_sessions()]
+    finally:
+        running.terminate()
+        running.wait()
+
+
+def test_agt_13_finds_no_protected_session_without_nono(home, monkeypatch):
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    assert not [session for session in running_sessions() if session.protected]
 
 
 EDITED_BY_HAND = ("config.toml", "AGENTS.md", "exclosure.toml", "manuscript/main.tex")

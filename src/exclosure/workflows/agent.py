@@ -7,24 +7,34 @@ from contextlib import contextmanager, suppress
 from pathlib import Path
 from types import MappingProxyType
 
+from exclosure.adapters import nono
 from exclosure.adapters.languages import language_of
 from exclosure.adapters.processes import run_in_terminal
+from exclosure.core.api_key import ModelKey
 from exclosure.core.errors import ExclosureError
 from exclosure.core.language import Language
 from exclosure.core.locking import lock_files
-from exclosure.core.machine import Machine, agent_home
+from exclosure.core.machine import Machine, agent_home, history_folder, trust_folder
 from exclosure.core.manifest import list_entries
 from exclosure.core.network import LISTED, OPEN, Network
 from exclosure.core.project import AGENT_WRITABLE, PROTECTED, Project, describe_writable
 from exclosure.verify.checks import check_sealed_data, failures
 from exclosure.verify.report import print_results, require_sealed_data
 from exclosure.workflows.code import install_packages
+from exclosure.workflows.local_signatures import (
+    require_signed_data,
+    require_signed_instructions,
+    warn_if_only_one_check,
+)
+from exclosure.workflows.models import remove_copied_keys
+from exclosure.workflows.restore import covered_folders, snapshot_problem
 from exclosure.workflows.sandbox import (
     agent_network,
     check_sandbox,
     find_program,
     open_sandbox,
     refuse_inside_session,
+    usable_limits,
 )
 
 
@@ -34,15 +44,21 @@ def run_session(
     machine: Machine | None,
     program_settings: Mapping[str, str] = MappingProxyType({}),
     program_files: Sequence[Path] = (),
+    keys: Sequence[ModelKey] = (),
 ) -> int:
     """Check the data, run a command in the sandbox, and check the data again.
 
     The program settings are environment variables that only this program needs. The
-    program files are folders outside the project that it must be able to read.
+    program files are folders outside the project that it must be able to read. nono adds
+    the keys to the program's requests, and the program does not receive them.
     """
     refuse_inside_session("start another agent")
     require_sealed_data(project, "The agent did not start", "AGT-6")
+    require_signed_instructions(project)
+    require_signed_data(project)
+    warn_if_only_one_check(project)
     _lock_files(project)
+    remove_copied_keys()
     writable = _writable_folders(project)
     language, network = language_of(project), agent_network(project, machine)
     library = _library_folder(project, language)
@@ -50,9 +66,10 @@ def run_session(
     if network.access != OPEN or not language.installs_when_needed:
         _install_packages(project, language, library, network)
 
-    readable = [project.root, *program_files]
+    readable, covered = [project.root, *program_files], covered_folders(writable)
+    program, limits = find_program(command[0]), usable_limits(project)
     with open_sandbox(
-        readable, writable, find_program(command[0]), agent_home(), settings, machine, network
+        readable, writable, program, agent_home(), settings, network, keys, covered, limits
     ) as sandbox:
         others = [name for name in (*AGENT_WRITABLE, *PROTECTED) if name not in project.agent_writable]
         protected = [project.root, project.root / ".git", *(project.root / name for name in others)]
@@ -62,11 +79,27 @@ def run_session(
         if project.agent_writable != AGENT_WRITABLE:
             print("To change this, edit agents_can_write in exclosure.toml, then start again.")
         print(f"On the network, it can reach {network}.\n")
+        problem = snapshot_problem(sandbox, project.root) if covered else ""
+        if problem:
+            print(f"Warning: 'exclosure restore' cannot undo this session: {problem}\n")
+        undoable = bool(covered) and not problem
+        # nono checks the instructions again as it starts, and stops the agent if they changed.
+        environment = {
+            **sandbox.environment,
+            **nono.session_settings(trust_folder()),
+            **nono.store_settings(history_folder()),
+        }
         with _window_title(f"PROTECTED by Exclosure: {project.root.name}"):
-            exit_code = run_in_terminal(sandbox.command(command[1:]), project.root, sandbox.environment)
+            exit_code = run_in_terminal(
+                sandbox.command(command[1:], snapshot=undoable), project.root, environment
+            )
     # The user may have edited a file during the session.
     lock_files(project)
-    return exit_code if _check_after(project) else 1
+    passed = _check_after(project)
+    if undoable:
+        names = " and ".join(f"{folder.name}/" for folder in covered)
+        print(f"To undo what it changed in {names}, run 'exclosure restore'.")
+    return exit_code if passed else 1
 
 
 def _library_folder(project: Project, language: Language) -> Path:

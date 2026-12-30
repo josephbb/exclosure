@@ -9,20 +9,16 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from exclosure import STANDARD_VERSION
-from exclosure.adapters import git
-from exclosure.adapters.languages import language_of
 from exclosure.colors import GREEN, colored
 from exclosure.core.errors import ExclosureError
-from exclosure.core.language import Language
-from exclosure.core.machine import build_home
-from exclosure.core.manifest import hash_file, list_entries, manifest_paths, sealed_files
+from exclosure.core.manifest import hash_file, manifest_paths, sealed_files
 from exclosure.core.network import NONE, Network
-from exclosure.core.project import OUTPUTS, PROTECTED, Project
+from exclosure.core.project import OUTPUTS, Project
 from exclosure.core.records import describe_files, output_files, record_paths, write_record
 from exclosure.verify.report import require_sealed_data
-from exclosure.workflows.approve import current_approval, require_committed, require_decided
-from exclosure.workflows.code import install_packages, open_code, run_script, temporary_workspace
-from exclosure.workflows.sandbox import check_sandbox, refuse_inside_session
+from exclosure.workflows.approve import require_approved, require_committed, require_decided
+from exclosure.workflows.clean_copy import CleanCopy, open_clean_copy
+from exclosure.workflows.sandbox import refuse_inside_session
 
 
 def build_project(project: Project) -> Path:
@@ -34,29 +30,26 @@ def build_project(project: Project) -> Path:
     require_sealed_data(project, "The build did not start", "BLD-1")
     commit = require_committed(project)
     require_decided(project)
-    approval = _require_approved(project)
+    approval = require_approved(project)
 
     started = datetime.now(UTC)
-    with temporary_workspace() as workspace:
-        copy = _copy_project(project, commit, workspace / project.root.name)
-        language, library = language_of(Project(copy)), workspace / "installed" / "packages"
-        install_packages(language, copy, library, build_home())
-        _run(project, copy, language, library, workspace / "home")
-        outputs = _checked_outputs(copy, language)
+    with open_clean_copy(project, commit) as copy:
+        _run(copy)
+        outputs = _checked_outputs(copy)
         # The data could have changed while the code was reading them.
         require_sealed_data(project, "The build does not count", "BLD-1")
         content = {
             "standard": STANDARD_VERSION,
             "commit": commit,
             "approval": approval,
-            "command": [language.interpreter(library).name, language.main_script],
+            "command": [copy.language.interpreter(copy.library).name, copy.language.main_script],
             "started_at": started.isoformat(timespec="seconds"),
             "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "inputs": _describe_inputs(project),
-            "outputs": describe_files(copy, outputs),
-            "environment": _describe_environment(copy, language, library),
+            "outputs": describe_files(copy.root, outputs),
+            "environment": _describe_environment(copy),
         }
-        moved = _replace_outputs(project, copy, outputs)
+        moved = _replace_outputs(project, copy.root, outputs)
     record = write_record(project, content)
 
     print(colored(f"\nBuilt {len(outputs)} file(s) from commit {commit[:7]}, {approval}.", GREEN))
@@ -66,37 +59,11 @@ def build_project(project: Project) -> Path:
     return record
 
 
-def _require_approved(project: Project) -> str:
-    approval = current_approval(project)
-    if approval is None:
-        raise ExclosureError(
-            "This version of the project code has not been approved.",
-            "Read the changes, then run 'exclosure approve'.",
-            "BLD-2",
-        )
-    return approval.name
-
-
-def _copy_project(project: Project, commit: str, copy: Path) -> Path:
-    """Write the committed files to a folder that has the sealed data and no outputs."""
-    copy.mkdir()
-    git.copy_commit(project.root, commit, copy, without={"scratch", "data", "results"})
-    for name in OUTPUTS:
-        (copy / name).mkdir(parents=True)
-    for folder in (project.raw, project.recorded):
-        # A link, because the data may be large. The sandbox keeps them read-only.
-        if folder.is_dir():
-            (copy / folder.relative_to(project.root)).symlink_to(folder)
-    return copy
-
-
-def _run(project: Project, copy: Path, language: Language, library: Path, home: Path) -> None:
-    readable = [copy, *(folder for folder in (project.raw, project.recorded) if folder.is_dir())]
-    writable = [copy / name for name in OUTPUTS]
-    with open_code(language, library, readable, writable, home, Network(NONE)) as sandbox:
-        protected = [copy, copy / "src", *(project.root / name for name in ("", "src", ".git", *PROTECTED))]
-        check_sandbox(sandbox, copy, writable[0], protected, list_entries(project.raw))
-        exit_code = run_script(sandbox, [language.main_script], copy)
+def _run(copy: CleanCopy) -> None:
+    writable = [copy.root / name for name in OUTPUTS]
+    for folder in writable:
+        folder.mkdir(parents=True)
+    exit_code = copy.run([copy.language.main_script], writable, Network(NONE))
     if exit_code != 0:
         raise ExclosureError(
             f"The code stopped with exit code {exit_code}. The earlier results have not changed.",
@@ -104,9 +71,11 @@ def _run(project: Project, copy: Path, language: Language, library: Path, home: 
         )
 
 
-def _checked_outputs(copy: Path, language: Language) -> list[Path]:
-    outputs = output_files(copy)
-    unusual = [str(path.relative_to(copy)) for path in outputs if path.is_symlink() or not path.is_file()]
+def _checked_outputs(copy: CleanCopy) -> list[Path]:
+    outputs = output_files(copy.root)
+    unusual = [
+        str(path.relative_to(copy.root)) for path in outputs if path.is_symlink() or not path.is_file()
+    ]
     if unusual:
         raise ExclosureError(
             f"The code produced links instead of files: {', '.join(unusual)}.", "Write ordinary files."
@@ -114,7 +83,7 @@ def _checked_outputs(copy: Path, language: Language) -> list[Path]:
     if not outputs:
         raise ExclosureError(
             "The code ran but wrote no files. The earlier results have not changed.",
-            f"Add your stages to STAGES in {language.main_script}, and write their output to results/.",
+            f"Add your stages to STAGES in {copy.language.main_script}, and write their output to results/.",
         )
     return outputs
 
@@ -150,9 +119,10 @@ def _describe_inputs(project: Project) -> dict:
     }
 
 
-def _describe_environment(copy: Path, language: Language, library: Path) -> dict:
+def _describe_environment(copy: CleanCopy) -> dict:
+    language = copy.language
     version = subprocess.run(
-        [language.interpreter(library), "--version"],
+        [language.interpreter(copy.library), "--version"],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL,
     )  # fmt: skip
     return {
@@ -161,5 +131,5 @@ def _describe_environment(copy: Path, language: Language, library: Path) -> dict
         "threads": os.cpu_count(),
         "language": version.stdout.strip(),
         "lockfile": language.lockfile,
-        "lockfile_sha256": hash_file(copy / language.lockfile),
+        "lockfile_sha256": hash_file(copy.root / language.lockfile),
     }

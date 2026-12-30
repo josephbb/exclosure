@@ -7,10 +7,10 @@ from exclosure.adapters import git
 from exclosure.core import signing
 from exclosure.core.approvals import Approval, newest_approval, next_name
 from exclosure.core.errors import ExclosureError
-from exclosure.core.machine import require_machine
 from exclosure.core.manifest import manifest_paths, write_manifest
 from exclosure.core.project import PROJECT_CODE, Project
 from exclosure.workflows.sandbox import refuse_inside_session
+from exclosure.workflows.signer import require_same_signer
 
 
 def current_approval(project: Project) -> Approval | None:
@@ -19,6 +19,18 @@ def current_approval(project: Project) -> Approval | None:
     if approval and not git.changed_files(project.root, PROJECT_CODE, since=approval.commit):
         return approval
     return None
+
+
+def require_approved(project: Project, requirement: str = "BLD-2") -> str:
+    """Return the name of the current approval, or stop if the code has changed since."""
+    approval = current_approval(project)
+    if approval is None:
+        raise ExclosureError(
+            "This version of the project code has not been approved.",
+            "Read the changes, then run 'exclosure approve'.",
+            requirement,
+        )
+    return approval.name
 
 
 def approve_code(project: Project, ask_reason: Callable[[str], str | None]) -> Approval | None:
@@ -32,7 +44,7 @@ def approve_code(project: Project, ask_reason: Callable[[str], str | None]) -> A
     reason = ask_reason(_describe_changes(project, commit))
     if not reason:
         return None
-    machine = require_machine()
+    machine = require_same_signer(project)
     if not manifest_paths(project):
         # Records the signer's public key, and that there are no raw data so far.
         print("Signing an empty list of raw data first, because nothing has been sealed.")
@@ -76,7 +88,7 @@ def require_decided(project: Project) -> None:
 
 
 def _newest(project: Project) -> Approval | None:
-    return newest_approval(project, signing.public_key_of(require_machine().signing_key))
+    return newest_approval(project, signing.public_key_of(require_same_signer(project).signing_key))
 
 
 def _describe_changes(project: Project, commit: str) -> str:

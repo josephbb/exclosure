@@ -6,20 +6,25 @@ from datetime import date
 from pathlib import Path
 
 from exclosure.colors import visible
+from exclosure.commands.approval import ask_approval
 from exclosure.commands.templates import print_templates
 from exclosure.core.errors import ExclosureError
-from exclosure.core.machine import load_machine, require_machine
+from exclosure.core.machine import load_machine, require_key, require_machine
 from exclosure.core.manifest import sealed_files
 from exclosure.core.project import Project, find_project
 from exclosure.core.templates import DEFAULT_TEMPLATE, find_template
 from exclosure.questions import ask
 from exclosure.verify.checks import check_project, failures
 from exclosure.verify.report import print_results, print_verdict
+from exclosure.workflows.approve import current_approval, require_committed
 from exclosure.workflows.data import Description, add_files, preview_files, remove_data
+from exclosure.workflows.download import download_data, find_script
+from exclosure.workflows.local_signatures import warn_if_only_one_check
 from exclosure.workflows.new import create_project
 from exclosure.workflows.repository import Repository, fetch_repository, is_address
 from exclosure.workflows.sandbox import agent_network, inside_session, refuse_inside_session
 from exclosure.workflows.show import draw_project
+from exclosure.workflows.signer import require_same_signer
 
 
 def add_project_commands(commands: argparse._SubParsersAction) -> None:
@@ -30,7 +35,7 @@ def add_project_commands(commands: argparse._SubParsersAction) -> None:
     new.add_argument("--defaults", action="store_true", help="ask nothing and use the defaults")
     new.set_defaults(run=_new)
 
-    data = commands.add_parser("data", help="seal, list or remove raw data")
+    data = commands.add_parser("data", help="seal, download, list or remove raw data")
     actions = data.add_subparsers(required=True, metavar="ACTION")
     add = actions.add_parser("add", help="copy data into data/raw/ and seal them")
     add.add_argument(
@@ -43,6 +48,11 @@ def add_project_commands(commands: argparse._SubParsersAction) -> None:
     add.add_argument("--received", type=date.fromisoformat, metavar="YYYY-MM-DD")
     add.add_argument("--license", help="license or terms of use")
     add.set_defaults(run=_data_add)
+    download = actions.add_parser("download", help="run an approved script, and seal what it downloads")
+    download.add_argument("script", help="a script in src/ that writes to the folder that --output names")
+    download.add_argument("--source", help="where the script gets the data, such as a website")
+    download.add_argument("--license", help="license or terms of use")
+    download.set_defaults(run=_data_download)
     remove = actions.add_parser("remove", help="move a sealed file or folder out of data/raw/")
     remove.add_argument("name", help="a name from 'exclosure data list'")
     remove.set_defaults(run=_data_remove)
@@ -95,8 +105,9 @@ def _show(arguments: argparse.Namespace) -> int:
 
 def _data_add(arguments: argparse.Namespace) -> int:
     refuse_inside_session("seal data")
-    require_machine()  # Check this before asking the user any questions.
+    require_machine()
     project = find_project(Path.cwd())
+    require_same_signer(project)  # Check this before asking the user any questions.
     addresses = [name for name in arguments.files if is_address(name)]
     if arguments.version and len(addresses) != 1:
         raise ExclosureError(
@@ -131,8 +142,36 @@ def _seal(
         license=arguments.license or ask("License or terms ('unknown' if you cannot tell)"),
     )
     manifest = add_files(project, folders, description, repositories)
-    print(f"Sealed {len(files):,} file(s) in {manifest.relative_to(project.root)}.")
+    _print_sealed(project, len(files), manifest)
+    return 0
+
+
+def _print_sealed(project: Project, count: int, manifest: Path) -> None:
+    print(f"Sealed {count:,} file(s) in {manifest.relative_to(project.root)}.")
     print("Next: commit records/ and push it, so that a copy exists outside this computer (RAW-7).")
+    warn_if_only_one_check(project)
+
+
+def _data_download(arguments: argparse.Namespace) -> int:
+    refuse_inside_session("download data")
+    project = find_project(Path.cwd())
+    script = find_script(project, arguments.script)
+    key = require_key(project.download_key) if project.download_key else None
+    require_committed(project)
+    if current_approval(project) is None and not ask_approval(project):
+        return 1
+    # Ask first, because the download may take hours.
+    description = Description(
+        source=arguments.source or ask("Source (such as the website's address)"),
+        received=date.today().isoformat(),
+        license=arguments.license or ask("License or terms ('unknown' if you cannot tell)"),
+    )
+    earlier = {entry["path"] for entry in sealed_files(project)}
+    manifest = download_data(project, script, description, key)
+    new = [entry for entry in sealed_files(project) if entry["path"] not in earlier]
+    print("\nSealed together:")
+    _print_groups([(entry["path"].removeprefix("data/raw/"), entry["bytes"]) for entry in new])
+    _print_sealed(project, len(new), manifest)
     return 0
 
 
@@ -153,6 +192,8 @@ def _data_list(arguments: argparse.Namespace) -> int:
         origin = entry.get("archive", {}).get("name", "")
         if "repository" in entry:
             origin = f"commit {entry['repository']['commit']}"
+        if "script" in entry:
+            origin = f"{entry['script']['path']}, {entry['script']['approval']}"
         key = (entry["source"], entry["received"], entry["license"], origin)
         batches.setdefault(key, []).append((entry["path"].removeprefix("data/raw/"), entry["bytes"]))
     for (source, received, terms, origin), files in batches.items():

@@ -4,7 +4,7 @@ An agent runs the code that came with a paper, corrects what stops it, and repor
 
 ## Before you start
 
-You will run a stranger's code. The sandbox keeps it from your other files, your keys, and the original. It can still read this project and the agent's own settings, which may hold an API key. With internet access, it could send them somewhere. If you do not trust the authors, [limit the network](limit-network-access.md) first.
+You will run a stranger's code. The sandbox keeps it from your other files, your keys, and the original. It can still read this project, and any sign-in that the agent uses, such as one with a ChatGPT account. With internet access, it could send them somewhere. If you do not trust the authors, [limit the network](limit-network-access.md) first.
 
 ## 1. Create a project
 

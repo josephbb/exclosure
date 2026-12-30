@@ -45,6 +45,13 @@ Follow [Diátaxis](https://diataxis.fr/). Give each page one purpose:
 - Include its status, context, decision, and consequences.
 - Do not rewrite an accepted decision. Add a new record that supersedes it.
 
+## Security
+
+- Use nono's own features for security, such as limits on files, networks, and credentials. Do not write our own.
+- Before you add a protection, read what nono offers: `nono profile guide` and `nono profile schema`.
+- Write our own only if nono has nothing that fits. Record the reason in a decision record.
+- Test each protection by trying to break it, on the oldest nono version that Exclosure supports and on the newest.
+
 ## Code
 
 Write code that a scientist can read from top to bottom and explain to someone else.

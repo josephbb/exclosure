@@ -1,6 +1,14 @@
 # Raw data stays out of Git by default, because its terms may not allow sharing.
 # The signed manifests in records/ say exactly which files belong here.
 data/raw/
+# So do trial downloads, and any that could not be sealed.
+scratch/download*/
+scratch/unsealed-downloads/
+
+# Your signatures on AGENTS.md and the sealed data, which nono checks before an agent starts.
+# Their key stays on your computer, so each person signs for themselves.
+AGENTS.md.bundle
+data/.nono-trust.bundle
 
 .venv/
 scratch/.venv/

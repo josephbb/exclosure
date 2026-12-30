@@ -14,21 +14,27 @@ from exclosure.core.templates import Template, all_templates, is_built_in
 PAGES = Path(__file__).parent.parent / "templates"
 LEVELS = {
     "Introductory": ("analysis", "r-analysis", "tidyverse"),
-    "Intermediate": ("simulation", "bayes-pymc"),
+    "Intermediate": ("api-data", "simulation", "bayes-pymc"),
     "Advanced": ("reproducibility-py", "reproducibility-r"),
 }
 
 
-def title(template: Template) -> str:
-    """Return the title that a person gave the template's page."""
+# A page's heading ends with this if a person has gone through it.
+TESTED = " {.human-tested}"
+
+
+def heading(template: Template) -> str:
+    """Return the first heading of the template's page, which a person wrote."""
     page = (PAGES / f"{template.name}.qmd").read_text()
     return next(line for line in page.splitlines() if line.startswith("# ")).removeprefix("# ")
 
 
 def card(template: Template) -> str:
+    title = heading(template)
+    label = '<span class="human-tested">Human tested</span>' if title.endswith(TESTED) else ""
     return (
-        f'<a class="card" href="{template.name}.html"><strong>{escape(title(template))}</strong>'
-        f"<span>{escape(template.description)}</span>"
+        f'<a class="card" href="{template.name}.html"><strong>{escape(title.removesuffix(TESTED))}</strong>'
+        f"<span>{escape(template.description)}</span>{label}"
         f"<small>{LANGUAGES[template.language].title} · <code>{template.name}</code></small></a>"
     )
 
@@ -63,6 +69,17 @@ def facts(template: Template) -> str:
         *(f"| **`{folder}/`** | {use} |" for folder, use in template.folders.items()),
         "",
     ]
+    if template.settings:
+        lines += [
+            "## What you decide",
+            "",
+            "A new project starts with these settings in `config.toml`. A download or a build stops until you replace each `DECIDE` with your reason.",
+            "",
+            "```toml",
+            template.settings,
+            "```",
+            "",
+        ]
     if template.instructions:
         lines += [
             "## What agents are told",

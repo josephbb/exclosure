@@ -2,13 +2,15 @@
 
 import subprocess
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
 from exclosure.adapters.processes import run_in_terminal
+from exclosure.core.api_key import ApiKey
 from exclosure.core.errors import ExclosureError
 from exclosure.core.language import Language
+from exclosure.core.limits import Limits
 from exclosure.core.machine import build_home
 from exclosure.core.network import Network
 from exclosure.workflows.sandbox import Sandbox, find_program, open_sandbox
@@ -42,20 +44,32 @@ def install_packages(
         )
     print(f"Installing the packages in {language.lockfile}. The first time can take minutes.", flush=True)
     library.mkdir(parents=True, exist_ok=True)
-    program, *arguments = language.install_command()
-    settings, writable = language.settings(library, home), [library.parent]
-    with open_sandbox([code], writable, find_program(program), home, settings, network=network) as sandbox:
-        result = subprocess.run(
-            sandbox.command(arguments), cwd=code, env=sandbox.environment,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL,
-        )  # fmt: skip
+    settings = language.settings(library, home)
+    result = _run_installer(language, code, library, home, network, settings)
+    if result.returncode != 0 and (other_site := language.other_site(code)):
+        print("That did not work. Trying another site for the packages.", flush=True)
+        second = _run_installer(language, code, library, home, network, {**settings, **other_site})
+        # If both fail, the first says more, because it used the sites in the lockfile.
+        result = second if second.returncode == 0 else result
     if result.returncode != 0:
         # The end says what went wrong. Before that comes a report on every package.
         reason = "\n".join(result.stdout.strip().splitlines()[-15:])
         raise ExclosureError(
             f"The packages could not be installed:\n{reason}",
-            f"Correct {language.lockfile}, or check your internet connection.",
+            "Check your internet connection, and try again later. If the message above names a problem in "
+            f"{language.lockfile}, correct that.",
         )
+
+
+def _run_installer(
+    language: Language, code: Path, library: Path, home: Path, network: Network, settings: dict[str, str]
+) -> subprocess.CompletedProcess:
+    program, *arguments = language.install_command()
+    with open_sandbox([code], [library.parent], find_program(program), home, settings, network) as sandbox:
+        return subprocess.run(
+            sandbox.command(arguments), cwd=code, env=sandbox.environment,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL,
+        )  # fmt: skip
 
 
 @contextmanager
@@ -66,15 +80,16 @@ def open_code(
     writable: list[Path],
     home: Path,
     network: Network,
+    limits: Limits,
+    keys: Sequence[ApiKey] = (),
 ) -> Iterator[Sandbox]:
     """Prepare a sandbox for the project's code, once its packages are installed."""
     shared = language.shared_files(build_home())
     for folder in shared:
         folder.mkdir(parents=True, exist_ok=True)
     program, settings = language.interpreter(library), language.settings(library, home)
-    with open_sandbox(
-        [*readable, library, *shared], writable, program, home, settings, network=network
-    ) as box:
+    readable = [*readable, library, *shared]
+    with open_sandbox(readable, writable, program, home, settings, network, keys, limits=limits) as box:
         yield box
 
 

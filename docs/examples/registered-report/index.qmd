@@ -1,0 +1,19 @@
+# Registered Report
+
+::: {.callout-note title="Coming soon"}
+This example isn't written yet, and Exclosure can't fill in a paper yet. We are still designing that part.
+:::
+
+In a registered report, a journal reviews your question and methods before you collect the data. The analysis is settled by then, so the results can't change it.
+
+This example will follow one study from the plan to the finished paper:
+
+1. Work out the whole analysis on simulated data, including the figures, the tables, and the paper.
+2. Approve the code, and check that everything belongs together.
+3. Collect the real data, and seal them.
+4. Build again with the real data in place of the simulated data. Nothing else changes.
+5. Get the paper with the real results filled in.
+
+The project will keep a record of every change along the way, so that you can show reviewers that only the data changed.
+
+To register an analysis plan without a paper, see [Preregister a study](../../tutorials/preregister-a-study.md).

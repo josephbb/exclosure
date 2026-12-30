@@ -1,0 +1,149 @@
+# Paired Comparison (R)
+
+Did people sleep longer with one drug than with another? The answer depends on whether 20 measurements come from 20 people, or from 10 people who took both drugs. The numbers alone can't tell you, so the agent asks. This example uses the [`r-analysis`](../../templates/r-analysis.qmd) template. If you're new to Exclosure, start with [Linear Regression (Python)](../linear-regression/index.qmd).
+
+## The data
+
+The `sleep` dataset comes with R. It has three columns:
+
+| Column | What it holds |
+|---|---|
+| `extra` | Hours of extra sleep, compared with a control |
+| `group` | Which of the two drugs the person took |
+| `ID` | Which person it was |
+
+[Cushny and Peebles (1905)](https://doi.org/10.1113/jphysiol.1905.sp001097) published the measurements. [Student (1908)](https://doi.org/10.2307/2331554) used them as an example in the paper behind the t-test.
+
+## 1. Create the project and seal the data
+
+You need [R on your computer](../../how-to/install.md#for-r-projects). Save the data as a CSV file:
+
+```bash
+Rscript -e 'write.csv(sleep, "~/sleep.csv", row.names = FALSE)'
+```
+
+Create a project, and seal the file in it. As the source, give your own version of R:
+
+```bash
+exclosure new ~/Projects/sleep --template r-analysis --defaults
+cd ~/Projects/sleep
+exclosure data add ~/sleep.csv \
+  --source "R 4.5.2, datasets::sleep" --received 2026-12-29 --license "GPL-2 | GPL-3"
+```
+
+The template comes with the packages that this example needs. Commit the project:
+
+```bash
+git add .
+git commit -m "Start project"
+```
+
+## 2. Say what the code should do
+
+Start the agent:
+
+```bash
+exclosure start
+```
+
+Describe the code that you want, and say what you haven't decided:
+
+> Compare how much extra sleep people got with each of the two drugs in `data/raw/sleep.csv`. Save the mean difference with its 95% interval, and a figure of the data. I haven't decided whether to treat the measurements as paired.
+
+![This session ran on a Linux server, with a model on another of our own computers.](prompt.png){fig-alt="OpenCode with the prompt typed in. Below it, a green label says PROTECTED by Exclosure. The model is NemoChonk-Nano."}
+
+If your model needs a key on Linux, first do the [one-time setup](../../explanation/limitations.md#advanced).
+
+## 3. Answer its question
+
+The agent saw that the same 10 IDs appear with both drugs. It suggests pairing them, but says that only the study's design can confirm this:
+
+![The agent gives its reason, and what it can't know.](question.png){fig-alt="The agent asks how the two drug measurements should be analyzed. The options are to pair them by ID, which it recommends because the matching IDs support this, to treat them as independent groups, or to describe another design. It says that the study design must confirm the pairing."}
+
+To find out, read about the data. R's help page, `help(sleep)`, says that these are measurements on 10 persons, and that the name `group` may be misleading. Choose option 4, and type your answer. This is the one from this session:
+
+> Paired test along with 2 as a sensitivity check
+
+It's better to give your reason too, such as "because the same 10 people took both drugs." The agent keeps it with the settings.
+
+The agent then writes the code, runs it, and reports both results:
+
+![Both analyses find the same difference, but not the same interval.](finished.png){fig-alt="The agent's report. A table gives the paired t test, marked as primary, and the independent Welch test, marked as a sensitivity check. Both have a mean difference of 1.58 hours. The report says that the paired interval excludes zero while the independent one includes it, and lists the files that it saved in scratch/results."}
+
+| | Extra sleep with drug 2 | 95% interval |
+|---|---|---|
+| Paired | 1.58 hours | 0.70 to 2.46 |
+| Independent groups | 1.58 hours | −0.21 to 3.37 |
+
+The agent's figure shows why. Some people gain more sleep than others, whichever drug they take:
+
+![Each line joins the two measurements of one person.](figure.png){fig-alt="Extra sleep in hours, with drug 1 on the left and drug 2 on the right. A line joins the two points of each of the 10 people. Nine lines rise and one is flat. One line rises much more steeply than the others, from 0 to 4.6 hours."}
+
+The paired analysis compares each person with themselves, so these differences between people don't matter. The other analysis counts them as noise, and its interval is twice as wide.
+
+The report says that the check "changes whether the positive difference is statistically clear." That's true, but it doesn't make the paired result doubtful. The same people took both drugs, so the paired analysis fits the study and the other one doesn't. The check shows what it would cost to ignore the design. The agent gives you both numbers, and you decide what they mean.
+
+## 4. Review the code
+
+Read the code in `src/` as you would a colleague's. For a paired comparison, check these points:
+
+- **It matches people by `ID`.** Code that relies on the order of the rows gives the same answer here, but a wrong one if the rows are ever sorted differently.
+- **It says which drug it subtracts.** Here, a positive difference means more sleep with drug 2.
+- **It leaves nobody out.** One person slept 4.6 hours longer with drug 2 than with drug 1, and nobody else gained more than 2.4. An unusual value alone is no reason to remove someone.
+
+This code does all three. But the review found two other problems:
+
+- **The agent made a choice, and wrote that you made it.** There are two common ways to compare independent groups. The agent used Welch's, which allows the drugs to differ in how much the measurements spread. That's a good choice, and it hardly matters here: the other way gives −0.20 to 3.36. But the settings say "You chose" it, and the answer above doesn't mention it.
+- **One of its checks doesn't check anything.** The file `sleep_data_checks.csv` says that 0 rows were removed. The code doesn't count them. The 0 is typed in, so it would stay the same if a later version did remove rows.
+
+Say what to change, and why:
+
+> In the settings, say that you chose Welch's method, and why. I didn't choose it. In the data checks, count the rows that were removed instead of typing 0, so that the check notices if the code changes. Then run everything again.
+
+When you're done, end the session. To see which files it changed, run:
+
+```bash
+exclosure history 1
+```
+
+## 5. Save your choices
+
+The agent recorded your answers in `scratch/config.toml`, because only you can change `config.toml`. This is what it wrote in this session, before the review:
+
+```toml
+[analysis]
+paired = true             # Same participants: each ID was measured with both drugs.
+independent_sensitivity = true # Same participants; you requested this sensitivity check.
+confidence = 0.95         # You requested a 95% interval.
+difference = "2_minus_1" # Positive values mean more extra sleep with drug 2.
+paired_method = "t"       # You chose a paired t analysis.
+independent_method = "welch" # You chose the Welch independent-samples sensitivity interval.
+```
+
+Read each comment. It should give your reason, or say that the agent made the choice. Here, the answer gave no reason for pairing, so the agent wrote one. It's correct, but only you can say whether it's yours. Then copy the file:
+
+```bash
+cp scratch/config.toml config.toml
+```
+
+Don't skip this step. The build uses only `config.toml`, so without your choices, this code stops with an error.
+
+## 6. Build the results
+
+Commit the code and settings, then build:
+
+```bash
+git add .
+git commit -m "Compare the two drugs, paired and independent"
+exclosure build
+```
+
+Exclosure asks whether you've read the code. If you approve it, say why it's ready. It then runs the code without network access, and puts the results in `results/`. Check the project, then commit them:
+
+```bash
+exclosure verify
+git add .
+git commit -m "Build results"
+```
+
+To see what happens if someone changes the data, read the end of [the penguin example](../linear-regression/index.qmd#what-if-the-data-change).

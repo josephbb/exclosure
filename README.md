@@ -17,7 +17,35 @@ brew install git uv nono
 brew install anomalyco/tap/opencode-v2
 ```
 
-Start OpenCode once and connect it to a model. Then run this from the Exclosure folder:
+On Linux, you need version 6.2 or later, which `uname -r` shows. On Ubuntu or Debian, run:
+
+```bash
+sudo apt install git curl
+```
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+```bash
+curl -fsSL https://nono.sh/install.sh | sh
+```
+
+```bash
+curl -fsSL https://opencode.ai/v2/install | bash
+```
+
+On Fedora, start with `sudo dnf install git curl` instead. The last three commands each download an installer and run it. Then open a new terminal. We have tested Exclosure on Ubuntu 26.04, where [some protections are weaker](docs/how-to/install.md#on-linux).
+
+Start OpenCode once and connect it to a model. Then download Exclosure and install it:
+
+```bash
+git clone https://github.com/josephbb/exclosure.git
+```
+
+```bash
+cd exclosure
+```
 
 ```bash
 ./install.sh
@@ -27,7 +55,7 @@ Start OpenCode once and connect it to a model. Then run this from the Exclosure 
 exclosure setup
 ```
 
-For other ways to install each program, and for R, see [Install Exclosure](docs/how-to/install.md).
+For a Mac without Homebrew, and for R, see [Install Exclosure](docs/how-to/install.md).
 
 ## Use
 
@@ -35,10 +63,15 @@ For other ways to install each program, and for R, see [Install Exclosure](docs/
 |---|---|
 | `exclosure new FOLDER` | Create a project from a template |
 | `exclosure data add PATH` | Seal raw data: files, folders, zips, or a Git repository |
+| `exclosure data download SCRIPT` | Run an approved script that fetches data, and seal what it downloads |
 | `exclosure show` | Draw the project's folders, colored by who can change them |
 | `exclosure start` | Start a protected agent session |
+| `exclosure restore` | Undo what the last agent session changed in the code |
+| `exclosure history` | Show what earlier agent sessions changed, and which sites they reached |
+| `exclosure sign` | Sign `AGENTS.md` and the sealed data on this computer, so that agents can start |
 | `exclosure status` | Show which running agents are protected |
-| `exclosure network` | Show or limit what agents can reach on the network |
+| `exclosure key` | Set up API keys for downloads, which agents and scripts never see |
+| `exclosure network` | Show or limit what agents can reach on the network, or have nono ask you |
 | `exclosure run` | Try the code, which can write only to `scratch/` |
 | `exclosure approve` | Sign the committed code, once you have read it |
 | `exclosure build` | Produce the results from approved code, and record how |
@@ -50,14 +83,14 @@ For other ways to install each program, and for R, see [Install Exclosure](docs/
 
 These pages are also at [exclosure.dev](https://exclosure.dev).
 
-- **Tutorial:** [Create your first project](docs/tutorials/first-project.md)
-- **How-to guides:** [Install Exclosure](docs/how-to/install.md), [Create and share a template](docs/how-to/share-a-template.md), [Limit network access](docs/how-to/limit-network-access.md), and [Check whether someone else's results reproduce](docs/how-to/check-reproducibility.md)
-- **Reference:** [Project standard](docs/standard.md)
-- **Explanation:** [Threat model](docs/threat-model.md) and [design decisions](docs/decisions/)
+- **Tutorials:** [Learn Exclosure](docs/tutorials/index.md), in six lessons
+- **How-to guides:** [Install Exclosure](docs/how-to/install.md), [Troubleshooting](docs/how-to/troubleshoot.md), [Work alongside an agent](docs/how-to/work-alongside-an-agent.md), [Sign a project on this computer](docs/how-to/sign-on-this-computer.md), [See what past sessions did](docs/how-to/see-past-sessions.md), [Undo what an agent changed](docs/how-to/undo-a-session.md), [Add and remove data](docs/how-to/add-and-remove-data.md), [Download data with a script](docs/how-to/download-data.md), [Add a package](docs/how-to/add-a-package.md), [Create and share a template](docs/how-to/share-a-template.md), [Limit network access](docs/how-to/limit-network-access.md), [Limit memory and processes](docs/how-to/limit-memory-and-processes.md), and [Check whether someone else's results reproduce](docs/how-to/check-reproducibility.md)
+- **Reference:** [Commands](docs/reference/commands.md)
+- **Explanation:** [Design decisions](docs/decisions/)
 
 ## Status
 
-This is an early version, tested only on macOS with nono 0.68.0 and 0.84.0 and OpenCode 2.6.7. It protects sealed data from agents, and builds results from approved code. It does not yet compare results before and after a change, rebuild them to check that they repeat, or check a manuscript's numbers. It can build Python projects that use uv and R projects that use renv. Limits on network access work only on macOS.
+This is an experimental version, tested only on macOS and Ubuntu 26.04, with nono 0.84.0 and OpenCode 2.5.1 and 2.6.7. It protects sealed data from agents, and builds results from approved code. It does not yet compare results before and after a change, rebuild them to check that they repeat, or check a manuscript's numbers. It can build Python projects that use uv and R projects that use renv. Limits on network access work only on macOS. Limits on memory and processes work only on Linux, and have not been tested.
 
 ## Develop
 

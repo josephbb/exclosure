@@ -3,3 +3,7 @@
 For an analysis in R of data that you or someone else collected. It comes with a few common packages, which keeps the project quick to set up. For all of the tidyverse, start from [Data analysis with the tidyverse](tidyverse.qmd) instead.
 
 {{< include _r-analysis.md >}}
+
+## Example
+
+[Paired Comparison (R)](../examples/sleep/index.qmd) takes this template from a data file to a figure.

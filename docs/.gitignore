@@ -1,2 +1,4 @@
 /.quarto/
 **/*.quarto_ipynb
+# A preview puts these beside a page that is not on the site, such as the standard.
+/*_files/

@@ -13,12 +13,18 @@ import subprocess
 import sys
 from functools import cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from exclosure.core.errors import ExclosureError
 from exclosure.core.language import Language
 
 # Every project has these: renv itself, a reader for config.toml, and a test tool.
 _ALWAYS = ("renv", "RcppTOML", "testthat")
+# This address leads to a copy of CRAN nearby. If that copy is broken, the main site may still work.
+_CRAN = "https://cloud.r-project.org"
+_MAIN_CRAN = "https://cran.r-project.org"
+# CRAN has no ready-made packages for Linux. This copy of CRAN has them for most distributions.
+_READY_FOR_LINUX = "https://packagemanager.posit.co/cran/latest"
 _CREATE_PROJECT = Path(__file__).parent / "create_renv_project.R"
 
 
@@ -29,14 +35,15 @@ class R(Language):
     package_name = re.compile(r"[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]")
     main_script = "src/main.R"
     lockfile = "renv.lock"
-    package_sites = ("cloud.r-project.org", "packagemanager.posit.co")
+    package_sites = tuple(urlsplit(address).hostname for address in (_CRAN, _READY_FOR_LINUX, _MAIN_CRAN))
     installs_when_needed = False
     agent_settings = {}
     agent_library = ".renv"
 
     def lock_command(self, packages: list[str]) -> list[str]:
         # --vanilla ignores the user's own R settings, which could add other packages.
-        return [str(_find_rscript()), "--vanilla", str(_CREATE_PROJECT), *_ALWAYS, *packages]
+        script = [str(_CREATE_PROJECT), _CRAN, _MAIN_CRAN]
+        return [str(_find_rscript()), "--vanilla", *script, *_ALWAYS, *packages]
 
     def install_command(self) -> list[str]:
         # renv updates its own files in the project that it restores. Naming an empty folder
@@ -44,11 +51,22 @@ class R(Language):
         restore = 'renv::restore(project = tempdir(), lockfile = "renv.lock", prompt = FALSE)'
         return [str(_find_rscript()), "-e", restore]
 
+    def other_site(self, project: Path) -> dict[str, str]:
+        try:
+            sites = json.loads((project / self.lockfile).read_text())["R"]["Repositories"]
+            only_cran = [site["URL"] for site in sites] == [_CRAN]
+        except (ValueError, KeyError, TypeError):
+            return {}  # renv has already said what is wrong with the file.
+        # CRAN may have a different package with the same name as one from a private site.
+        return {"RENV_CONFIG_REPOS_OVERRIDE": _MAIN_CRAN} if only_cran else {}
+
     def interpreter(self, library: Path) -> Path:
         return _find_rscript()
 
     def settings(self, library: Path, home: Path) -> dict[str, str]:
+        ready = {"RENV_CONFIG_REPOS_OVERRIDE": _READY_FOR_LINUX} if sys.platform == "linux" else {}
         return {
+            **ready,
             "RENV_PATHS_ROOT": str(home / "cache" / "renv"),
             "RENV_PATHS_LIBRARY": str(library),
             # renv calls its list of R's basic packages a sandbox. It is not Exclosure's.

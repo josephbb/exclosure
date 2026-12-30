@@ -18,6 +18,7 @@ from exclosure.core.templates import find_template, parse_template
 from exclosure.verify.checks import FAILED, PASSED, check_project, failures
 from exclosure.workflows.agent import run_session
 from exclosure.workflows.build import build_project
+from exclosure.workflows.code import install_packages
 from exclosure.workflows.new import create_project
 from exclosure.workflows.run import run_code
 from exclosure.workflows.templates import template_from_project
@@ -98,8 +99,8 @@ def test_an_agent_can_work_in_an_r_project_but_not_change_its_packages(r_project
     Rscript tests/run.R > scratch/tests.txt 2>&1 || exit 1
     Rscript src/main.R --output scratch/results || exit 1
     # Change a package. The user's runs and builds have their own copy.
-    rm -rf scratch/.renv/*/*/*/RcppTOML
-    find "$RENV_PATHS_ROOT/cache" -name RcppTOML -exec rm -rf {} + ; true
+    find scratch/.renv/*/*/*/RcppTOML -delete
+    find "$RENV_PATHS_ROOT/cache" -path '*/RcppTOML*' -delete; true
     """
     assert run_session(r_project, ["/bin/sh", "-c", script], load_machine()) == 0
     assert "FAIL 0" in (r_project.root / "scratch" / "tests.txt").read_text()
@@ -143,6 +144,38 @@ def test_a_package_that_does_not_exist_is_reported(home, capfd):
     assert "no package named noSuchPackage1" in capfd.readouterr().err
 
 
+@needs_r
+def test_a_broken_copy_of_cran_does_not_stop_a_project(home, monkeypatch, capfd):
+    """Break the usual sites. Creating a project and installing its packages must still work."""
+    monkeypatch.setattr(renv, "_CRAN", "https://cran.example.invalid")
+    monkeypatch.setattr(renv, "_READY_FOR_LINUX", "https://cran.example.invalid")
+    project = create_project(home / "r", None, ask=False, template=parse_template(SMALL, "x"))
+    lockfile = project.root / "renv.lock"
+    content = json.loads(lockfile.read_text())
+    assert [site["URL"] for site in content["R"]["Repositories"]] == ["https://cran.example.invalid"]
+    # These two need no compiler, and the test does not need the others.
+    content["Packages"] = {name: content["Packages"][name] for name in ("renv", "R6")}
+    lockfile.write_text(json.dumps(content))
+    install_packages(renv.R(), project.root, home / "x" / "library", home / "x" / "home")
+    assert "Trying another site" in capfd.readouterr().out
+    assert list((home / "x" / "library").rglob("R6"))
+
+
+def test_only_a_project_that_uses_just_cran_tries_another_site(tmp_path):
+    """Another site could have a different package with the name of a private one."""
+
+    def other_site(*addresses):
+        sites = [{"Name": f"site{number}", "URL": address} for number, address in enumerate(addresses)]
+        (tmp_path / "renv.lock").write_text(json.dumps({"R": {"Repositories": sites}}))
+        return renv.R().other_site(tmp_path)
+
+    assert other_site(renv._CRAN) == {"RENV_CONFIG_REPOS_OVERRIDE": renv._MAIN_CRAN}
+    assert other_site(renv._CRAN, "https://packages.example.org") == {}
+    assert other_site("https://packages.example.org") == {}
+    (tmp_path / "renv.lock").write_text("{")
+    assert renv.R().other_site(tmp_path) == {}
+
+
 @pytest.fixture
 def fake_copies_of_r(tmp_path, monkeypatch):
     """Put stand-ins for R on the path. Each says what kind of packages it can use."""
@@ -167,6 +200,15 @@ def test_r_that_can_use_ready_packages_comes_first_on_a_mac(fake_copies_of_r, mo
     monkeypatch.setattr(sys, "platform", "darwin")
     folders = fake_copies_of_r("source", "mac.binary.sonoma-arm64")
     assert str(renv._find_rscript().parent) == folders[1]
+
+
+def test_only_linux_gets_ready_packages_from_elsewhere(fake_copies_of_r, monkeypatch, tmp_path):
+    fake_copies_of_r("source")
+    for platform in ("linux", "darwin"):
+        monkeypatch.setattr(sys, "platform", platform)
+        assert ("RENV_CONFIG_REPOS_OVERRIDE" in renv.R().settings(tmp_path, tmp_path)) == (
+            platform == "linux"
+        )
 
 
 def test_any_r_is_better_than_none(fake_copies_of_r, monkeypatch, home):
@@ -205,6 +247,7 @@ def test_an_unknown_language_is_refused(project):
     assert language_of(project).name == "python"
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="nono limits the network only on macOS")
 @needs_r
 def test_an_agent_without_the_internet_has_the_projects_packages(r_project):
     save_machine(replace(load_machine(), network=Network(LOCAL)))

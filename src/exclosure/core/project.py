@@ -5,15 +5,24 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from exclosure.core.errors import ExclosureError
+from exclosure.core.limits import Limits, parse_limits
 from exclosure.core.network import Network, parse_network
 
 PROJECT_FILE = "exclosure.toml"
+# What agents are told to do in a project.
+INSTRUCTIONS = "AGENTS.md"
+# The folder for sealed data.
+RAW = "data/raw"
 
 # The only folders that a project can let an agent write to. This list is fixed in the
 # code, so a project or a downloaded template cannot open any others (AGT-9).
 AGENT_WRITABLE = ("src", "tests", "scratch")
 # Where an agent can write if the project does not say (AGT-18).
 AGENT_WRITABLE_BY_DEFAULT = ("scratch",)
+
+# The agent's folders that 'exclosure restore' covers. scratch/ can be very large, and holds
+# notes and trials that people often want to keep when they undo changes to the code.
+UNDOABLE = ("src", "tests")
 
 # How far agents may restructure someone else's code. A project of your own has neither.
 RESTRUCTURE = {
@@ -23,7 +32,7 @@ RESTRUCTURE = {
 
 # Folders that only people and builds can write to.
 PROTECTED = (
-    "data/raw",
+    RAW,
     "data/recorded",
     "data/derived",
     "data/simulated",
@@ -59,7 +68,7 @@ class Project:
 
     @property
     def raw(self) -> Path:
-        return self.root / "data" / "raw"
+        return self.root / RAW
 
     @property
     def recorded(self) -> Path:
@@ -106,6 +115,21 @@ class Project:
     def network(self) -> Network:
         """Return the most that this project lets an agent reach (AGT-16)."""
         return parse_network(self.description().get("network"), PROJECT_FILE)
+
+    @property
+    def limits(self) -> Limits:
+        """Return how much of the computer agents and this project's code can use (LIM-1)."""
+        return parse_limits(self.description().get("limits"), PROJECT_FILE)
+
+    @property
+    def download_key(self) -> str:
+        """Return the name of the API key that downloads use, or nothing if they need none."""
+        name = self.description().get("download", {}).get("key", "")
+        if not isinstance(name, str):
+            raise ExclosureError(
+                f"In {PROJECT_FILE}, key must be a name from 'exclosure key list'.", "Correct the setting."
+            )
+        return name
 
     def description(self) -> dict:
         """Return the contents of exclosure.toml."""

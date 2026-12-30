@@ -6,7 +6,7 @@ from exclosure.core.machine import build_home, load_machine
 from exclosure.core.manifest import list_entries
 from exclosure.core.project import PROTECTED, Project
 from exclosure.workflows.code import install_packages, open_code, run_script, temporary_workspace
-from exclosure.workflows.sandbox import agent_network, check_sandbox, refuse_inside_session
+from exclosure.workflows.sandbox import agent_network, check_sandbox, refuse_inside_session, usable_limits
 
 # What the main script uses here, so that trying things out never touches the real files.
 _OUTPUT = "scratch/results"
@@ -24,7 +24,9 @@ def run_code(project: Project, arguments: list[str]) -> int:
     with temporary_workspace() as workspace:
         library, home = workspace / "installed" / "packages", scratch / ".run-cache"
         install_packages(language, root, library, build_home())
-        with open_code(language, library, [root], [scratch], home, network) as sandbox:
+        with open_code(
+            language, library, [root], [scratch], home, network, usable_limits(project)
+        ) as sandbox:
             protected = [root, *(root / name for name in (*PROTECTED, "src", "tests", ".git"))]
             check_sandbox(sandbox, root, scratch, protected, list_entries(project.raw))
             exit_code = run_script(sandbox, arguments or _main_command(project, language), root)

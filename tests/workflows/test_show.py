@@ -8,6 +8,7 @@ import sys
 import pytest
 from conftest import in_terminal, set_writable
 
+from exclosure.adapters.nono_trust import signature_of
 from exclosure.core.machine import load_machine
 from exclosure.core.project import AGENT_WRITABLE
 from exclosure.workflows.agent import run_session
@@ -41,6 +42,11 @@ def test_each_kind_of_folder_has_its_label():
     # Similar names, and anything unknown, are not open to agents.
     assert label("src2") == label("source") == label("config.toml") == label("new") == YOU
     assert access_to("src/models", ("scratch",)) == access_to("scratch", ()) == YOU
+
+
+def test_leaves_out_the_signature_that_only_exclosure_writes(project):
+    signature_of(project.root / "AGENTS.md").touch()
+    assert "AGENTS.md" in draw_project(project) and ".bundle" not in draw_project(project)
 
 
 def test_folders_from_the_template_show_their_use(project):

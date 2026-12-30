@@ -34,6 +34,14 @@ def copy_commit(root: Path, commit: str, destination: Path, without: Collection[
             files.extractall(destination, members, filter="data")
 
 
+def describe_edits(root: Path, path: str) -> str | None:
+    """Return the changes to a file since the last commit, or None if no commit contains it."""
+    if _git(root, "cat-file", "-e", f"HEAD:./{path}").returncode != 0:
+        return None
+    result = _git(root, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "HEAD", "--", path)
+    return result.stdout.decode(errors="replace").strip()
+
+
 def tag_names(root: Path) -> list[str]:
     return _require(root, "tag", "--list").decode().split()
 

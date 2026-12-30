@@ -6,6 +6,8 @@ import pty
 import shutil
 import subprocess
 import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -18,6 +20,31 @@ from exclosure.workflows.new import create_project
 
 REAL_HOME = Path.home()
 DESCRIPTION = Description(source="https://example.org", received="2026-01-02", license="CC0")
+
+
+class Site:
+    """A website on this computer that remembers what it was asked."""
+
+    def __init__(self):
+        self.requests = requests = []
+
+        class Answer(BaseHTTPRequestHandler):
+            def do_GET(self):
+                requests.append((self.path, {name.lower(): value for name, value in self.headers.items()}))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"id\n1\n")
+
+            def log_message(self, *arguments):
+                pass
+
+        self.server = HTTPServer(("127.0.0.1", 0), Answer)
+        self.address = f"http://127.0.0.1:{self.server.server_port}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
 
 
 def make_key(path: Path) -> Path:
@@ -44,6 +71,19 @@ def in_terminal(command, folder, settings):
     os.close(parent)
     program.wait()
     return output.decode()
+
+
+def stand_in(folder, script, name="opencode"):
+    """Put a script in this folder in place of a program, and return its path."""
+    program = folder / name
+    program.write_text(f"#!/bin/sh\n{script}\n")
+    program.chmod(0o755)
+    return str(program)
+
+
+def was_refused(message):
+    """Return whether a program was kept from a file. macOS and Linux say so in different words."""
+    return "not permitted" in message or "Permission denied" in message
 
 
 def set_writable(project: Project, names: list[str]) -> None:
@@ -79,12 +119,23 @@ def everything(project, without=("scratch",)):
     }
 
 
+def _share_uv(home, monkeypatch):
+    """Put uv in the temporary home too, if it is in the real one, which a sandbox does not share."""
+    uv = Path(shutil.which("uv")).resolve()
+    if uv.is_relative_to(REAL_HOME):
+        programs = home / ".local" / "bin"
+        programs.mkdir(parents=True)
+        os.link(uv, programs / "uv")
+        monkeypatch.setenv("PATH", str(programs), prepend=os.pathsep)
+
+
 @pytest.fixture
 def home(monkeypatch):
     """Use a temporary home. It cannot be in /tmp, where nono allows writing."""
     folder = Path(tempfile.mkdtemp(prefix=".exclosure-test-", dir=REAL_HOME)).resolve()
     monkeypatch.setenv("HOME", str(folder))
     monkeypatch.delenv("EXCLOSURE_SESSION", raising=False)
+    _share_uv(folder, monkeypatch)
     save_machine(Machine("Test Signer", make_key(folder / ".ssh" / "exclosure_ed25519")))
     yield folder
     shutil.rmtree(folder)

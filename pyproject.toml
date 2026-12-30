@@ -1,6 +1,6 @@
 [project]
 name = "exclosure"
-version = "0.1.2"
+version = "0.1.3"
 description = "Keep raw data out of reach while AI agents help with the analysis"
 authors = [{ name = "Joe Bak-Coleman" }]
 license = "GPL-3.0-only"

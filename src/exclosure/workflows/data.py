@@ -3,17 +3,18 @@
 import shutil
 from collections.abc import Collection, Sequence
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from exclosure.core.errors import ExclosureError
 from exclosure.core.locking import lock
-from exclosure.core.machine import require_machine
 from exclosure.core.manifest import hash_file, sealed_files, write_manifest
 from exclosure.core.project import Project
 from exclosure.verify.checks import check_sealed_data, failures
 from exclosure.workflows.incoming import Incoming, copy_files, find_incoming
+from exclosure.workflows.local_signatures import sign_data
 from exclosure.workflows.repository import Repository
+from exclosure.workflows.signer import require_same_signer
 
 
 @dataclass(frozen=True)
@@ -25,20 +26,34 @@ class Description:
     license: str
 
 
+@dataclass(frozen=True)
+class ScriptVersion:
+    """Which version of which script wrote a file (RAW-13)."""
+
+    path: str
+    commit: str
+    approval: str
+
+
 def preview_files(project: Project, paths: list[Path]) -> list[Incoming]:
     """Return the files that would be added, without changing anything."""
     return find_incoming(project, paths, {entry["path"] for entry in sealed_files(project)})
 
 
 def add_files(
-    project: Project, paths: list[Path], description: Description, repositories: Sequence[Repository] = ()
+    project: Project,
+    paths: list[Path],
+    description: Description,
+    repositories: Sequence[Repository] = (),
+    script: ScriptVersion | None = None,
 ) -> Path:
     """Copy files, folders or unzipped archives into data/raw/, and seal them together.
 
     Return the new manifest. If anything goes wrong, nothing is added. A path may be the
-    folder of a repository that was fetched, which is then given as well.
+    folder of a repository that was fetched, which is then given as well. So is the
+    script, if one wrote the files.
     """
-    machine = require_machine()
+    machine = require_same_signer(project)
     files = preview_files(project, paths)
     _require_intact(project, ignoring={file.target for file in files if file.in_place})
     zips = {file.source for file in files if file.member}
@@ -51,6 +66,7 @@ def add_files(
             _entry(project, file.target, description)
             | archives.get(file.source, {})
             | _describe_repository(file.source, repositories)
+            | ({"script": asdict(script)} if script else {})
             for file in files
         ]
         manifest = write_manifest(
@@ -64,6 +80,7 @@ def add_files(
         raise
     for entry in entries:
         lock(project.root / entry["path"])
+    _sign_for_nono(project)
     return manifest
 
 
@@ -73,7 +90,7 @@ def remove_data(project: Project, name: str) -> tuple[Path, int, Path]:
     Return its new place, the number of files, and the new manifest. Earlier manifests
     still list the files, so the history shows that they were once part of the project.
     """
-    machine = require_machine()
+    machine = require_same_signer(project)
     relative = name.rstrip("/").removeprefix("data/raw/")
     entries = sealed_files(project)
     removed = [
@@ -97,7 +114,18 @@ def remove_data(project: Project, name: str) -> tuple[Path, int, Path]:
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(project.root / path, destination)
     _remove_empty_folders(project, [project.root / path for path in removed])
+    _sign_for_nono(project)
     return aside / relative, len(removed), manifest
+
+
+def _sign_for_nono(project: Project) -> None:
+    """Bring nono's signature up to date.
+
+    The data are sealed by now, so a problem here must not look like a failure. The next session
+    does not start without this signature, and says what to do.
+    """
+    with suppress(ExclosureError):
+        sign_data(project)
 
 
 def _remove_empty_folders(project: Project, files: list[Path]) -> None:

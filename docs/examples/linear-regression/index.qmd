@@ -1,7 +1,3 @@
----
-code-overflow: wrap
----
-
 # Linear Regression (Python)
 
 Do penguins with longer bills also have deeper ones? The answer depends on whether you account for species. That's a scientific choice, so the agent asks you about it. This example goes from a data file to results that you can trace to your choices and to code that you've read. It uses the [`analysis`](../../templates/analysis.qmd) template.
@@ -39,6 +35,8 @@ git commit -m "Start project"
 ```
 
 ## 2. Say what the code should do
+
+To be asked before the agent reaches any site, first run [`exclosure network ask`](../../how-to/limit-network-access.md). Then start the agent:
 
 ```bash
 exclosure start
@@ -92,6 +90,14 @@ The slopes stay the same, because these data have no identical rows. With other 
 
 ![The same penguins, with one line for all of them and with one line for each species.](slopes.png){fig-alt="Two plots of bill depth against bill length. On the left, a single line through all the penguins slopes down. On the right, the penguins are colored by species, and each species' line slopes up and stops where its data stop."}
 
+When you're done, end the session. To see which files it changed, and which sites the agent reached, run:
+
+```bash
+exclosure history 1
+```
+
+If a session leaves the code worse than it was, [`exclosure restore`](../../how-to/undo-a-session.md) takes `src/` and `tests/` back to where that session started.
+
 ## 5. Save your choices
 
 The agent recorded your answers in `scratch/config.toml`, because only you can change `config.toml`. Once you're happy with them, copy them over:
@@ -134,7 +140,7 @@ git commit -m "Fit bill depth with and without species"
 exclosure build
 ```
 
-Exclosure lists what has changed since the last approval, and asks whether you've read it:
+Exclosure lists what has changed since the last approval, and asks whether you've read it. If you approve it, say why it's ready, such as "Read all of it. Both models are what I asked for." Exclosure keeps your answer with the approval.
 
 ![Nothing is built until you approve the code. The newest commit adds a setting that was missing from the first copy.](approve.png){fig-alt="The build lists three commits and the files that each one changed. It then asks: Have you read this version, and do you approve it?"}
 
@@ -166,7 +172,10 @@ exclosure sandbox -- chmod u+w data/raw/penguins.csv
 chmod: Unable to change file mode on data/raw/penguins.csv: Operation not permitted
 
 Session over. The sealed data passed its checks.
+To undo what it changed in src/ and tests/, run 'exclosure restore'.
 ```
+
+On Linux, `chmod` itself works, but the agent still cannot change what is in the file.
 
 You can still change the file yourself, by accident or on purpose. Swapping two digits in one row moves the slope from 0.1999 to 0.1998, which nobody would notice. `exclosure verify` does. It also reports files that you didn't seal, such as the one that Numbers can leave behind when you open the data in it:
 
@@ -175,6 +184,8 @@ You can still change the file yourself, by accident or on purpose. Swapping two 
 `exclosure build` refuses to run until you fix both:
 
 ![Nothing is built from data that fail a check.](stopped.png){fig-alt="The build shows the same two failures, then says that it did not start because the sealed data failed a check."}
+
+`exclosure start` refuses too, so no agent can work with altered data. If the data pass this check, nono checks them again, with [a signature of its own](../../how-to/sign-on-this-computer.md).
 
 Put the original back, and move the extra file out of `data/`:
 

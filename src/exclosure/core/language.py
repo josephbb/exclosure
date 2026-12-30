@@ -41,6 +41,13 @@ class Language(ABC):
         """Return the command that installs the packages in the lockfile."""
 
     @abstractmethod
+    def other_site(self, project: Path) -> dict[str, str]:
+        """Return variables that make the installer use another site, if the usual one fails.
+
+        There are none if no other site has the same packages.
+        """
+
+    @abstractmethod
     def interpreter(self, library: Path) -> Path:
         """Return the program that runs the code."""
 

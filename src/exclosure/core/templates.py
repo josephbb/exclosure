@@ -1,7 +1,7 @@
 """Read, check and store project templates.
 
 A template is one TOML file. It lists folders and packages, and may add instructions for
-agents. It holds no code, so a template from someone else cannot run anything or loosen
+agents and settings for the user to decide. It holds no code, so a template from someone else cannot run anything or loosen
 the protections (TPL-1, TPL-2).
 """
 
@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 
 from exclosure.adapters.languages import LANGUAGES
 from exclosure.core.errors import ExclosureError
+from exclosure.core.limits import Limits, parse_limits
 from exclosure.core.machine import config_path
 from exclosure.core.network import Network, parse_network
 from exclosure.core.project import (
@@ -24,7 +25,7 @@ from exclosure.core.project import (
 
 DEFAULT_TEMPLATE = "analysis"
 MAXIMUM_BYTES = 50_000
-MAXIMUM_INSTRUCTIONS = 5_000  # Characters. A person must be able to read them all first.
+MAXIMUM_TEXT = 5_000  # Characters. A person must be able to read it all first.
 
 _BUILT_IN = Path(__file__).parents[1] / "templates"
 _NAME = re.compile(r"[a-z][a-z0-9-]{0,39}")
@@ -32,8 +33,8 @@ _FOLDER_PART = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_. -]*")
 # Exclosure fills these itself, and an extra file in one would fail a check.
 _RESERVED = ("data", "records", *OUTPUTS)
 _SETTINGS = {
-    "name", "description", "language", "folders", "packages", "raw_data", "high_security", "network",
-    "instructions", "agents_can_write", "restructure",
+    "name", "description", "language", "folders", "packages", "raw_data", "high_security", "network", "limits",
+    "instructions", "agents_can_write", "restructure", "settings",
 }  # fmt: skip
 
 
@@ -54,6 +55,9 @@ class Template:
     agents_can_write: tuple[str, ...] = AGENT_WRITABLE_BY_DEFAULT
     # Set only if projects of this type check someone else's work.
     restructure: str = ""
+    # Added to the end of the project's config.toml, for the user to decide.
+    settings: str = ""
+    limits: Limits = Limits()
 
     def to_toml(self) -> str:
         """Return the template as a file. JSON strings are also valid TOML strings."""
@@ -67,9 +71,11 @@ class Template:
             f"agents_can_write = {json.dumps(list(self.agents_can_write))}",
             *([f"restructure = {json.dumps(self.restructure)}"] if self.restructure else []),
             f"instructions = {_multiline(self.instructions)}",
+            *([f"settings = {_multiline(self.settings)}"] if self.settings else []),
             "",
             *self.network.to_toml(),
             "",
+            *([*self.limits.to_toml(), ""] if self.limits else []),
             "[folders]",
             *(
                 f"{json.dumps(name)} = {json.dumps(use, ensure_ascii=False)}"
@@ -123,25 +129,44 @@ def parse_template(content: bytes, source: str) -> Template:
         raw_data,
         high_security,
         parse_network(values.get("network"), source),
-        _check_instructions(values.get("instructions", ""), source),
+        _check_text(values.get("instructions", ""), "instructions", "TPL-5", source),
         language,
         check_agent_writable(values.get("agents_can_write", list(AGENT_WRITABLE_BY_DEFAULT)), source),
         restructure,
+        _check_settings(values.get("settings", ""), source),
+        parse_limits(values.get("limits"), source),
     )
 
 
-def _check_instructions(text: object, source: str) -> str:
-    """Refuse text that a person could not see in full before saving it (TPL-5)."""
-    if not isinstance(text, str) or len(text) > MAXIMUM_INSTRUCTIONS:
-        raise _invalid(source, f"instructions must be text of at most {MAXIMUM_INSTRUCTIONS} characters")
+def _check_text(text: object, name: str, requirement: str, source: str) -> str:
+    """Refuse text that a person could not see in full before saving it."""
+    if not isinstance(text, str) or len(text) > MAXIMUM_TEXT:
+        raise _invalid(source, f"{name} must be text of at most {MAXIMUM_TEXT} characters")
     # This refuses invisible characters, and codes that make a terminal hide text.
     if not all(line.isprintable() for line in text.split("\n")):
         raise ExclosureError(
-            f"{source} is not a usable template: its instructions contain characters that do not show.",
+            f"{source} is not a usable template: its {name} contain characters that do not show.",
             "Ask its author for a version in plain text.",
-            "TPL-5",
+            requirement,
         )
     return text.strip()
+
+
+def _check_settings(text: object, source: str) -> str:
+    """Refuse a setting that nobody would be asked to decide (TPL-6)."""
+    checked = _check_text(text, "settings", "TPL-7", source)
+    try:
+        tomllib.loads(checked)
+    except tomllib.TOMLDecodeError as error:
+        raise _invalid(source, f"its settings are not valid TOML ({error})") from error
+    for line in map(str.strip, checked.splitlines()):
+        if line and line[0] not in "#[" and "DECIDE" not in line:
+            raise ExclosureError(
+                f"{source} is not a usable template: it makes a choice for the user ({line}).",
+                "Put each setting on one line, with DECIDE in its comment.",
+                "TPL-6",
+            )
+    return checked
 
 
 def _multiline(text: str) -> str:

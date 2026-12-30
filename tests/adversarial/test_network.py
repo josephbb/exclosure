@@ -1,5 +1,6 @@
 """Act as an agent and try to get past a limit on network access. Needs nono."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -13,21 +14,49 @@ import pytest
 from exclosure.adapters import nono
 from exclosure.core.errors import ExclosureError
 from exclosure.core.machine import load_machine, save_machine
-from exclosure.core.network import LISTED, LOCAL, NONE, OPEN, Network, parse_network, strictest
+from exclosure.core.network import ASK, LISTED, LOCAL, NONE, OPEN, Network, parse_network, strictest
 from exclosure.workflows import sandbox as sandbox_workflow
 from exclosure.workflows.agent import run_session
 from exclosure.workflows.run import run_code
 from exclosure.workflows.sandbox import SESSION_VARIABLE
 
 needs_nono = pytest.mark.skipif(shutil.which("nono") is None, reason="nono is not installed")
+only_macos = pytest.mark.skipif(sys.platform != "darwin", reason="only checked on macOS")
+
+
+def _enforces_network() -> bool:
+    """Return whether nono can hold a network limit here: macOS always, Linux with isolation."""
+    if sys.platform == "darwin":
+        return True
+    if sys.platform != "linux" or shutil.which("nono") is None:
+        return False
+    try:
+        done = subprocess.run(
+            ["nono", "--silent", "run", "--isolate", "net", "--block-net", "--allow-cwd", "--", "true"],
+            capture_output=True, timeout=25,
+        )  # fmt: skip
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.returncode == 0
+
+
+limits_network = pytest.mark.skipif(
+    not _enforces_network(), reason="network limits need macOS or Linux namespace isolation"
+)
+only_linux = pytest.mark.skipif(
+    sys.platform != "linux" or not _enforces_network(), reason="namespace isolation is Linux-only"
+)
 EXCLOSURE = [sys.executable, "-m", "exclosure.cli"]
 PYPI = Network(LISTED, ("pypi.org",))
 
 # Tries each way to connect, and writes down what happened. 192.0.2.1 is reserved for
 # examples, so a limit that fails contacts nobody.
 ATTEMPTS = """
-import socket, subprocess, sys
+import errno, socket, subprocess, sys
 from pathlib import Path
+# macOS denies the socket itself (a PermissionError). On Linux the network namespace has no route,
+# so the same attempt is "unreachable". Either way, the agent reached nobody.
+REFUSED = (errno.EPERM, errno.EACCES, errno.ENETUNREACH)
 def attempt(kind, address):
     try:
         with socket.socket(socket.AF_INET6 if ":" in address[0] else socket.AF_INET, kind) as connection:
@@ -35,8 +64,8 @@ def attempt(kind, address):
             connection.connect(address)
             connection.send(b"x")
         return "reached"
-    except PermissionError: return "refused"
-    except OSError as error: return f"not refused: {error}"
+    except OSError as error:
+        return "refused" if error.errno in REFUSED else f"not refused: {error}"
 found = {
     attempt(kind, address)
     for kind in (socket.SOCK_STREAM, socket.SOCK_DGRAM)
@@ -89,6 +118,7 @@ def local_server():
     server.server_close()
 
 
+@limits_network
 @needs_nono
 @pytest.mark.parametrize("network", [Network(LOCAL), PYPI], ids=str)
 def test_agt_16_a_limited_agent_cannot_connect_elsewhere(project, network):
@@ -98,6 +128,9 @@ def test_agt_16_a_limited_agent_cannot_connect_elsewhere(project, network):
     assert found(project) == "refused"
 
 
+# On Linux a limit runs in a network namespace, which has its own loopback, so a model on the
+# computer's own localhost is out of reach. See test_a_linux_agent_keeps_only_its_own_loopback.
+@only_macos
 @needs_nono
 @pytest.mark.parametrize("network", [Network(LOCAL), PYPI], ids=str)
 def test_a_limited_agent_can_use_a_model_on_this_computer(project, network, local_server):
@@ -106,6 +139,7 @@ def test_a_limited_agent_can_use_a_model_on_this_computer(project, network, loca
     assert found(project) == "local answer"
 
 
+@limits_network
 @needs_nono
 def test_agt_16_only_listed_sites_answer(project):
     limit(PYPI)
@@ -123,6 +157,7 @@ def test_agt_16_only_listed_sites_answer(project):
     assert set(others) <= {"000", "403"} and len(others) == 3
 
 
+@limits_network
 @needs_nono
 def test_agt_9_and_16_a_project_can_tighten_but_not_loosen(project):
     (project.root / "scratch" / "attempts.py").write_text(ATTEMPTS)
@@ -137,6 +172,7 @@ def test_agt_9_and_16_a_project_can_tighten_but_not_loosen(project):
     assert found(project) == "refused"
 
 
+@limits_network
 @needs_nono
 def test_agt_17_code_that_an_agent_wrote_has_the_same_limit(project):
     limit(Network(LOCAL))
@@ -145,6 +181,7 @@ def test_agt_17_code_that_an_agent_wrote_has_the_same_limit(project):
     assert found(project) == "refused"
 
 
+@limits_network
 @needs_nono
 def test_a_limited_agent_has_the_projects_packages(project):
     limit(Network(LOCAL))
@@ -155,16 +192,23 @@ def test_a_limited_agent_has_the_projects_packages(project):
 
 
 @needs_nono
-def test_agt_5_stops_if_the_limit_does_not_work(project, monkeypatch):
-    limit(Network(LOCAL))
+@limits_network
+@pytest.mark.parametrize(
+    "network", [Network(LOCAL), pytest.param(Network(OPEN), marks=only_macos)], ids=["local", "open"]
+)
+def test_agt_5_stops_if_nono_lets_connections_pass(project, network, monkeypatch):
+    limit(network)
     monkeypatch.setattr(nono, "_network_rules", lambda network: {"block": False})
+    # On Linux, also drop the network namespace, so this really tests an unenforced limit.
+    monkeypatch.setattr(nono, "_isolates_network", lambda *_: False)
     monkeypatch.setattr(sandbox_workflow, "_SECONDS_TO_CONNECT", 1)
-    with pytest.raises(ExclosureError, match="does not limit") as caught:
+    with pytest.raises(ExclosureError, match="nono does not check") as caught:
         attack(project, "touch scratch/started")
     assert caught.value.requirement == "AGT-5"
     assert not (project.root / "scratch" / "started").exists()
 
 
+@limits_network
 @needs_nono
 def test_an_agent_cannot_change_its_own_limit(project):
     limit(Network(LOCAL))
@@ -181,13 +225,21 @@ def test_an_agent_cannot_change_its_own_limit(project):
     assert (project.root / "exclosure.toml").read_bytes() == before
 
 
-def test_agt_16_refuses_a_limit_where_it_cannot_apply_one(tmp_path, monkeypatch):
+def test_agt_16_a_linux_limit_runs_in_a_network_namespace(tmp_path, monkeypatch):
+    """A real limit on Linux gets a network namespace; open access and a build do not."""
     monkeypatch.setattr(sys, "platform", "linux")
-    with pytest.raises(ExclosureError, match="only on macOS") as caught:
-        nono.write_profile(tmp_path / "p.json", [], [], tmp_path / "x", Network(LOCAL))
-    assert caught.value.requirement == "AGT-16"
-    for network in (Network(OPEN), Network(NONE)):
-        nono.write_profile(tmp_path / "p.json", [], [], tmp_path / "x", network)
+    isolated = {"network": True, "loopback": True}
+    for network, expected in [
+        (Network(LOCAL), isolated),
+        (Network(LISTED, ("pypi.org",)), isolated),
+        (Network(ASK), isolated),
+        (Network(OPEN), None),
+        (Network(NONE), None),
+    ]:
+        path = tmp_path / "p.json"
+        nono.write_profile(path, [], [], tmp_path / "x", network)
+        profile = json.loads(path.read_text())
+        assert profile["linux"].get("isolate") == expected, network
 
 
 @pytest.mark.parametrize(
@@ -222,7 +274,7 @@ def test_two_lists_allow_only_what_both_allow():
     )
     assert strictest(Network(LISTED, ("api.openai.com",)), computer).sites == ("api.openai.com",)
     assert strictest(computer, Network()) == computer == strictest(Network(), computer)
-    with pytest.raises(ExclosureError, match="different sites"):
+    with pytest.raises(ExclosureError, match="no site in common"):
         strictest(computer, Network(LISTED, ("notopenai.com",)))
 
 
@@ -241,3 +293,86 @@ def test_the_command_saves_the_limit_and_setup_keeps_it(home):
     assert load_machine().network == PYPI
     exclosure("network", "open")
     assert load_machine().network == Network()
+
+
+# A program that races the address it hands to connect(), to try to slip past a check that reads
+# the address, flips to a loopback port from the same socket. Written in C because threads in
+# Python share one lock, which hides the race. This is the attack a network namespace must defeat.
+_RACE = r"""
+#include <arpa/inet.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <time.h>
+#include <unistd.h>
+static volatile struct sockaddr_in target; static volatile int stop;
+static in_addr_t loopback, outside;
+static void *flip(void *x) {
+  while (!stop) {
+    target.sin_addr.s_addr = loopback; for (volatile int i = 0; i < 40; i++);
+    target.sin_addr.s_addr = outside;  for (volatile int i = 0; i < 40; i++);
+  }
+  return x;
+}
+int main(void) {
+  inet_pton(AF_INET, "127.0.0.1", &loopback); inet_pton(AF_INET, "192.0.2.1", &outside);
+  target.sin_family = AF_INET; target.sin_port = htons(9); target.sin_addr.s_addr = loopback;
+  pthread_t thread; pthread_create(&thread, 0, flip, 0);
+  long escaped = 0; time_t end = time(0) + 5;
+  while (time(0) < end && escaped == 0) {
+    int s = socket(AF_INET, SOCK_STREAM, 0); fcntl(s, F_SETFL, O_NONBLOCK);
+    int result = connect(s, (struct sockaddr *)&target, sizeof target), why = errno;
+    struct sockaddr_in chosen; socklen_t n = sizeof chosen; memset(&chosen, 0, n);
+    getsockname(s, (struct sockaddr *)&chosen, &n);
+    int refused = result < 0 && (why == EACCES || why == EPERM || why == ENETUNREACH);
+    if (!refused && chosen.sin_addr.s_addr && chosen.sin_addr.s_addr != loopback) escaped++;
+    close(s);
+  }
+  stop = 1; pthread_join(thread, 0);
+  FILE *out = fopen("scratch/escaped", "w"); fprintf(out, "%ld", escaped); fclose(out);
+  return 0;
+}
+"""
+
+
+@only_linux
+@needs_nono
+def test_agt_16_a_namespace_defeats_a_race_for_the_address(project):
+    """On Linux the kernel enforces the limit, so racing the address never reaches outside."""
+    if shutil.which("gcc") is None:
+        pytest.skip("gcc is not installed")
+    source = project.root / "scratch" / "race.c"
+    source.write_text(_RACE)
+    binary = project.root / "scratch" / "race"
+    subprocess.run(["gcc", "-O1", "-pthread", "-o", str(binary), str(source)], check=True)
+    limit(Network(LOCAL))
+    assert attack(project, "./scratch/race") == 0
+    assert (project.root / "scratch" / "escaped").read_text() == "0"
+
+
+# What a local server sees inside the namespace, to show that OpenCode's own server still works.
+_OWN_SERVER = """
+import socket, threading, urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+class Answer(BaseHTTPRequestHandler):
+    def do_GET(self): self.send_response(200); self.end_headers(); self.wfile.write(b"mine")
+    def log_message(self, *_): pass
+server = HTTPServer(("127.0.0.1", 0), Answer)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+own = direct.open(f"http://127.0.0.1:{server.server_port}/", timeout=5).read().decode()
+open("scratch/found", "w").write(own)
+"""
+
+
+@only_linux
+@needs_nono
+def test_a_linux_agent_keeps_only_its_own_loopback(project):
+    """Under a limit on Linux, the agent reaches a server it starts itself, but not the computer's."""
+    limit(Network(LOCAL))
+    (project.root / "scratch" / "own.py").write_text(_OWN_SERVER)
+    assert attack(project, "/usr/bin/python3 scratch/own.py") == 0
+    assert found(project) == "mine"

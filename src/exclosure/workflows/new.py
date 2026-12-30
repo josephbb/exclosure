@@ -9,10 +9,12 @@ from pathlib import Path
 import copier
 
 from exclosure import STANDARD_VERSION
+from exclosure.adapters import nono
 from exclosure.adapters.languages import LANGUAGES
 from exclosure.core.errors import ExclosureError
 from exclosure.core.project import AGENT_WRITABLE, PROTECTED, Project
 from exclosure.core.templates import DEFAULT_TEMPLATE, Template, find_template
+from exclosure.workflows.local_signatures import sign_data, sign_instructions
 
 
 def template_folder() -> Path:
@@ -37,8 +39,11 @@ def create_project(
     if destination.exists() and any(destination.iterdir()):
         raise ExclosureError(f"{destination} is not empty.", "Choose a new folder.")
     template = template or find_template(DEFAULT_TEMPLATE)
-    # Ask for this first, because it stops here if the computer lacks the language.
+    # Look for these first, so that a problem with one stops here, before there are any files.
     lock_command = LANGUAGES[template.language].lock_command(list(template.packages))
+    has_nono = shutil.which("nono") is not None
+    if has_nono:
+        nono.require_nono()
     answers = {"author": author} if author else {}
     if answers_file:
         answers |= _read_answers(answers_file)
@@ -65,7 +70,10 @@ def create_project(
                     "high_security": template.high_security,
                     "network_access": template.network.access,
                     "network_sites": list(template.network.sites),
+                    "limits_memory": template.limits.memory,
+                    "limits_processes": template.limits.processes,
                     "instructions": template.instructions,
+                    "settings": template.settings,
                     "language": template.language,
                     "agents_can_write": list(template.agents_can_write),
                     "template_restructure": template.restructure,
@@ -83,8 +91,13 @@ def create_project(
     for name in template.folders:
         (destination / name / ".gitkeep").touch()
     _run(["git", "init", "--quiet"], destination)
+    project = Project(destination)
+    if has_nono:  # Without it, no agent can start, so this can wait.
+        sign_instructions(project)
+        sign_data(project)  # There are none yet, but nono then notices if some appear.
+    # This comes last, because it can fail without a connection. The user can then run it alone.
     _run(lock_command, destination)
-    return Project(destination)
+    return project
 
 
 def _read_answers(path: Path) -> dict:

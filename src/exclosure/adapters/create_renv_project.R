@@ -1,11 +1,18 @@
 # Set up renv in a new project, and write a lockfile that lists the newest version of
 # each package and of everything that it needs. This installs none of them.
 #
-#     Rscript --vanilla create_renv_project.R PACKAGE ...
+#     Rscript --vanilla create_renv_project.R CRAN OTHER_CRAN PACKAGE ...
+#
+# The lockfile names the first address. The second is used here if the first is broken.
 
-wanted <- commandArgs(trailingOnly = TRUE)
-repositories <- c(CRAN = "https://cloud.r-project.org")
-options(repos = repositories)
+arguments <- commandArgs(trailingOnly = TRUE)
+repositories <- c(CRAN = arguments[1])
+wanted <- arguments[-(1:2)]
+for (address in arguments[1:2]) {
+  options(repos = c(CRAN = address))
+  available <- available.packages()
+  if (nrow(available) > 0) break
+}
 
 # Use a temporary copy of renv, and leave the user's own files as they are.
 temporary <- tempfile("renv-")
@@ -14,7 +21,6 @@ Sys.setenv(RENV_PATHS_ROOT = file.path(temporary, "root"), RENV_CONFIG_CACHE_ENA
 install.packages("renv", lib = temporary, quiet = TRUE)
 library(renv, lib.loc = temporary, warn.conflicts = FALSE)
 
-available <- available.packages()
 kinds <- c("Depends", "Imports", "LinkingTo")
 basic <- rownames(installed.packages(priority = "base"))
 needed <- unlist(tools::package_dependencies(wanted, available, kinds, recursive = TRUE))

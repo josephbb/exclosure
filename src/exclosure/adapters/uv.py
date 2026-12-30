@@ -36,6 +36,9 @@ class Python(Language):
     def install_command(self) -> list[str]:
         return ["uv", "sync", "--locked", "--quiet"]
 
+    def other_site(self, project: Path) -> dict[str, str]:
+        return {}
+
     def interpreter(self, library: Path) -> Path:
         return library / "bin" / "python"
 

@@ -1,6 +1,6 @@
 # Create and share a template
 
-A template lists the folders and packages for one type of project. It can also say where agents can write, limit their network access, and give them extra instructions. It holds no code.
+A template lists the folders and packages for one type of project. It can also say where agents can write, limit what they can use, and give them extra instructions. It holds no code.
 
 ## Create a template
 
@@ -28,6 +28,26 @@ List any of `src`, `tests`, and `scratch`:
 
 Without this setting, agents can write only to `scratch/`. No template can open any other folder. To change a project later, edit the same setting in its `exclosure.toml`, and what `AGENTS.md` says about it.
 
+## Limit the network
+
+Add the same lines as in a project's `exclosure.toml`. [Limit network access](limit-network-access.md) explains the choices:
+
+```toml
+[network]
+access = "ask"
+sites = ["pypi.org"]
+```
+
+## Limit memory and processes
+
+These limits [work only on Linux](limit-memory-and-processes.md):
+
+```toml
+[limits]
+memory = "16G"
+processes = 500
+```
+
 ## Check someone else's work
 
 To make a template for checking other people's code, add `restructure`. It says how far agents may change the original:
@@ -38,6 +58,19 @@ To make a template for checking other people's code, add `restructure`. It says 
 | `restructure = "reorganize"` | Do the same first, then split and merge files |
 
 This setting adds the steps for a check to `AGENTS.md`. To see an example, run `exclosure template show reproducibility-r`.
+
+## Add settings to decide
+
+Some types of project always need the same choices. To put them in each new project's `config.toml`, add them to the template, above `[network]`:
+
+```toml
+settings = """
+[cleaning]
+max_age = 90    # DECIDE: the oldest age to believe.
+"""
+```
+
+Put each setting on one line, and mark it `DECIDE`. A build stops until the user replaces that word with a reason, so a template cannot make a scientific choice for them.
 
 ## Add instructions for agents
 

@@ -47,7 +47,19 @@ network_sites:
   type: yaml
   when: false
 
+limits_memory:
+  type: str
+  when: false
+
+limits_processes:
+  type: int
+  when: false
+
 instructions:
+  type: str
+  when: false
+
+settings:
   type: str
   when: false
 

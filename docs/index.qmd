@@ -15,10 +15,10 @@ body-classes: home
 ::: {.notice role="note"}
 **Exclosure is experimental. Do not use it with sensitive data.**
 
-It is new, it has been tested on few computers, and its protections may have gaps. Agents can read everything in a project, and a hosted model receives what its agent reads.
+Exclosure has undergone limited testing on a few computers. It derives much of its protection from [nono](https://github.com/nolabs-ai/nono), but may still have gaps. Agents can read what is in your project, and hosted models will send that data to their provider, where it may be stored or processed.
 :::
 
-AI agents can write and test an analysis. They can also drop awkward rows, fill in missing values, or type plausible numbers into a table, and then report that the job is done. Exclosure is a command-line tool and a project standard that keeps the data, the results, and the choices that shape them where agents cannot change them. You can then trace each result to the data as you received them, and to code that you approved.
+Scientists often give AI agents permissive access to their data. Yet AI agents can make changes that are hard to detect, from dropping rows or filling in missing cells to wholly replacing real data with fabricated values. Exclosure is a command-line tool (CLI) that keeps data, results, and choices out of agents' reach, and shows you if any of them change. Each result can be traced to the data as they were received and the code which produced it.
 
 [[Create your first project](tutorials/first-project.md) [Source code](https://github.com/josephbb/exclosure)]{.links}
 :::
@@ -40,53 +40,51 @@ AI agents can write and test an analysis. They can also drop awkward rows, fill 
 :::
 
 ::: {.caption}
-**Figure 1.** In ecology, an exclosure is a fenced plot that keeps grazing animals out, to show what they change. Here, a sandbox is the fence. Agents can see through it, but they cannot reach in.
+**Figure 1.** In ecology, an exclosure is a fenced plot that keeps grazing animals out, to show what they change. Exclosure lets you define protected areas, keeping agents where they belong. Agents can see through it, but they cannot reach in.
 :::
 
 ## How it works
 
-A project starts from a [template](templates/index.qmd) for your type of work, such as a Bayesian analysis or a simulation.
+Analyses are built around [templates](templates/index.qmd), which define the file structure, agent behavior, and permissions (files, internet and memory) for your work.
 
 ::: {.steps}
-1. **Seal the data.** Exclosure copies your files into the project, records a hash of each one, and signs the record with your key. A later change to any file fails the check.
+1. **Seal the data.** If your project begins with data, you can ingest and seal them before an agent ever comes online. Sealing records a hash of each file, and signs the record with your key. Any later change to the file—by you or your agents—causes a failed check and build.
 
    ```bash
    exclosure data add cats.csv
    ```
 
-2. **Make the choices.** You decide what to ask, which data to use, and how to analyze them. Record each choice in `config.toml`, with your reason. Agents can read it, but not change it.
+   That's it. Your data are sealed. For extra security, you can push the hashes to a remote repository, out of reach of local tampering by agents outside the project.
 
-3. **Work with an agent.** Tell the agent what the code should do. It writes the code and tries it out, and asks you about any important choice that you haven't made. A sandbox limits what it can change, so nothing depends on the agent following its instructions. Exclosure tests the sandbox before each session.
+2. **Make choices.** All analyses contain choices that can affect results. Our templates prompt agents to rely on your scientific expertise rather than silently choosing for you. Choices get recorded in `config.toml`, alongside a justification. `config.toml` is protected from changes by agents, preventing an analysis from slipping. When you can see arguments for multiple options, `config.toml` can support sensitivity analyses. Exclosure can't guarantee that all decision-points are flagged, so you'll still need to review your code for anything that got missed.
+
+3. **Work with an agent.** Once your exclosure is up and running, you can interactively work with an agent, using a model of your choosing. It writes code and tries it out, asking you for feedback and decisions. Your data and anything else you've placed out of reach are sealed. Afterwards, you can [see what the session did](how-to/see-past-sessions.md), and [undo what it changed](how-to/undo-a-session.md).
 
    ```bash
    exclosure start
    ```
 
-4. **Build the results.** You read the code and approve it. Exclosure then runs it in a clean copy, without the agent, and records which data, code, and packages made each result.
+4. **Build the results.** When ready, you can shut down the agent, then evaluate and approve the code. Exclosure then runs a clean copy without the agent, linking verified data to results.
 
    ```bash
    exclosure build
    ```
 
-5. **Check them at any time.** This fails if the data, the code, or the results have changed since the build.
+5. **Check them at any time.** If data, code or results have changed since the build, Exclosure will let you know:
 
    ```bash
    exclosure verify
    ```
 :::
 
-## Check someone else's results
-
-Exclosure can also help you find out whether the code that came with a paper still gives the paper's results. It seals the authors' files as you received them. An agent gets a copy to run, and keeps a list of everything that got in the way. You then see each line that it changed, and each number that differs from the original. This works for code in R and Python. [Check whether someone else's results reproduce](how-to/check-reproducibility.md) gives the steps.
-
 ## What it does not do
 
-- **It does not judge the science.** Exclosure cannot tell you whether the data were right to begin with, or whether the analysis makes sense. It shows where a result came from, so that you can judge it.
-- **It does not keep data private.** Agents can read everything in the project, and a hosted model receives what its agent reads. Do not use Exclosure with data that must stay private.
-- **It does not stop someone who sets out to deceive.** You hold the key, so Exclosure guards against mistakes, not against you.
-- **It does not check the manuscript yet.** Nothing compares the numbers that you type in a paper with the results.
+- **It does not judge the science.** Exclosure isn't magic and agents aren't scientists. No computer can tell you whether your data were right to begin with, whether your analysis is sensible, nor judge the validity of your conclusions.
+- **It does not keep data private.** At the moment, all data in the project is accessible to agents. Any remotely hosted model can access it as well, and Exclosure cannot prevent this. Later versions may introduce mechanisms for restricting agent access to real data while allowing them to work with simulated or anonymized versions.
+- **It does not stop someone who sets out to deceive.** This isn't a system for verifying the honesty of humans. Someone could seal fabricated data and work as usual.
+- **It does not check the manuscript (yet).** Nothing compares the numbers that you type in a paper with the results.
 
 ## Status
 
-Exclosure is free and open source. This is an early version, tested only on macOS. It works with [OpenCode](https://opencode.ai), and builds projects in Python and R. To try it, [install Exclosure](how-to/install.md).
+Exclosure is free and open source. This is an experimental version, tested only on macOS and Ubuntu 26.04. It works with [OpenCode](https://opencode.ai), and builds projects in Python and R. To try it, [install Exclosure](how-to/install.md).
 ::::::

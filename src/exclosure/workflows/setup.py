@@ -11,6 +11,7 @@ from exclosure.adapters import nono, opencode
 from exclosure.core import signing
 from exclosure.core.errors import ExclosureError
 from exclosure.core.machine import Machine, agent_home, load_machine, save_machine
+from exclosure.workflows.models import agent_settings, copy_settings, model_keys, needs_copy
 from exclosure.workflows.sandbox import open_sandbox
 
 Confirm = Callable[[str], bool]
@@ -63,17 +64,27 @@ def _check_program(name: str) -> Part:
 def _prepare_key(machine: Machine) -> Part:
     """Create the key if needed. Without a key there is nothing to save, so errors stop setup."""
     key, saved = machine.signing_key, load_machine()
-    if not key.exists():
+    created = not key.exists()
+    if created:
         _create_key(key)
-    if saved is None or saved.signing_key != key:
-        # Signing something now shows any problem before there is data to seal.
-        signing.sign(b"Exclosure setup test\n", key)
+        print("Now type it once more, from where you saved it.")
+    if created or saved is None or saved.signing_key != key:
+        try:
+            # Signing something now shows any problem before there is data to seal.
+            signing.sign(b"Exclosure setup test\n", key)
+        except BaseException:
+            if created:  # Nothing uses this key yet, and the user cannot open it.
+                key.unlink()
+                key.with_name(f"{key.name}.pub").unlink(missing_ok=True)
+                print("That did not open the new key, so Exclosure removed it.")
+            raise
     return Part("Signing key", str(key))
 
 
 def _create_key(path: Path) -> None:
     print(f"Creating a signing key at {path}.")
-    print("Choose a passphrase. You will type it each time you seal data.")
+    print("Choose a passphrase. You will type it each time you seal data or approve code.")
+    print("Save it somewhere safe now, such as a password manager. Nobody can recover it for you.")
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     result = subprocess.run(
         ["ssh-keygen", "-q", "-t", "ed25519", "-C", "exclosure signing key", "-f", str(path)]
@@ -84,11 +95,12 @@ def _create_key(path: Path) -> None:
 
 def _prepare_models(machine: Machine, confirm: Confirm) -> str:
     """Offer the user's OpenCode settings to the agent, then list its models."""
-    agent_folder = agent_home() / "config" / "opencode"
-    _copy_configuration(Path.home() / ".config" / "opencode", agent_folder, confirm)
+    _offer_settings(Path.home() / ".config" / "opencode", confirm)
     configurations = [
-        opencode.read_configuration(path) for path in opencode.configuration_files(agent_folder)
+        opencode.read_configuration(path) for path in opencode.configuration_files(agent_settings())
     ]
+    for problem in model_keys(machine, machine.network)[1]:
+        print(f"Warning: {problem}")
 
     models = list_models(machine)
     if not models:
@@ -104,16 +116,17 @@ def _prepare_models(machine: Machine, confirm: Confirm) -> str:
     return f"{len(models)} available" + (f", starting with {default}" if default else "")
 
 
-def _copy_configuration(source: Path, destination: Path, confirm: Confirm) -> None:
+def _offer_settings(source: Path, confirm: Confirm) -> None:
     for path in opencode.configuration_files(source):
-        opencode.read_configuration(path)  # Stop here if OpenCode could not read the file.
-        copy = destination / path.name
-        if copy.is_file() and copy.read_bytes() == path.read_bytes():
+        if not needs_copy(path):
             continue
-        question = "Update the agent's copy of" if copy.exists() else "Give the agent a copy of"
-        if confirm(f"{question} {path}? The agent can read any API keys in it."):
-            destination.mkdir(parents=True, exist_ok=True)
-            shutil.copy(path, copy)
+        question = (
+            "Update the agent's copy of"
+            if (agent_settings() / path.name).exists()
+            else "Give the agent a copy of"
+        )
+        if confirm(f"{question} {path}? It leaves out your models' keys, but the agent can read the rest."):
+            copy_settings(path)
 
 
 def list_models(machine: Machine) -> list[str]:
@@ -122,6 +135,7 @@ def list_models(machine: Machine) -> list[str]:
     An agent can change its own settings, so they must not be used outside the sandbox.
     """
     program, *arguments = opencode.opencode_command(machine.opencode, ["models"])
+    keys, _ = model_keys(machine, machine.network)
     with (
         tempfile.TemporaryDirectory(dir=Path.home(), prefix=".exclosure-setup-") as folder,
         open_sandbox(
@@ -129,9 +143,9 @@ def list_models(machine: Machine) -> list[str]:
             [],
             Path(program).resolve(),
             agent_home(),
-            opencode.OPENCODE_SETTINGS,
-            machine,
+            opencode.session_settings(None, keys, machine.network),
             machine.network,
+            keys,
         ) as sandbox,
     ):
         result = subprocess.run(

@@ -1,0 +1,9 @@
+# Python (API data) {.human-tested}
+
+For an analysis of data that only a script can fetch, such as from a website or an API. An agent writes the script, and you approve it. Exclosure runs it, adds your API key if the source needs one, and seals what it downloads.
+
+{{< include _api-data.md >}}
+
+## Example
+
+[Data from an API (Python)](../examples/open-access/index.qmd) asks how much of a journal anyone can read for free. For the steps on their own, see [Download data with a script](../how-to/download-data.md).
