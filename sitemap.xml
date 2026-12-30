@@ -2,366 +2,374 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://exclosure.dev/tutorials/use-several-models.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/swap-a-file.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/set-up-your-computer.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/make-a-template.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/keep-your-choices.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/index.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/download-with-a-key.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/catch-up.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/reference/commands.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/work-alongside-an-agent.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/troubleshoot.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/share-a-template.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/limit-network-access.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/install.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/check-reproducibility.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/add-a-package.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exclosure.dev/decisions/0049-sign-the-hash-of-each-approved-file.html</loc>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0045-rebuild.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0043-sign-build.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0041-publish-build.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0039-approved-inputs.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0036-let-nono-hold-model-keys-on-linux.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0034-replace-a-signing-key-only-with-a-warning.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0032-start-limited-programs-through-systemd.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0030-refuse-a-linux-where-agents-can-empty-files.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0028-show-past-sessions.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0026-send-open-access-through-nono.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0024-have-nono-check-sealed-data.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0022-sign-agents-instructions.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0020-let-nono-hold-model-keys.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0018-let-nono-add-api-keys.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0016-publish-releases-without-the-history.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0014-license-the-code-under-the-gpl.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0012-let-each-project-choose-where-agents-write.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0010-limit-network-access-by-site.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0008-write-code-where-it-will-stay.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0006-limit-templates-to-structure.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0004-skip-unchanged-steps.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0002-report-effects-not-code-changes.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/templates/tidyverse.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/templates/reproducibility-r.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/templates/r-analysis.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/templates/bayes-pymc.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/templates/analysis.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/examples/sleep/index.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/examples/open-access/index.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/examples/index.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/examples/linear-regression/index.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/examples/registered-report/index.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/index.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/templates/api-data.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/templates/index.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/templates/reproducibility-py.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/templates/simulation.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0001-approve-code-with-signed-git-tags.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0003-keep-settings-in-their-own-file.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0005-keep-simulated-data-apart.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0007-build-in-a-clean-copy.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0009-lock-only-sealed-files-by-default.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0011-use-each-languages-own-lockfile.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0013-check-other-peoples-work-against-a-sealed-copy.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0015-let-people-make-the-scientific-choices.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0017-seal-downloads-from-an-approved-script.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0019-let-templates-ask-for-settings.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0021-undo-sessions-with-nono.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0023-require-nono-0-84.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0025-ask-about-new-sites.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0027-close-the-users-other-terminals.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0029-let-projects-limit-memory-and-processes.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0031-use-ready-made-r-packages-on-linux.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0033-close-the-users-terminals-on-linux.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0035-enforce-a-network-limit-on-linux-with-a-namespace.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0037-try-crans-main-site-if-a-copy-fails.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0040-remove-data.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0042-ignore-scratch.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/decisions/0044-strict-verify.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exclosure.dev/decisions/0048-work-in-public-on-github.html</loc>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/explanation/limitations.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/add-and-remove-data.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/download-data.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/limit-memory-and-processes.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/see-past-sessions.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/sign-on-this-computer.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/how-to/undo-a-session.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/reference/capabilities.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/break-the-protections.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/check-a-paper.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/first-project.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/keep-a-copy.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/limit-an-agent.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/preregister-a-study.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/share-a-project.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
   <url>
     <loc>https://exclosure.dev/tutorials/undo-an-agents-work.html</loc>
-    <lastmod>2026-12-30T18:58:59.000Z</lastmod>
+    <lastmod>2026-12-30T20:36:29.000Z</lastmod>
   </url>
 </urlset>
