@@ -52,4 +52,6 @@ uv run pytest
 
 All of them can take half an hour. To run some of them, name a file, such as `uv run pytest tests/workflows/test_audit.py`. The tests in `tests/adversarial/` act as an agent and try to get around the protections.
 
+GitHub runs the checks and the tests again for each pull request, on macOS and Ubuntu. It has no R, so run the tests of R projects yourself if you change how those work.
+
 To try your changes at once, install Exclosure from your copy with `uv tool install --editable . --force`.

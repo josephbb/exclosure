@@ -1,0 +1,65 @@
+# Run the checks and the tests on GitHub's computers, for each push and each pull request.
+#
+# R is not installed there, so the tests of R projects are skipped. release.sh runs them.
+name: Tests
+
+on:
+  push:
+    branches: [next, main]
+  pull_request:
+
+# A pull request can run anyone's code here, so give it nothing to change or to steal.
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Mistakes and security problems
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv
+      - run: ./check.sh
+
+  test:
+    name: ${{ matrix.tests }} on ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-latest, macos-latest]
+        tests: [tests/adversarial, tests/unit tests/workflows]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv and nono on macOS
+        if: runner.os == 'macOS'
+        run: brew install uv nono
+
+      - name: Install uv and nono on Linux
+        if: runner.os == 'Linux'
+        env:
+          FILE: nono-cli_0.84.0_amd64.deb
+          SHA256: 97bccb5cc3c0fe377d14b0b4e0f3f8a93d9b7368d733446c83233656009712cf
+        run: |
+          pipx install uv
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://github.com/nolabs-ai/nono/releases/download/v0.84.0/$FILE"
+          echo "$SHA256  $FILE" | sha256sum --check
+          sudo apt-get install --yes "./$FILE"
+          # Ubuntu blocks the namespaces that limit an agent's network. This computer is deleted
+          # after the tests. On your own, see docs/explanation/limitations.md instead.
+          sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
+
+      - run: nono --version && uv --version
+      - run: uv run pytest ${{ matrix.tests }}
