@@ -6,3 +6,4 @@ dist/
 docs/_site/
 .claude/
 .coverage*
+.hypothesis/

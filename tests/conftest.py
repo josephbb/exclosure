@@ -12,8 +12,10 @@ from pathlib import Path
 
 import pytest
 
-from exclosure.core.machine import Machine, save_machine
+from exclosure.core.machine import Machine, load_machine, save_machine
+from exclosure.core.manifest import manifest_paths, signature_path
 from exclosure.core.project import Project
+from exclosure.core.signing import sign
 from exclosure.workflows.approve import approve_code
 from exclosure.workflows.data import Description, add_files
 from exclosure.workflows.new import create_project
@@ -92,6 +94,14 @@ def set_writable(project: Project, names: list[str]) -> None:
     old = f"agents_can_write = {json.dumps(list(project.agent_writable))}"
     assert old in path.read_text()
     path.write_text(path.read_text().replace(old, f"agents_can_write = {json.dumps(names)}"))
+
+
+def replace_manifest(project, content: bytes) -> None:
+    """Change the newest manifest and sign it. The key travels with a project, so a stranger can too."""
+    path = manifest_paths(project)[-1]
+    for file, new in ((path, content), (signature_path(path), sign(content, load_machine().signing_key))):
+        file.chmod(0o644)
+        file.write_bytes(new)
 
 
 def git(project, *arguments):

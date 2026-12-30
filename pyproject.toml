@@ -12,7 +12,7 @@ dependencies = ["copier>=9.4"]
 exclosure = "exclosure.cli:main"
 
 [dependency-groups]
-dev = ["bandit", "coverage", "pytest", "ruff"]
+dev = ["bandit", "coverage", "hypothesis", "pytest", "ruff"]
 
 [build-system]
 requires = ["hatchling"]
