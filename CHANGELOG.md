@@ -1,16 +1,34 @@
-# Changes
+# Release notes
 
 What changed in each version, for people who use Exclosure. To update, see [Install Exclosure](docs/how-to/install.md).
 
-## 0.1.5
+## 0.1.5 (December 30, 2026)
+
+**Update before you check a project from someone else.** This version fixes security problems in `exclosure verify`.
+
+### Security
+
+- A project from someone else could make `exclosure verify` start a program on your computer, or miss changed code. The project had to come with its `.git` folder, such as in a zip, and with Git settings that were changed on purpose. A project that you get with `git clone` can't do this. Versions 0.1.0 to 0.1.4 have this problem.
+- `exclosure show` and `exclosure data list` write out hidden characters in file names and notes. Before, these could change what your terminal shows.
+- Your approval now covers the SHA-256 hash of each file. Before, it relied on Git's SHA-1 hashes, which are weaker.
+
+### What to do after you update
+
+- **Approve each project once more.** Run `exclosure approve`, then push the new approval. Until then, `exclosure verify` reports APR-10 as `not checked`, and `--strict` fails. You don't need to build again.
 
 ### Added
 
 - Pages that say how to [contribute](CONTRIBUTING.md) and how to [report a security problem](SECURITY.md).
-- These change notes.
+- These release notes, back to the first version.
 - Work between versions is public, on the `next` branch.
 
-## 0.1.4
+### Changed
+
+- `exclosure approve` refuses links in the project code, and file names with line breaks. Before, only the build refused links.
+- Damaged settings, templates, and manifests give a clear error. Before, some of them stopped Exclosure with a Python error.
+- Exclosure refuses weak signing keys: DSA, and RSA with fewer than 2048 bits. The keys that Exclosure makes are not affected.
+
+## 0.1.4 (December 30, 2026)
 
 **Update before you check a project from someone else.** This version fixes a security problem in `exclosure verify`.
 
@@ -41,20 +59,22 @@ What changed in each version, for people who use Exclosure. To update, see [Inst
 - A damaged record gives a clear message, and stops a build before the analysis runs.
 - A failed installation of an R package shows the message that explains it.
 
-## 0.1.3
+## 0.1.3 (December 30, 2026)
 
 **This version needs nono 0.84.0 or later.** A project from an earlier version may need [new signatures](docs/how-to/sign-on-this-computer.md) before an agent can start.
 
 ### Added
 
+- Linux support, tested on Ubuntu.
 - `exclosure data download` runs an approved script that fetches data, and seals what it downloads. The script never sees your API keys.
 - `exclosure restore` undoes what the last agent session changed in the code.
+- `exclosure key` sets up the API keys that downloads need.
 - `exclosure history` shows what earlier sessions changed, and which sites they reached.
 - `exclosure network ask` has nono ask you before an agent reaches a new site.
 - `exclosure setup --new-key` replaces a lost signing key.
 - Limits on memory and processes, on Linux.
 - Network limits on Linux, after a one-time setup.
-- A template for data from an API, more tutorials, and guides.
+- A template for data from an API, three more examples, step-by-step tutorials, and more guides.
 
 ### Changed
 
@@ -64,14 +84,20 @@ What changed in each version, for people who use Exclosure. To update, see [Inst
 - Exclosure refuses to run on a Linux version where agents could empty sealed files.
 - If CRAN's usual copy fails, Exclosure tries CRAN's main site.
 
-## 0.1.2
+## 0.1.2 (December 28, 2026)
 
 - The README and the website warn that Exclosure is experimental.
 
-## 0.1.1
+## 0.1.1 (December 28, 2026)
 
 - The website leaves out the project standard and the threat model until their review is finished. The code did not change.
 
-## 0.1.0
+## 0.1.0 (December 28, 2026)
 
-- The first public version.
+The first public version. It was tested only on macOS.
+
+- **Seal raw data.** `exclosure data add` takes files, folders, zips, and Git repositories, and signs a list of their hashes.
+- **Work with an agent.** `exclosure start` opens OpenCode in a sandbox, where agents cannot change sealed data. `exclosure status` shows which running agents are protected, and `exclosure network` limits which sites they reach.
+- **Get results that you can trace.** `exclosure run` tries the code, `exclosure approve` signs it, and `exclosure build` makes the results from it. `exclosure verify` checks the data, the code, and the results.
+- **Check someone else's work.** `exclosure audit` compares a project with its original.
+- **Start from a template.** Seven come with Exclosure, for Python and R. `exclosure template` makes and shares your own.

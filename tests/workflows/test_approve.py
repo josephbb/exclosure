@@ -58,7 +58,8 @@ def test_apr_1_to_3_an_approval_covers_one_version(project):
 def test_other_files_can_change_after_an_approval(project):
     commit(project)
     approve(project)
-    (project.root / "README.md").open("a").write("more")
+    readme = project.root / "README.md"
+    readme.write_text(readme.read_text() + "more")
     (project.root / "manuscript" / "main.tex").write_text("text")
     git(project, "add", ".")
     git(project, "commit", "-m", "text")

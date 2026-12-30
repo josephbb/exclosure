@@ -136,5 +136,5 @@ def _wants_new_key(old_key: Path) -> bool:
 
 
 def _git_name() -> str:
-    result = subprocess.run(["git", "config", "user.name"], capture_output=True, text=True)
+    result = subprocess.run(["git", "config", "user.name"], capture_output=True, text=True, check=False)
     return result.stdout.strip()

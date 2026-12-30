@@ -2,6 +2,7 @@
 
 [![Learn: lessons](https://img.shields.io/badge/learn-lessons-brightgreen.svg)](https://exclosure.dev/tutorials/)
 [![License: GPL 3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/19091/badge)](https://www.bestpractices.dev/projects/19091)
 [![Documentation: exclosure.dev](https://img.shields.io/badge/docs-exclosure.dev-blue.svg)](https://exclosure.dev)
 
 > [!WARNING]
@@ -9,7 +10,7 @@
 >
 > Exclosure has undergone limited testing on a few computers. It derives much of its protection from [nono](https://github.com/nolabs-ai/nono), but may still have gaps. Agents can read what is in your project, and hosted models will send that data to their provider, where it may be stored or processed.
 >
-> Until version 1.0, commands and project files may still change. The [change notes](CHANGELOG.md) say what to do when you update.
+> Until version 1.0, commands and project files may still change. The [release notes](CHANGELOG.md) say what to do when you update.
 
 Exclosure lets AI agents help with an analysis while protecting the raw data from changes. It seals data with signed hashes, runs agents in a sandbox, and checks that nothing has changed.
 
@@ -107,7 +108,7 @@ This is an experimental version, tested on macOS and Ubuntu 26.04 with nono 0.84
 - **Report a problem or suggest an improvement:** open an [issue](https://github.com/josephbb/exclosure/issues).
 - **Report a security problem:** use the [private form](SECURITY.md).
 - **Contribute:** see [how to change Exclosure and run its tests](CONTRIBUTING.md). Unreleased work is on the [`next` branch](https://github.com/josephbb/exclosure/tree/next).
-- **See what is new:** read the [change notes](CHANGELOG.md).
+- **See what is new:** read the [release notes](CHANGELOG.md).
 
 ## License
 

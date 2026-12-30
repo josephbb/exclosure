@@ -4,10 +4,11 @@ import json
 import re
 from pathlib import Path
 
+from exclosure.core.code import hash_commit
 from exclosure.core.errors import ExclosureError
 from exclosure.core.manifest import hash_file, manifest_paths
 from exclosure.core.project import Project
-from exclosure.core.records import record_paths
+from exclosure.core.records import record_paths, recorded_code
 from exclosure.verify.checks import FAILED, PASSED, Result, check_project, failures
 from exclosure.workflows.build import reproduce
 
@@ -35,6 +36,7 @@ def check_rebuild(project: Project, trusted_key: Path | None = None) -> list[Res
         commit = record["commit"]
         if not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", commit):
             raise ValueError
+        code = recorded_code(record) or hash_commit(project, commit)
         environment = record["environment"]
         if not isinstance(environment, dict):
             raise ValueError
@@ -45,7 +47,7 @@ def check_rebuild(project: Project, trusted_key: Path | None = None) -> list[Res
         return [*results, Result("VER-6", FAILED, "Incomplete build record.", "Restore it from a trusted copy.")]
 
     try:
-        outputs, current = reproduce(project, commit)
+        outputs, current = reproduce(project, commit, code)
         if path.read_bytes() != raw or record_paths(project)[-1] != path:
             raise ExclosureError("The build record changed.", "Check it and try again.")
         manifests = manifest_paths(project)

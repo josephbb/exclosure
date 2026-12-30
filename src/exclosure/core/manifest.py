@@ -64,7 +64,44 @@ def signature_path(manifest: Path) -> Path:
 def sealed_files(project: Project) -> list[dict]:
     """Return the file entries from the newest manifest."""
     paths = manifest_paths(project)
-    return json.loads(paths[-1].read_bytes())["files"] if paths else []
+    if not paths:
+        return []
+    content = parse_manifest(paths[-1].read_bytes())
+    if content is None:
+        raise ExclosureError(
+            f"Manifest {paths[-1].name} is damaged.",
+            "Restore records/manifests/ from Git or another copy.",
+            "RAW-6",
+        )
+    return content["files"]
+
+
+def parse_manifest(raw: bytes) -> dict | None:
+    """Return what a manifest says, or None if it is damaged. Someone else may have written it."""
+    try:
+        content = json.loads(raw)
+        usable = isinstance(content["signer"], dict) and isinstance(content["files"], list)
+        usable = usable and all(map(_is_usable_entry, content["files"]))
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return None
+    return content if usable else None
+
+
+def _is_usable_entry(entry: dict) -> bool:
+    origins = [entry.get(name, {}) for name in ("archive", "repository", "script")]
+    return (
+        _is_safe_path(entry["path"])
+        and isinstance(entry["sha256"], str)
+        and isinstance(entry["bytes"], int)
+        and all(isinstance(origin, dict) for origin in origins)
+    )
+
+
+def _is_safe_path(path: str) -> bool:
+    """Return whether a path can exist, and stays inside the project's data folder."""
+    path.encode()  # Fails for text that cannot name a file.
+    parts = Path(path).parts
+    return parts[:1] == ("data",) and ".." not in parts and "\0" not in path
 
 
 def write_manifest(

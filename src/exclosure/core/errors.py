@@ -8,7 +8,7 @@ class ExclosureError(Exception):
     says what to do next (VER-8).
     """
 
-    def __init__(self, message: str, next_step: str, requirement: str | None = None):
+    def __init__(self, message: str, next_step: str, requirement: str | None = None) -> None:
         super().__init__(message)
         self.message = message
         self.next_step = next_step

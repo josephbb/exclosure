@@ -11,6 +11,7 @@ from exclosure.core.errors import ExclosureError
 from exclosure.core.origins import ORIGINS_FILE
 from exclosure.workflows.audit import audit_project, show_changes
 from exclosure.workflows.data import add_files
+from exclosure.workflows.new import create_project
 
 CLEAN = "cats <- read.csv('C:/cats.csv')\ncats <- cats[cats$days < 40, ]\n\nprint(cats)\n"
 MODEL = "fit <- lm(days ~ black, cats)\nsummary(fit)\n"
@@ -22,7 +23,7 @@ def check(project, home):
     original = home / "theirs"
     for name, content in {
         "clean.R": CLEAN, "model.R": MODEL, "cats.csv": "id,days\n1,10\n", "README.md": "Run it.\n",
-        "output/table.csv": 'group,mean\na,1.50\nb,2.0\nc,NA\n', "output/plot.png": "\0one",
+        "output/table.csv": "group,mean\na,1.50\nb,2.0\nc,NA\n", "output/plot.png": "\0one",
     }.items():  # fmt: skip
         (original / name).parent.mkdir(parents=True, exist_ok=True)
         (original / name).write_text(content)
@@ -204,7 +205,7 @@ def test_a_result_that_was_only_tried_is_labeled(check):
 )  # fmt: skip
 def test_an_unusable_list_is_explained(check, text):
     state_origins(check, text)
-    with pytest.raises(ExclosureError, match="Cannot use src/audit/origins.toml"):
+    with pytest.raises(ExclosureError, match=r"Cannot use src/audit/origins\.toml"):
         audit_project(check)
 
 
@@ -264,7 +265,5 @@ def test_aud_2_code_cannot_hide_in_an_unusual_notebook(project, home, hidden):
 
 
 def test_an_audit_needs_an_original(home, project):
-    from exclosure.workflows.new import create_project
-
     with pytest.raises(ExclosureError, match="no original"):
         audit_project(create_project(home / "empty", None, ask=False))

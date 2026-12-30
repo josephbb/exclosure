@@ -13,7 +13,7 @@ def colored(text: str, color: str) -> str:
 
 
 def visible(text: str) -> str:
-    """Return text from someone else with hidden characters written out, such as \\x1b.
+    r"""Return text from someone else with hidden characters written out, such as \x1b.
 
     A terminal obeys some of these characters, and could then hide part of the text.
     """

@@ -8,6 +8,8 @@ from pathlib import Path
 from exclosure.adapters import git
 from exclosure.adapters.languages import language_of
 from exclosure.core.api_key import ApiKey
+from exclosure.core.code import hash_commit
+from exclosure.core.errors import ExclosureError
 from exclosure.core.language import Language
 from exclosure.core.machine import build_home
 from exclosure.core.manifest import list_entries
@@ -43,8 +45,17 @@ class CleanCopy:
 
 
 @contextmanager
-def open_clean_copy(project: Project, commit: str) -> Iterator[CleanCopy]:
-    """Copy a commit and install its packages. Delete the copy afterward."""
+def open_clean_copy(project: Project, commit: str, code: dict[str, str]) -> Iterator[CleanCopy]:
+    """Copy a commit and install its packages. Delete the copy afterward.
+
+    Stop if the commit's files do not have these hashes, before anything runs (APR-9).
+    """
+    if hash_commit(project, commit) != code:
+        raise ExclosureError(
+            f"The files in commit {commit[:7]} are not the ones that were approved.",
+            "Get a new copy of the project from a source that you trust.",
+            "APR-9",
+        )
     with temporary_workspace() as workspace:
         root, library = workspace / project.root.name, workspace / "installed" / "packages"
         root.mkdir()

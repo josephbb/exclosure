@@ -60,6 +60,9 @@ PROJECT_CODE = (
     ".Renviron",
 )
 
+# The tables that every command can read from exclosure.toml. Limits and network access have their own checks.
+_TABLES = ("project", "structure", "protection", "original", "download")
+
 
 @dataclass(frozen=True)
 class Project:
@@ -133,16 +136,22 @@ class Project:
         return name
 
     def description(self) -> dict:
-        """Return the contents of exclosure.toml."""
+        """Return the contents of exclosure.toml, which someone else may have written."""
         try:
             with (self.root / PROJECT_FILE).open("rb") as file:
-                return tomllib.load(file)
-        except tomllib.TOMLDecodeError as error:
+                content = tomllib.load(file)
+        except (ValueError, RecursionError) as error:
             raise ExclosureError(
                 f"{PROJECT_FILE} is not valid TOML: {error}",
                 f"Correct the syntax in {self.root / PROJECT_FILE}.",
                 "PRJ-1",
             ) from error
+        for name in _TABLES:
+            if not isinstance(content.get(name, {}), dict):
+                raise ExclosureError(
+                    f"In {PROJECT_FILE}, {name} must be a table.", f"Start it with [{name}].", "PRJ-1"
+                )
+        return content
 
 
 def check_agent_writable(names: object, source: str) -> tuple[str, ...]:

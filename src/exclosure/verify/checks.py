@@ -1,21 +1,20 @@
 """Check a project. These checks need no agent, sandbox or signing key (VER-1)."""
 
-import json
 import re
 from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
 from exclosure import STANDARD_VERSION
-from exclosure.adapters import git
 from exclosure.core import signing
 from exclosure.core.approvals import newest_approval, newest_name
 from exclosure.core.build_signature import check_build_signature
+from exclosure.core.code import changed_code, hash_commit
 from exclosure.core.errors import ExclosureError
 from exclosure.core.machine import load_machine
-from exclosure.core.manifest import hash_file, list_entries, manifest_paths, signature_path
-from exclosure.core.project import PROJECT_CODE, Project
-from exclosure.core.records import latest_build, output_files, record_paths
+from exclosure.core.manifest import hash_file, list_entries, manifest_paths, parse_manifest, signature_path
+from exclosure.core.project import Project
+from exclosure.core.records import BuildRecord, latest_build, output_files, record_paths
 
 PASSED, FAILED, NOT_CHECKED = "passed", "FAILED", "not checked"
 
@@ -80,22 +79,7 @@ def failures(results: list[Result]) -> list[Result]:
 
 def _read(path: Path) -> Manifest:
     raw = path.read_bytes()
-    try:
-        content = json.loads(raw)
-        usable = (
-            isinstance(content["files"], list)
-            and all(_is_safe_path(entry["path"]) and entry["sha256"] for entry in content["files"])
-            and isinstance(content["signer"], dict)
-        )
-    except (ValueError, KeyError, TypeError):
-        usable = False
-    return Manifest(path, raw, content if usable else None)
-
-
-def _is_safe_path(path: str) -> bool:
-    """Return whether a path stays inside the project's data folder."""
-    parts = Path(path).parts
-    return parts[:1] == ("data",) and ".." not in parts
+    return Manifest(path, raw, parse_manifest(raw))
 
 
 def _check_nothing_sealed(project: Project, present: list[Path]) -> Iterator[Result]:
@@ -278,7 +262,7 @@ def _check_approval(project: Project, trusted_key: Path | None) -> Iterator[Resu
         return
     try:
         approval = newest_approval(project, _choose_key(project, trusted_key)[0])
-        changed = git.changed_files(project.root, PROJECT_CODE, since=approval.commit)
+        changed = changed_code(project, approval.files or hash_commit(project, approval.commit))
     except ExclosureError as error:
         yield Result(error.requirement or "APR-2", FAILED, error.message, error.next_step)
         return
@@ -289,6 +273,11 @@ def _check_approval(project: Project, trusted_key: Path | None) -> Iterator[Resu
         )  # fmt: skip
     else:
         yield Result("APR-3", PASSED, f"The project code is the version in {approval.name}.")
+    if approval.files is None:
+        yield Result(
+            "APR-10", NOT_CHECKED,
+            f"{approval.name} names the code only by its Git commit, which uses SHA-1. Ask the signer to approve it again.",
+        )  # fmt: skip
 
 
 def _check_build_signer(project: Project, trusted_key: Path | None) -> Iterator[Result]:
@@ -345,14 +334,14 @@ def _check_outputs(project: Project) -> Iterator[Result]:
     if not any(problems.values()):
         message = f"The results match build record {record.name} (commit {record.commit[:7]})."
         yield Result("VER-5", PASSED, message)
-        yield from _check_up_to_date(project, record.commit, record.manifest)
+        yield from _check_up_to_date(project, record)
 
 
-def _check_up_to_date(project: Project, commit: str, manifest: str | None) -> Iterator[Result]:
+def _check_up_to_date(project: Project, record: BuildRecord) -> Iterator[Result]:
     """Fail if the code or data have changed since the build."""
     rebuild = "Commit the changes, then run 'exclosure build'."
     try:
-        changed = git.changed_files(project.root, PROJECT_CODE, since=commit)
+        changed = changed_code(project, record.code or hash_commit(project, record.commit))
         checked_code = True
     except ExclosureError:
         # A reader may have a zip without Git history. The manifest still travels with it.
@@ -363,7 +352,7 @@ def _check_up_to_date(project: Project, commit: str, manifest: str | None) -> It
     except ExclosureError:
         yield Result("VER-10", NOT_CHECKED, "The manifest history could not be read.")
         return
-    if (hash_file(manifests[-1]) if manifests else None) != manifest:
+    if (hash_file(manifests[-1]) if manifests else None) != record.manifest:
         changed.append("the sealed data")
     if changed:
         yield Result("VER-10", FAILED, f"Changed since the results were built: {_shorten(changed)}.", rebuild)

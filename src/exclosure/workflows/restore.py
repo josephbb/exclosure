@@ -41,7 +41,7 @@ def snapshot_problem(sandbox: Sandbox, folder: Path) -> str:
         result = subprocess.run(
             sandbox.around(["/bin/sh", "-c", ":"], snapshot=True),
             cwd=folder, env={**sandbox.environment, **nono.store_settings(Path(store))},
-            capture_output=True, text=True, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False,
         )  # fmt: skip
     return result.stderr.strip() if result.returncode != 0 else ""
 
@@ -104,27 +104,29 @@ def _restorer(project: Project) -> Iterator:
     store = history_folder()
     for folder in (store, sessions_folder()):
         folder.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="restore-", dir=sessions_folder()) as home:
-        with open_sandbox(
+    with (
+        tempfile.TemporaryDirectory(prefix="restore-", dir=sessions_folder()) as home,
+        open_sandbox(
             [store], covered, find_program("nono"), Path(home), nono.store_settings(store), Network(NONE)
-        ) as sandbox:
+        ) as sandbox,
+    ):
 
-            def run(arguments: list[str]) -> str:
-                result = subprocess.run(
-                    sandbox.command(arguments),
-                    cwd=project.root, env=sandbox.environment,
-                    capture_output=True, text=True, stdin=subprocess.DEVNULL,
-                )  # fmt: skip
-                if result.returncode != 0:
-                    raise ExclosureError(
-                        f"The session could not be undone: {result.stderr.strip() or 'no reason given'}",
-                        "If the message names a link or a file where a folder was, an agent may have put it "
-                        "there. Delete it, then try again.",
-                        "UND-3",
-                    )
-                return result.stderr  # nono writes its list of changes here.
+        def run(arguments: list[str]) -> str:
+            result = subprocess.run(
+                sandbox.command(arguments),
+                cwd=project.root, env=sandbox.environment,
+                capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False,
+            )  # fmt: skip
+            if result.returncode != 0:
+                raise ExclosureError(
+                    f"The session could not be undone: {result.stderr.strip() or 'no reason given'}",
+                    "If the message names a link or a file where a folder was, an agent may have put it "
+                    "there. Delete it, then try again.",
+                    "UND-3",
+                )
+            return result.stderr  # nono writes its list of changes here.
 
-            yield run
+        yield run
 
 
 def _refuse_during_session(project: Project) -> None:

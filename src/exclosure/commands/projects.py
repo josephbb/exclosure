@@ -15,7 +15,9 @@ from exclosure.core.project import Project, find_project
 from exclosure.core.templates import DEFAULT_TEMPLATE, find_template
 from exclosure.questions import ask
 from exclosure.verify.checks import check_project, failures
+from exclosure.verify.rebuild import check_rebuild
 from exclosure.verify.report import print_results, print_verdict
+from exclosure.verify.strict import incomplete_checks
 from exclosure.workflows.approve import current_approval, require_committed
 from exclosure.workflows.data import Description, add_files, preview_files, remove_data
 from exclosure.workflows.download import download_data, find_script
@@ -193,14 +195,16 @@ def _data_list(arguments: argparse.Namespace) -> int:
     for entry in entries:
         origin = entry.get("archive", {}).get("name", "")
         if "repository" in entry:
-            origin = f"commit {entry['repository']['commit']}"
+            origin = f"commit {entry['repository'].get('commit')}"
         if "script" in entry:
-            origin = f"{entry['script']['path']}, {entry['script']['approval']}"
-        key = (entry["source"], entry["received"], entry["license"], origin)
+            origin = f"{entry['script'].get('path')}, {entry['script'].get('approval')}"
+        # Someone else may have written these, so show any hidden characters.
+        described = (entry.get("source"), entry.get("received"), entry.get("license"), origin)
+        key = tuple(visible(str(text)) for text in described)
         batches.setdefault(key, []).append((entry["path"].removeprefix("data/raw/"), entry["bytes"]))
     for (source, received, terms, origin), files in batches.items():
         if arguments.all:
-            print("\n".join(f"{name}  {size:,} bytes" for name, size in files))
+            print("\n".join(f"{visible(name)}  {size:,} bytes" for name, size in files))
         else:
             _print_groups(files)
         print(f"  Source: {source}{f' (from {origin})' if origin else ''}")
@@ -218,21 +222,17 @@ def _print_groups(files: list[tuple[str, int]]) -> None:
         groups.setdefault(top + slash, []).append(size)
     for name, sizes in groups.items():
         count = f"{len(sizes):,} files, " if name.endswith("/") else ""
-        print(f"{name}  {count}{sum(sizes):,} bytes")
+        print(f"{visible(name)}  {count}{sum(sizes):,} bytes")
 
 
 def _verify(arguments: argparse.Namespace) -> int:
     project = find_project(Path.cwd())
     if arguments.rebuild:
-        from exclosure.verify.rebuild import check_rebuild
-
         results = check_rebuild(project, arguments.trusted_key)
     else:
         results = check_project(project, arguments.trusted_key)
     print_results(results)
     if arguments.strict:
-        from exclosure.verify.strict import incomplete_checks
-
         missing = incomplete_checks(results)
         if missing:
             print(f"FAILED       VER-11  Incomplete verification: {', '.join(missing)}.")

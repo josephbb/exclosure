@@ -223,7 +223,7 @@ def test_und_5_a_file_name_cannot_change_what_the_terminal_shows(project, source
 def test_und_6_says_if_something_could_not_be_restored(project, source):
     session(project, "mkdir src/locked; echo x > src/locked/file; chmod 555 src/locked")
     try:
-        with pytest.raises(ExclosureError, match="UND-6.*|locked/file") as error:
+        with pytest.raises(ExclosureError, match="UND-6") as error:
             undo(project)
         assert "src/locked/file" in str(error.value)
     finally:

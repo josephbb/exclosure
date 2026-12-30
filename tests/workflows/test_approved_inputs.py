@@ -50,6 +50,7 @@ Path("results/total").write_text(str(w * 10))
 
 def test_bld_14_links_are_not_reviewed_files(project, home):
     (project.root / "src/link").symlink_to("main.py")
-    commit(project)
+    with pytest.raises(ExclosureError, match="BLD-14"):
+        commit(project)  # The approval refuses, once Git has the commit.
     with pytest.raises(ExclosureError, match="BLD-14"):
         repository.copy_commit(project.root, repository.current_commit(project.root), home / "copy", PROJECT_CODE)

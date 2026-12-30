@@ -74,8 +74,8 @@ echo "Building the website."
 }
 touch "$site/.nojekyll" # Without this file, GitHub leaves out names that start with an underscore.
 ./check.sh "$site"
-echo "Testing the code. This can take half an hour."
-(cd "$work/code" && uv run --quiet pytest -q) || stop "Some tests failed." "fix them and commit"
+echo "Testing the code. This takes about 5 minutes on a fast computer."
+"$work/code/test.sh" || stop "Some tests failed." "fix them and commit"
 
 # --- Put the website in one commit that follows the last one ---
 

@@ -43,7 +43,7 @@ def build_project(project: Project) -> Path:
     machine = require_same_signer(project)
 
     started = datetime.now(UTC)
-    with open_clean_copy(project, commit) as copy:
+    with open_clean_copy(project, commit, approval.files) as copy:
         _run(copy)
         outputs = _checked_outputs(copy)
         # The data could have changed while the code was reading them.
@@ -51,11 +51,11 @@ def build_project(project: Project) -> Path:
         content = {
             "standard": STANDARD_VERSION,
             "commit": commit,
-            "approval": approval,
+            "approval": approval.name,
             "command": [copy.language.interpreter(copy.library).name, copy.language.main_script],
             "started_at": started.isoformat(timespec="seconds"),
             "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
-            "inputs": _describe_inputs(project),
+            "inputs": _describe_inputs(project, approval.files),
             "outputs": describe_files(copy.root, outputs),
             "environment": _describe_environment(copy),
         }
@@ -64,7 +64,7 @@ def build_project(project: Project) -> Path:
         with publication_lock(project), moved as saved:
             record = write_record(project, content)
 
-    print(colored(f"\nBuilt {len(outputs)} file(s) from commit {commit[:7]}, {approval}.", GREEN))
+    print(colored(f"\nBuilt {len(outputs)} file(s) from commit {commit[:7]}, {approval.name}.", GREEN))
     if saved:
         print(f"Moved earlier files that no build made to {saved.relative_to(project.root)}/.")
     print(f"The record is {record.relative_to(project.root)}. Commit it together with the results.")
@@ -120,12 +120,13 @@ def _replace_outputs(project: Project, copy: Path, outputs: list[Path]) -> Itera
         yield saved
 
 
-def _describe_inputs(project: Project) -> dict:
+def _describe_inputs(project: Project, code: dict[str, str]) -> dict:
     manifests = manifest_paths(project)
     return {
         "manifest": manifests[-1].name if manifests else None,
         "manifest_sha256": hash_file(manifests[-1]) if manifests else None,
         "files": [{"path": file["path"], "sha256": file["sha256"]} for file in sealed_files(project)],
+        "code": [{"path": path, "sha256": digest} for path, digest in code.items()],
     }
 
 
@@ -133,7 +134,7 @@ def _describe_environment(copy: CleanCopy) -> dict:
     language = copy.language
     version = subprocess.run(
         [language.interpreter(copy.library), "--version"],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, check=False,
     )  # fmt: skip
     return {
         "system": platform.platform(),
@@ -145,10 +146,10 @@ def _describe_environment(copy: CleanCopy) -> dict:
     }
 
 
-def reproduce(project: Project, commit: str) -> tuple[list[dict], dict]:
+def reproduce(project: Project, commit: str, code: dict[str, str]) -> tuple[list[dict], dict]:
     """Run the whole analysis from the recorded commit without publishing anything (VER-6, VER-9)."""
     refuse_inside_session("rebuild the results")
-    with open_clean_copy(project, commit) as copy:
+    with open_clean_copy(project, commit, code) as copy:
         _run(copy)
         require_sealed_data(project, "The rebuild does not count", "VER-6")
         outputs = describe_files(copy.root, _checked_outputs(copy))

@@ -47,8 +47,9 @@ def download_data(project: Project, script: str, description: Description, key: 
             "RAW-17",
         )
     commit = require_committed(project)
-    version = ScriptVersion(script, commit, require_approved(project, "RAW-12"))
-    with open_clean_copy(project, commit) as copy:
+    approval = require_approved(project, "RAW-12")
+    version = ScriptVersion(script, commit, approval.name)
+    with open_clean_copy(project, commit, approval.files) as copy:
         if not (copy.root / script).is_file():
             raise ExclosureError(
                 f"Git does not track {script}, so nobody approved it.",

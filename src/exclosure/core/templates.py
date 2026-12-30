@@ -16,12 +16,7 @@ from exclosure.core.errors import ExclosureError
 from exclosure.core.limits import Limits, parse_limits
 from exclosure.core.machine import config_path
 from exclosure.core.network import Network, parse_network
-from exclosure.core.project import (
-    AGENT_WRITABLE_BY_DEFAULT,
-    OUTPUTS,
-    RESTRUCTURE,
-    check_agent_writable,
-)
+from exclosure.core.project import AGENT_WRITABLE_BY_DEFAULT, OUTPUTS, RESTRUCTURE, check_agent_writable
 
 DEFAULT_TEMPLATE = "analysis"
 MAXIMUM_BYTES = 50_000
@@ -91,7 +86,7 @@ def parse_template(content: bytes, source: str) -> Template:
         raise _invalid(source, "it is too large")
     try:
         values = tomllib.loads(content.decode())
-    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+    except (ValueError, RecursionError) as error:
         raise _invalid(source, f"it is not valid TOML ({error})") from error
     unknown = values.keys() - _SETTINGS
     if unknown:
@@ -157,7 +152,7 @@ def _check_settings(text: object, source: str) -> str:
     checked = _check_text(text, "settings", "TPL-7", source)
     try:
         tomllib.loads(checked)
-    except tomllib.TOMLDecodeError as error:
+    except (ValueError, RecursionError) as error:
         raise _invalid(source, f"its settings are not valid TOML ({error})") from error
     for line in map(str.strip, checked.splitlines()):
         if line and line[0] not in "#[" and "DECIDE" not in line:

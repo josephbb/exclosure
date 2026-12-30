@@ -42,6 +42,17 @@ class BuildRecord:
     commit: str
     manifest: str | None
     outputs: dict[str, str]
+    code: dict[str, str] | None  # Exclosure 0.1.4 and earlier recorded only the commit.
+
+
+def recorded_code(record: dict) -> dict[str, str] | None:
+    """Return the hash of each code file that a build ran, if its record lists them."""
+    if "code" not in record["inputs"]:
+        return None
+    code = {entry["path"]: entry["sha256"] for entry in record["inputs"]["code"]}
+    if not code or any(not isinstance(text, str) for item in code.items() for text in item):
+        raise ValueError("The list of code files is damaged.")
+    return code
 
 
 def latest_build(project: Project) -> BuildRecord | None:
@@ -54,6 +65,7 @@ def latest_build(project: Project) -> BuildRecord | None:
         record = json.loads(path.read_bytes())
         commit, manifest = record["commit"], record["inputs"]["manifest_sha256"]
         outputs = {entry["path"]: entry["sha256"] for entry in record["outputs"]}
+        code = recorded_code(record)
         if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):  # Git gets this (VER-12).
             raise ValueError
         if manifest is not None and not isinstance(manifest, str):
@@ -68,7 +80,7 @@ def latest_build(project: Project) -> BuildRecord | None:
             f"Restore records/builds/{path.name} from Git or another copy before building again.",
             "VER-5",
         ) from error
-    return BuildRecord(path.name, commit, manifest, outputs)
+    return BuildRecord(path.name, commit, manifest, outputs, code)
 
 
 def write_record(project: Project, content: dict) -> Path:

@@ -138,7 +138,7 @@ needs_r = pytest.mark.skipif(shutil.which("Rscript") is None, reason="R is not i
 
 
 @pytest.mark.parametrize(
-    "language, original, agent, path, code, unused",
+    ("language", "original", "agent", "path", "code", "unused"),
     [
         pytest.param("r", R_ORIGINAL, R_AGENT, "C:/Users/x/cats.csv", R_CODE, "old.R", marks=needs_r),
         pytest.param("py", PY_ORIGINAL, PY_AGENT, "/home/x/cats.csv", PY_CODE, "old.py"),

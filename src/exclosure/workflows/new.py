@@ -104,7 +104,7 @@ def _read_answers(path: Path) -> dict:
     try:
         with path.open("rb") as file:
             return tomllib.load(file)
-    except (OSError, tomllib.TOMLDecodeError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         raise ExclosureError(f"Cannot read the answers in {path}: {error}", "Correct the file.") from error
 
 

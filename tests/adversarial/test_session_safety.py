@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 from contextlib import suppress
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pytest
 
@@ -133,7 +133,7 @@ def test_agt_13_an_agent_can_tell_that_it_is_protected(project, monkeypatch):
 
 def test_agt_13_helpers_are_not_listed_but_other_agents_are(monkeypatch):
     def process(number, parent, program):
-        return Process(number, parent, datetime(2026, 1, 1), program, program)
+        return Process(number, parent, datetime(2026, 1, 1, tzinfo=UTC), program, program)
 
     found = [process(2, 1, "claude"), process(3, 2, "zsh"), process(4, 3, "codex"), process(5, 4, "codex")]
     monkeypatch.setattr(status_workflow, "running_processes", lambda: {p.id: p for p in found})

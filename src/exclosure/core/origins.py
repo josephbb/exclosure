@@ -22,7 +22,7 @@ def read_origins(project: Project) -> dict[str, tuple[str, ...]]:
         return {}
     try:
         content = tomllib.loads(path.read_text())
-    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+    except (ValueError, RecursionError) as error:
         raise _unusable(f"it is not valid TOML ({error})") from error
     origins = {}
     for name, stated in content.items():

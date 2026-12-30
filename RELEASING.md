@@ -49,7 +49,7 @@ Each commit becomes public at once. If a commit fixes a security problem, don't 
 
 ## Publish a version
 
-1. In `CHANGELOG.md`, add a section for the version, such as `## 0.2.0`. Say what changed for users, and what they have to do. If the version fixes a security problem, say so first.
+1. In `CHANGELOG.md`, add a section for the version and its date, such as `## 0.2.0 (January 15, 2027)`. Say what changed for users, and what they have to do. If the version fixes a security problem, say so first.
 2. Change the version in `pyproject.toml` and `src/exclosure/__init__.py`.
 3. Run `uv lock`, and commit these changes.
 4. Run the script with the same version:
@@ -58,7 +58,7 @@ Each commit becomes public at once. If a commit fixes a security problem, don't 
    ./release.sh 0.2.0
    ```
 
-The script looks for mistakes and private details, builds the website, and tests the code in a clean copy. This can take half an hour. Then it shows what will become public, and publishes only if you type `yes`.
+The script looks for mistakes and private details, builds the website, and tests the code in a clean copy. This takes about 5 minutes on a fast computer. Then it shows what will become public, and publishes only if you type `yes`.
 
 To let people try a version early, add `rc1` to its number, such as `0.2.0rc1`. It uses the notes for `0.2.0`. GitHub marks it as a pre-release, and the website and `main` stay as they are.
 

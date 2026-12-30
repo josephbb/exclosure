@@ -154,7 +154,7 @@ def check_sandbox(
     paths = map(str, [allowed / probe, *new_files, *sealed[:1]])
     result = subprocess.run(
         sandbox.around(["/bin/sh", "-c", script, "probe", *paths]),
-        cwd=folder, env=sandbox.environment, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+        cwd=folder, env=sandbox.environment, capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False,
     )  # fmt: skip
     opened = [Path(line) for line in result.stdout.splitlines() if line.startswith("/")]
     for path in (allowed / probe, *new_files):
@@ -186,7 +186,7 @@ def _check_direct_connection(sandbox: Sandbox, folder: Path) -> None:
             sandbox.around(["/bin/bash", "-c", script]),
             cwd=folder, env={**sandbox.environment, "LC_ALL": "C"},  # Gives the reason in English.
             capture_output=True, text=True,
-            stdin=subprocess.DEVNULL, timeout=_SECONDS_TO_CONNECT,
+            stdin=subprocess.DEVNULL, timeout=_SECONDS_TO_CONNECT, check=False,
         ).stderr  # fmt: skip
     except subprocess.TimeoutExpired:
         errors = ""  # It was still trying to connect, so nothing refused it.

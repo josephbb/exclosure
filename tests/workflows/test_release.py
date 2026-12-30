@@ -62,10 +62,11 @@ class Release:
             self.git("config", name, value)
         self.git("remote", "add", "origin", "https://owner@forge.private.example:3000/owner/code.git")
         self.git("remote", "add", "github", str(self.public))
-        for name in ("release.sh", "check.sh"):
+        for name in ("release.sh", "check.sh", "test.sh"):
             shutil.copy(REPOSITORY / name, self.folder)
-        self.save("CHANGELOG.md", "# Changes\n\n## 0.2.0\n\n- Second.\n\n## 0.1.0\n\n- First.\n")
+        self.save("CHANGELOG.md", "# Release notes\n\n## 0.2.0 (January 15, 2027)\n\n- Second.\n\n## 0.1.0\n\n- First.\n")
         self.save("docs/index.html", "First page\n")
+        self.save("tests/test_code.py", "The stand-in for uv does not read this.\n")
         self.save("VERSION", "0.1.0\n")
 
     def git(self, *command: str, folder: Path | None = None) -> str:

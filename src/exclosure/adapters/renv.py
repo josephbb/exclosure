@@ -13,6 +13,7 @@ import subprocess
 import sys
 from functools import cache
 from pathlib import Path
+from typing import ClassVar
 from urllib.parse import urlsplit
 
 from exclosure.core.errors import ExclosureError
@@ -37,7 +38,7 @@ class R(Language):
     lockfile = "renv.lock"
     package_sites = tuple(urlsplit(address).hostname for address in (_CRAN, _READY_FOR_LINUX, _MAIN_CRAN))
     installs_when_needed = False
-    agent_settings = {}
+    agent_settings: ClassVar = {}
     agent_library = ".renv"
 
     def lock_command(self, packages: list[str]) -> list[str]:
@@ -119,6 +120,6 @@ def _find_rscript() -> Path:
 def _uses_ready_packages(rscript: Path) -> bool:
     result = subprocess.run(
         [rscript, "--vanilla", "-e", "cat(.Platform$pkgType)"],
-        capture_output=True, text=True, stdin=subprocess.DEVNULL,
+        capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False,
     )  # fmt: skip
     return "binary" in result.stdout

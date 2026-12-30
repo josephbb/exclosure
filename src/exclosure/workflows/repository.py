@@ -40,7 +40,7 @@ def fetch_repository(address: str, version: str | None) -> Iterator[Repository]:
         folder = Path(temporary).resolve() / (name if _FOLDER_NAME.fullmatch(name) else "repository")
         commit = git.fetch_version(address, version or "HEAD", folder)
         notes = [
-            *(f"{name} differs from the commit." for name in git.changed_files(folder, ["."])),
+            *(f"{name} differs from the commit." for name in git.uncommitted_files(folder, ["."])),
             *(
                 f"{name} is a separate repository, so its files are missing."
                 for name in git.submodules(folder)

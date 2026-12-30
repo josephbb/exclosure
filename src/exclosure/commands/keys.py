@@ -41,7 +41,7 @@ def _key_add(arguments: argparse.Namespace) -> int:
 def _require_one_line(command: str) -> None:
     """Check that a command prints something like a key, without showing what it prints."""
     result = subprocess.run(
-        ["/bin/sh", "-c", command], capture_output=True, text=True, stdin=subprocess.DEVNULL
+        ["/bin/sh", "-c", command], capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False
     )
     if result.returncode != 0 or len(result.stdout.split()) != 1:
         raise ExclosureError(

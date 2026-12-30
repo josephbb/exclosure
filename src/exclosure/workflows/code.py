@@ -67,7 +67,7 @@ def _run_installer(
     with open_sandbox([code], [library.parent], find_program(program), home, settings, network) as sandbox:
         return subprocess.run(
             sandbox.command(arguments), cwd=code, env=sandbox.environment,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, check=False,
         )  # fmt: skip
 
 

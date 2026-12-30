@@ -25,7 +25,7 @@ Options for `setup`:
 | Option | Meaning |
 |---|---|
 | `--name NAME` | Your name, as the signer |
-| `--key FILE` | Your signing key. If it doesn't exist, Exclosure creates it |
+| `--key FILE` | Your signing key. If it doesn't exist, Exclosure creates an Ed25519 key. An RSA key needs at least 2048 bits |
 | `--new-key` | Makes a new signing key, if you [forgot your passphrase](../how-to/troubleshoot.md#you-forgot-your-passphrase). It first tells you what this changes |
 | `--opencode FILE` | Where OpenCode 2 is, if Exclosure can't find it |
 | `--copy-models`, `--no-copy-models` | Whether to give agents a copy of your OpenCode settings, without asking |
@@ -119,7 +119,7 @@ With `approve`, `--reason TEXT` gives your reason and doesn't ask you to confirm
 | `exclosure verify` | Checks the data, the code, and the results |
 | `exclosure audit` | Compares the project with someone else's original. Add a file to see its changes line by line |
 
-For a published result, run `exclosure verify --strict --trusted-key FILE`. With `--strict`, the command exits with an error if evidence is missing, including Git history, a valid approval, a build record or an independent signer check. It accepts your own matching signing identity. It also rejects any reported unchecked build signature. The external backup (RAW-7) and reproduction (VER-4) are separate. Strict mode alone runs no project code.
+For a published result, run `exclosure verify --strict --trusted-key FILE`. With `--strict`, the command exits with an error if evidence is missing, including Git history, a valid approval, a build record or an independent signer check. It accepts your own matching signing identity. It also rejects an unsigned build record, and an approval from Exclosure 0.1.4 or earlier, which doesn't list the hash of each file. The external backup (RAW-7) and reproduction (VER-4) are separate. Strict mode alone runs no project code.
 
 With `verify`, `--trusted-key FILE` checks the signatures against a public key from outside the project.
 

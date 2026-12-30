@@ -7,7 +7,7 @@ import pytest
 from conftest import commit, everything
 
 from exclosure.core.machine import config_path
-from exclosure.verify.checks import FAILED
+from exclosure.verify.checks import FAILED, check_project
 from exclosure.verify.rebuild import check_rebuild
 from exclosure.workflows.build import build_project
 
@@ -44,7 +44,7 @@ def test_cmp_1_rebuild_detects_every_output_change(project, monkeypatch, change)
     build_project(project)
     before = everything(project)
 
-    def rerun(project, commit):
+    def rerun(project, commit, code):
         output = {"path": "results/count", "sha256": "changed"}
         return {"missing": [], "extra": [output, {"path": "results/new", "sha256": "x"}],
                 "different": [output]}[change], {"system": "other"}
@@ -65,8 +65,6 @@ def test_ver_6_refuses_changed_code_before_running(project, monkeypatch):
 
 
 def test_ver_6_rejects_record_changed_during_checks(project, monkeypatch):
-    from exclosure.verify.checks import check_project
-
     commit(project, CODE)
     record = build_project(project)
 

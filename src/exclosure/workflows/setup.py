@@ -78,6 +78,7 @@ def _prepare_key(machine: Machine) -> Part:
                 key.with_name(f"{key.name}.pub").unlink(missing_ok=True)
                 print("That did not open the new key, so Exclosure removed it.")
             raise
+    signing.public_key_of(key)  # Refuses a weak key that an earlier version accepted.
     return Part("Signing key", str(key))
 
 
@@ -87,7 +88,7 @@ def _create_key(path: Path) -> None:
     print("Save it somewhere safe now, such as a password manager. Nobody can recover it for you.")
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     result = subprocess.run(
-        ["ssh-keygen", "-q", "-t", "ed25519", "-C", "exclosure signing key", "-f", str(path)]
+        ["ssh-keygen", "-q", "-t", "ed25519", "-C", "exclosure signing key", "-f", str(path)], check=False
     )
     if result.returncode != 0:
         raise ExclosureError("The key was not created.", "Run 'exclosure setup' again.", "SIG-1")
@@ -150,7 +151,7 @@ def list_models(machine: Machine) -> list[str]:
     ):
         result = subprocess.run(
             sandbox.command(arguments), cwd=folder, env=sandbox.environment,
-            capture_output=True, text=True, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False,
         )  # fmt: skip
     if result.returncode != 0:
         raise ExclosureError(

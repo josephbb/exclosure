@@ -16,7 +16,7 @@ Say which version you use, what you did, and what happened. A small example help
 
 - You get a first reply within 14 days.
 - We tell you whether we can confirm the problem, and how we plan to fix it.
-- The fix goes into a new version. The [change notes](CHANGELOG.md) describe the problem, and thank you by name if you want.
+- The fix goes into a new version. The [release notes](CHANGELOG.md) describe the problem, and thank you by name if you want.
 
 Please give us a chance to publish a fix before you describe the problem in public.
 

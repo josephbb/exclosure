@@ -10,13 +10,7 @@ from exclosure.adapters import git
 from exclosure.adapters.languages import language_of
 from exclosure.core.errors import ExclosureError
 from exclosure.core.project import Project
-from exclosure.core.templates import (
-    MAXIMUM_BYTES,
-    Template,
-    is_built_in,
-    parse_template,
-    template_path,
-)
+from exclosure.core.templates import MAXIMUM_BYTES, Template, is_built_in, parse_template, template_path
 
 # Where a Git repository keeps its templates.
 _SHARED_FOLDER = "templates"

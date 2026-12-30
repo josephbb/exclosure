@@ -70,7 +70,7 @@ def audit_project(project: Project) -> Audit:
         code=[
             _compare_code(project, name, origins.get(name, ()), copies[name], sealed, used) for name in code
         ],
-        left_out=_find_left_out(project, origins, code, set(copies.values()), sealed, used),
+        left_out=_find_left_out(project, origins, code, set(copies.values()), sealed),
         results=[_compare_result(project, name, stated, sealed) for name, stated in sorted(paired.items())],
         sealed_count=len(sealed),
         unpaired_results=len(set(outputs) - set(paired)),
@@ -141,7 +141,7 @@ def _compare_code(
 
 
 def _find_left_out(
-    project: Project, origins: dict, code: list[str], copied: set[str | None], sealed: dict, used: Counter
+    project: Project, origins: dict, code: list[str], copied: set[str | None], sealed: dict
 ) -> list[Finding]:
     """Find original scripts that are missing from src/, or missing in part (AUD-3)."""
     found = []

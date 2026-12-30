@@ -48,12 +48,12 @@ def test_the_page_that_exclosure_names_for_a_new_key_exists():
 
 def test_the_regression_example_states_the_slopes_in_its_data():
     example = SITE / "examples" / "linear-regression"
-    with open(example / "penguins.csv", newline="") as file:
+    with (example / "penguins.csv").open(newline="") as file:
         penguins = [penguin for penguin in csv.DictReader(file) if penguin["bill_len"]]
     species = sorted({penguin["species"] for penguin in penguins})
     by_species = [[penguin for penguin in penguins if penguin["species"] == name] for name in species]
     page = (example / "index.qmd").read_text()
-    assert f"| All penguins together | {_slope([penguins]):.3f} mm |".replace("-", "−") in page
+    assert f"| All penguins together | {_slope([penguins]):.3f} mm |".replace("-", "\N{MINUS SIGN}") in page
     assert f"| Within a species | {_slope(by_species):.3f} mm |" in page
 
 

@@ -56,7 +56,7 @@ def working_folder(process: Process) -> Path | None:
     try:
         result = subprocess.run(
             ["lsof", "-a", "-d", "cwd", "-p", str(process.id), "-Fn"],
-            capture_output=True, text=True, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False,
         )  # fmt: skip
     except OSError:
         return None
@@ -75,7 +75,7 @@ def _ps(*columns: str) -> list[str]:
         result = subprocess.run(
             ["ps", "-axww", *options],
             capture_output=True, text=True, stdin=subprocess.DEVNULL,
-            env={**os.environ, "LC_ALL": "C"},  # Gives dates in English.
+            env={**os.environ, "LC_ALL": "C"}, check=False,  # Gives dates in English.
         )  # fmt: skip
     except OSError as error:
         raise ExclosureError("Cannot list the running programs.", "Install ps.", "AGT-13") from error
@@ -100,7 +100,7 @@ def run_in_terminal(command: list[str], cwd: Path, environment: dict[str, str]) 
     process = None
     asked_to_stop = False
 
-    def stop(*_) -> None:
+    def stop(*_: object) -> None:
         nonlocal asked_to_stop
         asked_to_stop = True
         if process:

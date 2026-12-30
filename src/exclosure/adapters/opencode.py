@@ -271,7 +271,7 @@ def _require_version_2(program: str) -> tuple[int, ...]:
     next_step = "Run 'exclosure setup' to look for a working copy."
     try:
         result = subprocess.run(
-            [program, "--version"], capture_output=True, text=True, stdin=subprocess.DEVNULL
+            [program, "--version"], capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False
         )
     except OSError as error:
         raise ExclosureError(f"Cannot run OpenCode ({program}).", next_step, "AGT-5") from error

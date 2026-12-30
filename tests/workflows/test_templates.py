@@ -225,6 +225,35 @@ def test_tpl_4_a_download_is_shown_and_saved_only_with_consent(home):
     assert template_path("survey").exists()
 
 
+def test_the_commands_create_share_and_remove_a_template(home, repository):
+    def template(*arguments, answers=""):
+        command = [sys.executable, "-m", "exclosure.cli", "template", *arguments]
+        return subprocess.run(command, input=answers, capture_output=True, text=True)
+
+    # The second folder is outside the project, so the command explains why and asks again.
+    answers = "src, scratch\npython\npandas, scipy\nsrc/weights\nWeight the sample\n../x\ndone\nyes\nno\n"
+    created = template("create", "survey", "--description", "Survey analysis", answers=answers)
+    assert created.returncode == 0 and "../x" in created.stdout
+    survey = find_template("survey")
+    assert survey.folders == {"src/weights": "Weight the sample"} and survey.packages == ("pandas", "scipy")
+    assert survey.agents_can_write == ("src", "scratch") and survey.raw_data and not survey.high_security
+    assert "Survey analysis (yours)" in template("list").stdout
+    assert "pandas, scipy" in template("show", "survey").stdout
+
+    assert "Nothing was uploaded" in template("upload", "survey", repository, answers="no\n").stdout
+    with pytest.raises(ExclosureError, match="no templates"):
+        fetch_templates(repository)
+    assert "Uploaded" in template("upload", "survey", repository, answers="yes\n").stdout
+    assert "already has this version" in template("upload", "survey", repository, "--yes").stdout
+
+    assert template("remove", "survey").returncode == 0 and "survey" not in all_templates()
+    assert template("download", repository, "--yes").returncode == 0 and find_template("survey") == survey
+
+    project = create_project(home / "one", None, ask=False, template=survey)
+    copied = template("create", "copy", "--from", str(project.root), "--description", "A copy")
+    assert copied.returncode == 0 and find_template("copy").folders == survey.folders
+
+
 def test_a_template_can_turn_on_high_security_and_a_project_passes_it_on(home):
     strict = parse_template(GOOD.replace(b"\n", b"\nhigh_security = true\n", 1), "x")
     project = create_project(home / "strict", None, ask=False, template=strict)

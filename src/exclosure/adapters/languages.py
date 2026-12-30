@@ -12,7 +12,7 @@ LANGUAGES: dict[str, Language] = {language.name: language for language in (Pytho
 def language_of(project: Project) -> Language:
     """Return the language that exclosure.toml names, which is Python if it names none."""
     name = project.description().get("project", {}).get("language", "python")
-    if name not in LANGUAGES:
+    if not isinstance(name, str) or name not in LANGUAGES:
         raise ExclosureError(
             f"{PROJECT_FILE} names a language that Exclosure does not know: {name}.",
             f"Use one of these: {', '.join(LANGUAGES)}.",

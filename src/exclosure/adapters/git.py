@@ -1,7 +1,9 @@
 """Read a project's history, and share templates. Only this file knows Git's commands."""
 
+import os
 import subprocess
-from collections.abc import Collection, Iterable
+import tempfile
+from collections.abc import Collection, Iterable, Iterator
 from pathlib import Path
 
 from exclosure.core.errors import ExclosureError
@@ -10,6 +12,11 @@ from exclosure.core.errors import ExclosureError
 # that looks like an option, such as --output=FILE, which overwrites that file (VER-12).
 _NO_MORE_OPTIONS = "--end-of-options"
 
+# A project's .git folder can come from someone else, too. Its settings can name programs that
+# Git starts to watch files or to fetch a missing one, and can swap one commit for another.
+_NO_WATCHER = ("-c", "core.fsmonitor=false")
+_NO_SURPRISES = {"GIT_NO_LAZY_FETCH": "1", "GIT_NO_REPLACE_OBJECTS": "1"}
+
 
 def current_commit(root: Path) -> str | None:
     """Return the ID of the current commit, or None if there is none."""
@@ -17,16 +24,28 @@ def current_commit(root: Path) -> str | None:
     return result.stdout.decode().strip() or None
 
 
-def changed_files(root: Path, paths: Iterable[str], since: str = "HEAD") -> list[str]:
-    """Return the files that differ from a commit, including those that Git does not track."""
+def uncommitted_files(root: Path, paths: Iterable[str]) -> list[str]:
+    """Return the files that differ from the last commit, including those that Git does not track.
+
+    Only for the user's own project or a fresh download. Git can start programs that the settings
+    in .git name, and trusts its notes there about which files changed. So 'exclosure verify',
+    which may check a folder from someone else, must not use this.
+    """
     paths = [f":(literal){path}" for path in paths]
-    changed = _require(root, "diff", "--name-only", "--relative", "-z", _NO_MORE_OPTIONS, since, "--", *paths)
+    changed = _require(root, "diff", "--name-only", "--relative", "-z", "HEAD", "--", *paths)
     new = _require(root, "ls-files", "--others", "--exclude-standard", "-z", "--", *paths)
     return sorted(name for name in (changed + new).decode().split("\0") if name)
 
 
-def copy_commit(root: Path, commit: str, destination: Path, paths: Collection[str]) -> None:
-    """Copy only the approved paths, exactly as Git stored them (BLD-14).
+def list_files(root: Path, paths: Iterable[str]) -> list[str]:
+    """Return the files that Git tracks or could add, leaving out those that it ignores."""
+    paths = [f":(literal){path}" for path in paths]
+    names = _require(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *paths)
+    return [name for name in names.decode(errors="surrogateescape").split("\0") if name]
+
+
+def read_commit(root: Path, commit: str, paths: Collection[str]) -> Iterator[tuple[Path, bool, bytes]]:
+    """Yield the path of each file, whether it is a program, and its content as Git stored it.
 
     Git archive can omit or rewrite files according to .gitattributes, which is outside
     the approval. Read the regular files by object ID so those rules cannot affect a build.
@@ -44,11 +63,17 @@ def copy_commit(root: Path, commit: str, destination: Path, paths: Collection[st
                 "Replace links and submodules with regular files, then commit and approve the change.",
                 "BLD-14",
             )
+        yield relative, mode == b"100755", _require(root, "cat-file", "blob", object_id.decode())
+
+
+def copy_commit(root: Path, commit: str, destination: Path, paths: Collection[str]) -> None:
+    """Copy only the approved paths, exactly as Git stored them (BLD-14)."""
+    for relative, is_program, content in read_commit(root, commit, paths):
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("xb") as file:
-            file.write(_require(root, "cat-file", "blob", object_id.decode()))
-        if mode == b"100755":
+            file.write(content)
+        if is_program:
             target.chmod(0o755)
 
 
@@ -73,7 +98,10 @@ def sign_tag(root: Path, name: str, commit: str, message: str, private_key: Path
     """Add a signed tag. ssh-keygen asks for the passphrase if the key has one."""
     settings = ("gpg.format=ssh", "gpg.ssh.program=ssh-keygen")
     options = [part for setting in settings for part in ("-c", setting)]
-    _require(root, *options, "tag", "--local-user", str(private_key), "--message", message, name, commit)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8") as file:
+        file.write(message)  # A list of files can be too long for a command.
+        file.flush()
+        _require(root, *options, "tag", "--local-user", str(private_key), "--file", file.name, name, commit)
 
 
 def describe_commits(root: Path, after: str | None, until: str, paths: Iterable[str]) -> str:
@@ -136,4 +164,7 @@ def _require(root: Path, *arguments: str) -> bytes:
 
 
 def _git(root: Path, *arguments: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *arguments], cwd=root, capture_output=True, stdin=subprocess.DEVNULL)
+    return subprocess.run(
+        ["git", *_NO_WATCHER, *arguments],
+        cwd=root, env={**os.environ, **_NO_SURPRISES}, capture_output=True, stdin=subprocess.DEVNULL, check=False,
+    )  # fmt: skip

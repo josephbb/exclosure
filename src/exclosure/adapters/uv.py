@@ -4,6 +4,7 @@ import os
 import re
 import tomllib
 from pathlib import Path
+from typing import ClassVar
 
 from exclosure.core.language import Language
 
@@ -27,7 +28,7 @@ class Python(Language):
     )
     installs_when_needed = True
     # An agent cannot change uv.lock, so uv must not try to.
-    agent_settings = {"UV_FROZEN": "1"}
+    agent_settings: ClassVar = {"UV_FROZEN": "1"}
     agent_library = ".venv"
 
     def lock_command(self, packages: list[str]) -> list[str]:

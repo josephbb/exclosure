@@ -186,7 +186,8 @@ def test_a_build_cannot_use_scratch_or_untracked_files(project):
     (project.root / "scratch" / "helper.txt").write_text("x")
     (project.root / "notes.txt").write_text("x")
     git(project, "add", "-f", "scratch/helper.txt")
-    (project.root / ".gitignore").open("a").write("notes.txt\n")
+    ignored = project.root / ".gitignore"
+    ignored.write_text(ignored.read_text() + "notes.txt\n")
     names = "['scratch/helper.txt', 'notes.txt']"
     commit(
         project,

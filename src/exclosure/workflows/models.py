@@ -35,11 +35,11 @@ def model_keys(machine: Machine, network: Network) -> tuple[list[ModelKey], list
         # With -I, Python ignores any code in the folder where the session runs.
         command = shlex.join([sys.executable, "-I", "-m", module, provider.name])
         keys.append(ModelKey(name, provider.name, provider.address, provider.header, command))
-    for name in opencode.unused_keys(_user_settings(), variables):
-        problems.append(
-            f"{name} in {machine.env_file} is not used. Add its provider to OpenCode's settings, "
-            f'with a "baseURL" and "apiKey": "{{env:{name}}}".'
-        )
+    problems.extend(
+        f"{name} in {machine.env_file} is not used. Add its provider to OpenCode's settings, "
+        f'with a "baseURL" and "apiKey": "{{env:{name}}}".'
+        for name in opencode.unused_keys(_user_settings(), variables)
+    )
     return keys, [*problems, *_out_of_reach(network, keys)]
 
 
@@ -132,7 +132,7 @@ def _use_agent_home(script: str, path: Path, text: str = "") -> str:
     with open_sandbox([], [], find_program("sh"), agent_home(), {}) as sandbox:
         result = subprocess.run(
             sandbox.command(["-c", script, "sh", str(path)]),
-            cwd=agent_home(), env=sandbox.environment, input=text, capture_output=True, text=True,
+            cwd=agent_home(), env=sandbox.environment, input=text, capture_output=True, text=True, check=False,
         )  # fmt: skip
     if result.returncode != 0:
         raise ExclosureError(

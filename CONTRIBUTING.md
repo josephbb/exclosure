@@ -47,11 +47,13 @@ Install [uv](https://docs.astral.sh/uv/) and [nono](docs/how-to/install.md) firs
 Then run the tests:
 
 ```bash
-uv run pytest
+./test.sh
 ```
 
-All of them can take half an hour. To run some of them, name a file, such as `uv run pytest tests/workflows/test_audit.py`. The tests in `tests/adversarial/` act as an agent and try to get around the protections.
+This runs several files at a time. To run some of them, name a file, such as `./test.sh tests/workflows/test_audit.py`. A warning from Python counts as a failure. The tests in `tests/adversarial/` act as an agent and try to get around the protections.
 
-GitHub runs the checks and the tests again for each pull request, on macOS and Ubuntu. It has no R, so run the tests of R projects yourself if you change how those work.
+GitHub runs the checks and the tests again for each pull request, on macOS and Ubuntu. It has no R, so run the tests of R projects yourself if you change how those work. Every day, it also checks the released code with the newest versions of Ruff and Bandit.
+
+To see which code the tests run, use `uv run coverage run -m pytest`, then `uv run coverage combine`, then `uv run coverage report`.
 
 To try your changes at once, install Exclosure from your copy with `uv tool install --editable . --force`.

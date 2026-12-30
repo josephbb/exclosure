@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from exclosure.adapters.nono_trust import signature_of
-from exclosure.colors import BLUE, BOLD, DIM, GREEN, MAGENTA, RED, colored
+from exclosure.colors import BLUE, BOLD, DIM, GREEN, MAGENTA, RED, colored, visible
 from exclosure.core.project import INSTRUCTIONS, OUTPUTS, Project
 
 _NAME_WIDTH = 28
@@ -41,7 +41,7 @@ def access_to(name: str, agent_writable: Collection[str]) -> Access:
 
 def draw_project(project: Project) -> str:
     """Return the drawing, followed by what its colors and labels mean."""
-    lines = [colored(project.root.name, BOLD), *_draw_folder(project, project.root, "")]
+    lines = [colored(visible(project.root.name), BOLD), *_draw_folder(project, project.root, "")]
     key = [
         f"  {colored(f'{access.label:<8}', access.color)} {access.meaning}"
         for access in (AGENTS, YOU, BUILD, SEALED)
@@ -58,13 +58,14 @@ def _draw_folder(project: Project, folder: Path, indent: str) -> Iterator[str]:
         access = access_to(name, project.agent_writable)
         # Pad before coloring, because color codes would count towards the width.
         branch = f"{indent}{'└── ' if last else '├── '}"
-        text = f"{path.name}/" if path.is_dir() else path.name
+        # An agent can choose a name, and someone else can write a note.
+        text = visible(f"{path.name}/" if path.is_dir() else path.name)
         padding = " " * max(1, _NAME_WIDTH - len(branch) - len(text))
         # A folder such as data/ holds folders that differ, so it has no label itself.
         mixed = any(inner.startswith(f"{name}/") for inner in _BY_FOLDER)
         label = " " * 8 if mixed else colored(f"{access.label:<8}", access.color)
         note = uses.get(name) or (_count_files(path) if path.is_dir() and not mixed else "")
-        yield f"{branch}{colored(text, '' if mixed else access.color)}{padding}{label} {colored(note, DIM)}".rstrip()
+        yield f"{branch}{colored(text, '' if mixed else access.color)}{padding}{label} {colored(visible(str(note)), DIM)}".rstrip()
         if path.is_dir() and not path.is_symlink():
             yield from _draw_folder(project, path, indent + ("    " if last else "│   "))
 

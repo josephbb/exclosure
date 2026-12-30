@@ -1,6 +1,6 @@
 [project]
 name = "exclosure"
-version = "0.1.4"
+version = "0.1.5"
 description = "Protect raw data from changes while AI agents help with the analysis"
 authors = [{ name = "Joe Bak-Coleman" }]
 license = "GPL-3.0-only"
@@ -12,7 +12,7 @@ dependencies = ["copier>=9.4"]
 exclosure = "exclosure.cli:main"
 
 [dependency-groups]
-dev = ["bandit", "pytest", "ruff"]
+dev = ["bandit", "coverage", "pytest", "ruff"]
 
 [build-system]
 requires = ["hatchling"]
@@ -29,19 +29,48 @@ packages = ["src/exclosure"]
 testpaths = ["tests"]
 pythonpath = ["tests"]
 addopts = "--import-mode=importlib"
+filterwarnings = ["error"]
 
-# check.sh runs both of these. Exclosure's purpose is to run other programs, so the rules that
-# question each such call are off. The rules against giving a command to a shell stay on.
+# The tests start Exclosure as a separate program, so count what those programs run too.
+[tool.coverage.run]
+branch = true
+parallel = true
+patch = ["subprocess"]
+source_pkgs = ["exclosure"]
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true
+
+[tool.ruff]
+line-length = 110
+
+# check.sh runs Ruff and Bandit. Every rule of Ruff is on, except the ones listed here.
 [tool.ruff.lint]
-select = ["B", "E", "F", "S", "UP", "W"]
-ignore = ["E501", "S603", "S607"]
+select = ["ALL"]
+ignore = [
+    # Exclosure's purpose is to run other programs. The rules against using a shell stay on.
+    "S603", "S607",
+    # It is a command, so it prints. Its dates are for the user, in their own time zone.
+    "T201", "DTZ005", "DTZ007", "DTZ011",
+    # AGENTS.md asks for names that explain themselves, and comments only where they help.
+    "CPY", "D1", "D203", "D205", "D213", "D400", "D401", "D403", "D415",
+    # Each error states its message where it is raised, with a next step.
+    "EM", "TRY003", "TRY004", "TRY300", "TRY301",
+    # How long or how full something may be is for a person to judge.
+    "C901", "COM812", "E501", "FBT", "PLR09", "PLR2004",
+]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["exclosure.core.limits.Limits", "exclosure.core.network.Network"]
 
 [tool.ruff.lint.per-file-ignores]
+"src/exclosure/commands/*" = ["ARG001"] # Every command gets the arguments, and some need none.
+"src/exclosure/adapters/{renv,uv}.py" = ["ARG002"] # Both languages answer the same questions.
+"docs/site/*.py" = ["INP001"]
 "docs/site/draw_plot.py" = ["S311"] # Its random points are only a drawing.
-"{tests,template}/**" = ["S"]
+# Tests reach into the code, start unsafe programs on purpose, and check what those return.
+"{tests,template}/**" = ["ANN", "ARG", "INP", "PLW1510", "PT018", "S", "SLF"]
 
 [tool.bandit]
 skips = ["B404", "B603", "B607"]

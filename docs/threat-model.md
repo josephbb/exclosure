@@ -89,6 +89,8 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T32 | An agent watches the user at work | It reads the passphrase of the signing key as the user types it in another window |
 | T33 | Nobody can tell what an agent did | The user finds a strange file, and does not know which session made it or where that session connected |
 | T34 | An agent uses up the computer | A script starts thousands of processes, or fills the memory |
+| T35 | A project attacks the person who checks it | Its Git settings start a program, or hide a changed file from the check. Or a file name wipes a warning from the terminal |
+| T36 | Other code passes as approved code | Someone makes two files with the same SHA-1 hash, and swaps them after the approval. Or they work out a weak signing key |
 
 ## 3. What are we going to do about it?
 
@@ -128,6 +130,8 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T32 | Prevent: AGT-27 | The same gaps |
 | T33 | Prevent: HIS-2. Detect: HIS-1, HIS-3 | A record does not say what a program sent to a site. With open access on Linux, it does not name the sites. Once nono removes a session's snapshot, it does not name the files that changed |
 | T34 | Prevent: LIM-1, on Linux and only if the project sets a limit | Every project on a Mac, where LIM-2 says that the limit does not apply |
+| T35 | Prevent: VER-12, VER-13, VER-14. Detect: APR-3 | Other programs that run Git in the folder, such as an editor. `exclosure verify --rebuild`, which runs the project's code in a sandbox |
+| T36 | Prevent: APR-9, SIG-11. Detect: APR-3, APR-10 | An approval from Exclosure 0.1.4 or earlier, which `verify` reports as not checked |
 
 Five choices follow from this table:
 
@@ -143,7 +147,7 @@ The first release implements only part of the standard, so it protects against o
 
 | Coverage | Threats |
 |---|---|
-| Prevented or detected | T1, T2, T5, T7, T8, T10, T11, T12, T22, T25, T26, T27, T28, T29, T30, T31, T32, T33 |
+| Prevented or detected | T1, T2, T5, T7, T8, T10, T11, T12, T22, T25, T26, T27, T28, T29, T30, T31, T32, T33, T35, T36 |
 | Partly covered | T4, except for typed numbers; T9, by labels, read-only data, and `exclosure status`; T14, by recording the source; T18, because agents cannot change `config.toml` and a build stops at `DECIDE`; T19, because every build runs all of the code in a clean copy; T23 and T24, only if the user limits network access; T34, on Linux and only if the project sets a limit |
 | Not covered | T3, T6, T13, T15, T16, T17, T20, T21 |
 

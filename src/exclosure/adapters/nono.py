@@ -359,5 +359,5 @@ def run_nono(
     kept = {name: value for name, value in os.environ.items() if not name.startswith(("NONO_", "XDG_"))}
     return subprocess.run(
         command, cwd=folder, env={**kept, **settings}, capture_output=True, text=True,
-        stdin=subprocess.DEVNULL,
+        stdin=subprocess.DEVNULL, check=False,
     )  # fmt: skip

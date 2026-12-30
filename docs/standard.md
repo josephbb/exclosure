@@ -35,7 +35,7 @@ A project uses one language: Python, with its packages listed in `uv.lock`, or R
 | Term                      | Meaning                                                                                            |
 | ------------------------- | -------------------------------------------------------------------------------------------------- |
 | **Agent**                 | An AI program that can read files, write files, or run commands                                    |
-| **Approval**              | A signed Git tag that marks a version of the project code as reviewed by the signer                |
+| **Approval**              | A signed Git tag that lists the hash of each project code file, which the signer has reviewed      |
 | **Build**                 | An official run of the recomputed steps, without an agent                                          |
 | **Build record**          | A file that lists the code, inputs, environment, and outputs of a build                            |
 | **Effect report**         | A comparison of the data and results before and after a change                                     |
@@ -168,6 +168,7 @@ The values let the agent and `exclosure run` try the code. The user chose the fi
 - **SIG-8.** *(First release)* `exclosure` MUST NOT change, move, or delete a signing key that the user already has.
 - **SIG-9.** A new build MUST carry an OpenSSH signature over its numbered record.
 - **SIG-10.** Verification MUST report the signature status of the newest readable build record.
+- **SIG-11.** `exclosure` MUST NOT sign or check a signature with a DSA key, or with an RSA key of fewer than 2048 bits.
 
 ### Agent sessions
 
@@ -265,6 +266,9 @@ LIM-1 has been tested on Ubuntu 26.04.
 - **APR-5.** *(First release)* The message of an approval SHOULD give the reason for each change that affects a result.
 - **APR-6.** *(First release)* `exclosure` MUST remind the signer to push an approval tag that is not on the remote Git server.
 - **APR-7.** *(First release)* If the project's Git history is missing, `exclosure verify` MUST report approvals as not checked.
+- **APR-8.** An approval MUST list the SHA-256 hash of each project code file.
+- **APR-9.** Before a build, a rebuild, or a download runs project code, `exclosure` MUST check each file against the hashes that the signer approved.
+- **APR-10.** `exclosure verify` MUST report an approval that does not list these hashes as not checked.
 
 `exclosure` does not display code changes. The signer reads them with any Git tool.
 
@@ -288,7 +292,7 @@ LIM-1 has been tested on Ubuntu 26.04.
 - **BLD-3.** *(First release)* `exclosure build` MUST refuse to run if project code has uncommitted changes.
 - **BLD-4.** *(First release)* Code run by a build MUST NOT have network access.
 - **BLD-5.** *(First release)* Code run by a build MUST NOT be able to write outside `data/derived/`, `data/simulated/`, `results/`, and temporary storage.
-- **BLD-6.** *(First release)* The build record MUST state the Git commit, input hashes, output hashes, environment, and thread count.
+- **BLD-6.** *(First release)* The build record MUST state the Git commit, code and input hashes, output hashes, environment, and thread count.
 - **BLD-7.** Each step that uses random numbers MUST take its seed from `config.toml`.
 - **BLD-8.** `exclosure build` MUST report the number of rows in each tabular input and output of a step.
 - **BLD-9.** `exclosure build` MAY skip a step only if its code, inputs, settings, and environment have not changed since the build that produced its outputs.
@@ -358,6 +362,8 @@ These requirements apply to files, so any language can produce exports. The defa
 - **VER-10.** *(First release)* `exclosure verify` MUST fail if project code or sealed data have changed since the newest build.
 - **VER-11.** `exclosure verify --strict` MUST exit with an error if the checks of a published result are incomplete, excluding external backups and optional reproduction.
 - **VER-12.** `exclosure verify` MUST NOT change any file, whatever the project contains.
+- **VER-13.** Without `--rebuild`, `exclosure verify` MUST NOT start a program that the project names, including in its Git settings.
+- **VER-14.** When Exclosure shows text from a project, such as a file name or a note, it MUST write out hidden characters.
 
 ## Planned extensions
 
