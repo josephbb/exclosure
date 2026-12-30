@@ -17,7 +17,7 @@ from typing import ClassVar
 from urllib.parse import urlsplit
 
 from exclosure.core.errors import ExclosureError
-from exclosure.core.language import Language
+from exclosure.core.language import Language, LockedPackage
 
 # Every project has these: renv itself, a reader for config.toml, and a test tool.
 _ALWAYS = ("renv", "RcppTOML", "testthat")
@@ -26,7 +26,7 @@ _CRAN = "https://cloud.r-project.org"
 _MAIN_CRAN = "https://cran.r-project.org"
 # CRAN has no ready-made packages for Linux. This copy of CRAN has them for most distributions.
 _READY_FOR_LINUX = "https://packagemanager.posit.co/cran/latest"
-_CREATE_PROJECT = Path(__file__).parent / "create_renv_project.R"
+_LOCK_PACKAGES = Path(__file__).parent / "lock_packages.R"
 
 
 class R(Language):
@@ -35,15 +35,21 @@ class R(Language):
     # A name only. CRAN lists just the newest version of each package.
     package_name = re.compile(r"[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]")
     main_script = "src/main.R"
+    package_list = "renv.lock"
     lockfile = "renv.lock"
+    lock_scripts = (_LOCK_PACKAGES.parent,)
     package_sites = tuple(urlsplit(address).hostname for address in (_CRAN, _READY_FOR_LINUX, _MAIN_CRAN))
     installs_when_needed = False
     agent_settings: ClassVar = {}
     agent_library = ".renv"
 
-    def lock_command(self, packages: list[str]) -> list[str]:
+    def choose_command(self, packages: list[str]) -> list[str] | None:
+        return None
+
+    def lock_command(self, packages: list[str], run_code: bool = False) -> list[str]:
+        # No package has to run its code for this, because CRAN's list says what each one needs.
         # --vanilla ignores the user's own R settings, which could add other packages.
-        script = [str(_CREATE_PROJECT), _CRAN, _MAIN_CRAN]
+        script = [str(_LOCK_PACKAGES), _CRAN, _MAIN_CRAN]
         return [str(_find_rscript()), "--vanilla", *script, *_ALWAYS, *packages]
 
     def install_command(self) -> list[str]:
@@ -57,8 +63,8 @@ class R(Language):
         explanation = output.rsplit("\nTraceback (most recent calls last):", 1)[0]
         return super().install_error(explanation)
 
-    def refused_code(self, output: str) -> str | None:
-        return None  # Writing the lockfile installs none of the packages.
+    def must_run_code(self, output: str) -> list[str]:
+        return []
 
     def other_site(self, project: Path) -> dict[str, str]:
         try:
@@ -92,6 +98,15 @@ class R(Language):
 
     def shared_files(self, home: Path) -> list[Path]:
         return [home / "cache" / "renv"]  # A library is made of links to this folder.
+
+    def plain_name(self, package: str) -> str:
+        return package
+
+    def locked_packages(self, lockfile: bytes) -> dict[str, LockedPackage]:
+        return {
+            name: LockedPackage(package["Version"], f"https://cran.r-project.org/package={name}")
+            for name, package in json.loads(lockfile)["Packages"].items()
+        }
 
     def chosen_packages(self, project: Path) -> list[str]:
         packages = json.loads((project / self.lockfile).read_text())["Packages"]

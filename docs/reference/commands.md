@@ -85,6 +85,14 @@ Options for `template`:
 | `--version VERSION` | With `add`, which tag, branch, or commit of a Git repository to take |
 | `--all` | With `list`, shows every file inside each folder |
 
+## Add packages
+
+| Command | What it does |
+|---|---|
+| `exclosure package add NAME` | Chooses versions of a package and of what it needs, and adds them to the project once you agree. You can name several packages |
+
+It installs nothing, and runs no code from a package without asking you. See [Add a package](../how-to/add-a-package.md).
+
 ## Work with agents
 
 | Command | What it does |

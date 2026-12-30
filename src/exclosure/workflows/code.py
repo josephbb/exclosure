@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from functools import partial
 from pathlib import Path
 
 from exclosure.adapters.processes import run_in_terminal
@@ -45,10 +46,13 @@ def install_packages(
     print(f"Installing the packages in {language.lockfile}. The first time can take minutes.", flush=True)
     library.mkdir(parents=True, exist_ok=True)
     settings = language.settings(library, home)
-    result = _run_installer(language, code, library, home, network, settings)
+    install = partial(
+        run_package_tool, language.install_command(), code, [code], [library.parent], home, network
+    )
+    result = install(settings)
     if result.returncode != 0 and (other_site := language.other_site(code)):
         print("That did not work. Trying another site for the packages.", flush=True)
-        second = _run_installer(language, code, library, home, network, {**settings, **other_site})
+        second = install({**settings, **other_site})
         # If both fail, report the error from the normal installation.
         result = second if second.returncode == 0 else result
     if result.returncode != 0:
@@ -60,13 +64,20 @@ def install_packages(
         )
 
 
-def _run_installer(
-    language: Language, code: Path, library: Path, home: Path, network: Network, settings: dict[str, str]
+def run_package_tool(
+    command: list[str],
+    folder: Path,
+    readable: list[Path],
+    writable: list[Path],
+    home: Path,
+    network: Network,
+    settings: dict[str, str],
 ) -> subprocess.CompletedProcess:
-    program, *arguments = language.install_command()
-    with open_sandbox([code], [library.parent], find_program(program), home, settings, network) as sandbox:
+    """Run a command that chooses or installs packages in the sandbox, and return what it printed."""
+    program, *arguments = command
+    with open_sandbox(readable, writable, find_program(program), home, settings, network) as sandbox:
         return subprocess.run(
-            sandbox.command(arguments), cwd=code, env=sandbox.environment,
+            sandbox.command(arguments), cwd=folder, env=sandbox.environment,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, check=False,
         )  # fmt: skip
 

@@ -11,8 +11,9 @@ dev = ["pytest"]
 [tool.uv]
 package = false
 # Some packages are not ready to install. uv would have to run their own code on your computer, outside the
-# sandbox, where it could read, change, or send any of your files. This makes uv refuse them. Remove it only if
-# you need such a package, and trust the people who made it.
+# sandbox, where it could read, change, or send any of your files. This makes uv refuse them. With 'exclosure
+# package add', that code runs only in the sandbox. Remove this line only if you need such a package outside
+# the sandbox too, and trust the people who made it.
 no-build = true
 
 [tool.pytest.ini_options]

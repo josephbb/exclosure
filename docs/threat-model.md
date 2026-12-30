@@ -135,7 +135,7 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T35 | Prevent: VER-12, VER-13, VER-14. Detect: APR-3 | Other programs that run Git in the folder, such as an editor. `exclosure verify --rebuild`, which runs the project's code in a sandbox |
 | T36 | Prevent: APR-9, SIG-11. Detect: APR-3, APR-10 | An approval from Exclosure 0.1.4 or earlier, which `verify` reports as not checked |
 | T37 | Prevent: SUP-2. Make less likely: SUP-1, SUP-3 | A harmful version that nobody notices before we test with it. Releases are not signed, so someone who takes over the GitHub account could publish one. The programs that people install themselves, such as uv and nono |
-| T38 | Prevent, before the package is used: PRJ-6, PRJ-7. Make less likely: AGT-1 and BLD-13, which limit it to the sandbox | Python projects from Exclosure 0.1.5 or earlier. R packages that the user adds, and renv itself, which `exclosure new` gets from CRAN and runs for an R project. Any code that the user runs without `exclosure` |
+| T38 | Prevent, before the package is used: PRJ-6, PRJ-7, PRJ-8, PRJ-9, PRJ-10. Make less likely: AGT-1 and BLD-13, which limit it to the sandbox | A package that the user adds or installs without `exclosure`, such as with `renv::install()`, or with `uv` in a project from Exclosure 0.1.5 or earlier. renv itself, which `exclosure new` gets from CRAN and runs for an R project. Any code that the user runs without `exclosure` |
 
 Five choices follow from this table:
 

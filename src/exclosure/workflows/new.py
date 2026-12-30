@@ -125,10 +125,14 @@ def _run(command: list[str], folder: Path, language: Language | None = None) -> 
     print(done.stderr, end="", file=sys.stderr)
     if done.returncode == 0:
         return
-    if language and (next_step := language.refused_code(done.stderr)):
+    if language and (names := language.must_run_code(done.stderr)):
+        name = names[0]
         raise ExclosureError(
-            f"The files were created, but not {language.lockfile}. A package named above is not ready to "
-            "install. Its own code would have to run on your computer, outside the sandbox.",
-            next_step, "PRJ-6",
-        )  # fmt: skip
+            f"The files were created, but not {language.lockfile}. {name} is not ready to install. Its own "
+            "code would have to run on your computer, outside the sandbox.",
+            f"Look up {name}, then go to {folder}. If you trust the people who made it, run 'exclosure package "
+            f"add {name}', which runs its code only in the sandbox. Otherwise, remove it from "
+            f"{language.package_list}, and run '{' '.join(command)}'.",
+            "PRJ-6",
+        )
     raise failed

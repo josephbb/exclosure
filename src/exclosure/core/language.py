@@ -6,7 +6,17 @@ Exclosure does not know which language a project uses.
 
 import re
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from pathlib import Path
+
+
+@dataclass(frozen=True)
+class LockedPackage:
+    """A package in a lockfile."""
+
+    version: str
+    # A web page about it, or the site that it comes from.
+    page: str
 
 
 class Language(ABC):
@@ -22,8 +32,12 @@ class Language(ABC):
     package_name: re.Pattern
     # Runs every stage of the project.
     main_script: str
+    # Lists the packages that the user chose. In some languages, this is the lockfile.
+    package_list: str
     # Lists the exact version of every package.
     lockfile: str
+    # Folders with Exclosure's own scripts that the lock command runs.
+    lock_scripts: tuple[Path, ...]
     # Where packages come from.
     package_sites: tuple[str, ...]
     # Whether an agent can install the project's packages itself, when it needs them.
@@ -33,8 +47,16 @@ class Language(ABC):
     agent_library: str
 
     @abstractmethod
-    def lock_command(self, packages: list[str]) -> list[str]:
-        """Return the command that writes a new project's lockfile."""
+    def choose_command(self, packages: list[str]) -> list[str] | None:
+        """Return the command that adds names to the package list, if the lock command does not."""
+
+    @abstractmethod
+    def lock_command(self, packages: list[str], run_code: bool = False) -> list[str]:
+        """Return the command that adds packages to the lockfile, or writes the first one.
+
+        It installs none of them. If one must run its own code to say what it needs, the command
+        fails, unless it is told to run that code.
+        """
 
     @abstractmethod
     def install_command(self) -> list[str]:
@@ -45,8 +67,8 @@ class Language(ABC):
         return "\n".join(output.strip().splitlines()[-15:])
 
     @abstractmethod
-    def refused_code(self, output: str) -> str | None:
-        """Return the next step, if the output says that a package can be used only by running its code."""
+    def must_run_code(self, output: str) -> list[str]:
+        """Return the packages whose own code would have to run, if the lock command failed because of that."""
 
     @abstractmethod
     def other_site(self, project: Path) -> dict[str, str]:
@@ -66,6 +88,14 @@ class Language(ABC):
     @abstractmethod
     def shared_files(self, home: Path) -> list[Path]:
         """Return the folders in the installer's home that a library depends on."""
+
+    @abstractmethod
+    def plain_name(self, package: str) -> str:
+        """Return a package's name as the lockfile writes it, without a version."""
+
+    @abstractmethod
+    def locked_packages(self, lockfile: bytes) -> dict[str, LockedPackage]:
+        """Return the packages in a lockfile by name."""
 
     @abstractmethod
     def chosen_packages(self, project: Path) -> list[str]:

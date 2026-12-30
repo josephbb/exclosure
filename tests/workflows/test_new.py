@@ -42,7 +42,7 @@ def test_answers_with_quotes_survive(home):
 def test_a_project_is_signed_even_if_its_packages_cannot_be_found(home, monkeypatch):
     stand_in(home, "exit 1", "uv")
     monkeypatch.setenv("PATH", str(home), prepend=os.pathsep)
-    with pytest.raises(ExclosureError, match="'uv lock --quiet' failed"):
+    with pytest.raises(ExclosureError, match="'uv lock --quiet --no-build' failed"):
         create_project(home / "cats", None, ask=False)
     project = Project(home / "cats")
     assert instructions_are_signed(project) and data_is_signed(project)

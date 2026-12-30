@@ -97,6 +97,9 @@ A build in the first release runs the whole project as one step, and records whi
 - **PRJ-5.** Each table that has a column identifying its rows SHOULD name that column in `exclosure.toml`.
 - **PRJ-6.** `exclosure new` MUST NOT run code from a package that the template names.
 - **PRJ-7.** A new Python project MUST have uv refuse each package that cannot be installed without running its code.
+- **PRJ-8.** `exclosure package add` MUST NOT run code from any package outside the sandbox.
+- **PRJ-9.** `exclosure package add` MUST NOT run code from a package that it would add until the user agrees.
+- **PRJ-10.** After code from a package runs, `exclosure package add` MUST take nothing from the sandbox except the new lockfile, and only if that is an ordinary file.
 
 ### Settings
 

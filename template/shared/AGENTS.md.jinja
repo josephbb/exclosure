@@ -203,9 +203,9 @@ The user makes them, in the conversation or in `config.toml`.
 {% endif -%}
 {% if language == "r" -%}
 - Run code with `Rscript`, from the project folder. Run the tests with `Rscript tests/run.R`.
-- To try a package while exploring, use `renv::install("NAME")`. It goes in a library that only you use. To keep it, ask the user to run `Rscript -e 'renv::install("NAME", lock = TRUE)'`.
+- To try a package while exploring, use `renv::install("NAME")`. It goes in a library that only you use. To keep it, ask the user to run `exclosure package add NAME`, which adds the newest version. For an older version, ask them to run `Rscript -e 'renv::install("NAME@VERSION", lock = TRUE)'`, and tell them that this can run the package's code on their computer, outside the sandbox.
 {% else -%}
-- Run code with `uv run`. To try a package while exploring, use `uv run --with NAME`. To keep it, ask the user to run `uv add NAME`. If uv refuses because of `no-build`, the package's own code would have to run on the user's computer, outside the sandbox. Tell the user so, and suggest another package if there is one. Only the user decides whether to allow it.
+- Run code with `uv run`. To try a package while exploring, use `uv run --with NAME`. To keep it, ask the user to run `exclosure package add NAME`. If a package has to run its own code to be installed, tell the user so, and suggest another package if there is one. Only the user decides whether to allow it.
 {% endif -%}
 - You cannot commit. The user reviews your work and commits it.
 {%- if instructions %}

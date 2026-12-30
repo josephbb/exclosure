@@ -6,7 +6,9 @@ import tomllib
 from pathlib import Path
 from typing import ClassVar
 
-from exclosure.core.language import Language
+from exclosure.core.language import Language, LockedPackage
+
+_PYPI = "https://pypi.org/simple"
 
 
 class Python(Language):
@@ -17,7 +19,9 @@ class Python(Language):
         r"[A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9._,-]+\])?([<>=!~]=?[0-9A-Za-z.*+!,<>=~ ]+)?"
     )
     main_script = "src/main.py"
+    package_list = "pyproject.toml"
     lockfile = "uv.lock"
+    lock_scripts = ()
     package_sites = (
         "pypi.org",
         "files.pythonhosted.org",
@@ -32,22 +36,21 @@ class Python(Language):
     agent_settings: ClassVar = {"UV_FROZEN": "1", "UV_NO_CONFIG": "1"}
     agent_library = ".venv"
 
-    def lock_command(self, packages: list[str]) -> list[str]:
-        return ["uv", "lock", "--quiet"]  # The packages are in pyproject.toml.
+    def choose_command(self, packages: list[str]) -> list[str] | None:
+        # With --frozen, uv writes the names down and does nothing else.
+        return ["uv", "add", "--quiet", "--frozen", "--", *packages]
+
+    def lock_command(self, packages: list[str], run_code: bool = False) -> list[str]:
+        # The packages are in pyproject.toml. These options apply whatever that file says.
+        return ["uv", "lock", "--quiet", "--build" if run_code else "--no-build"]
 
     def install_command(self) -> list[str]:
         # A package may have to run its own code to be installed. In the sandbox it can, whatever the
         # project's settings say.
         return ["uv", "sync", "--locked", "--quiet", "--build"]
 
-    def refused_code(self, output: str) -> str | None:
-        if "--no-build" not in output:
-            return None
-        return (
-            "Look up the package first, because its code could read, change, or send any of your files. If you "
-            "trust the people who made it, remove 'no-build = true' from pyproject.toml. Otherwise, remove the "
-            "package there. Then run 'uv lock' in the project's folder."
-        )
+    def must_run_code(self, output: str) -> list[str]:
+        return re.findall(r"`([^`]+)` because building from source is disabled", output)
 
     def other_site(self, project: Path) -> dict[str, str]:
         return {}
@@ -66,6 +69,23 @@ class Python(Language):
 
     def shared_files(self, home: Path) -> list[Path]:
         return [home / "python"]
+
+    def plain_name(self, package: str) -> str:
+        name = re.split(r"[\[<>=!~ ]", package)[0]
+        return re.sub(r"[-_.]+", "-", name).lower()
+
+    def locked_packages(self, lockfile: bytes) -> dict[str, LockedPackage]:
+        found: dict[str, LockedPackage] = {}
+        for package in tomllib.loads(lockfile.decode()).get("package", []):
+            name, source = package["name"], package["source"]
+            if "virtual" in source or "editable" in source:
+                continue  # This is the project itself.
+            site = str(next(iter(source.values()), ""))
+            page = f"https://pypi.org/project/{name}/" if site == _PYPI else site
+            # A project can need one version for some computers, and another for others.
+            earlier = f"{found[name].version} or " if name in found else ""
+            found[name] = LockedPackage(earlier + package["version"], page)
+        return found
 
     def chosen_packages(self, project: Path) -> list[str]:
         settings = tomllib.loads((project / "pyproject.toml").read_text())
