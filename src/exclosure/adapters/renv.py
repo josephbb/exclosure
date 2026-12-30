@@ -57,6 +57,9 @@ class R(Language):
         explanation = output.rsplit("\nTraceback (most recent calls last):", 1)[0]
         return super().install_error(explanation)
 
+    def refused_code(self, output: str) -> str | None:
+        return None  # Writing the lockfile installs none of the packages.
+
     def other_site(self, project: Path) -> dict[str, str]:
         try:
             sites = json.loads((project / self.lockfile).read_text())["R"]["Repositories"]

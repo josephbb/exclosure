@@ -1,6 +1,6 @@
 # Troubleshooting
 
-This page covers problems with your passphrase and your signing key. For any other problem, do what the `Next step` line below the message says. If that doesn't help, [report the problem](https://github.com/josephbb/exclosure/issues).
+This page covers problems with your passphrase and your signing key. If uv refuses a package because of `no-build`, see [Add a package](add-a-package.md#if-a-package-has-to-run-its-own-code). For any other problem, do what the `Next step` line below the message says. If that doesn't help, [report the problem](https://github.com/josephbb/exclosure/issues).
 
 The commands on this page use the first key that Exclosure makes, `~/.ssh/exclosure_ed25519`. If yours has another name, use that one. To see it, run `exclosure setup`, and look for the line `Signing key`.
 

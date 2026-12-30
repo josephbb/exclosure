@@ -10,8 +10,9 @@ dev = ["pytest"]
 
 [tool.uv]
 package = false
-# uv can add only packages that are ready to install. It would have to run the code of any other package on your
-# computer, outside the sandbox. If you need such a package and trust it, remove this line.
+# Some packages are not ready to install. uv would have to run their own code on your computer, outside the
+# sandbox, where it could read, change, or send any of your files. This makes uv refuse them. Remove it only if
+# you need such a package, and trust the people who made it.
 no-build = true
 
 [tool.pytest.ini_options]

@@ -45,6 +45,10 @@ class Language(ABC):
         return "\n".join(output.strip().splitlines()[-15:])
 
     @abstractmethod
+    def refused_code(self, output: str) -> str | None:
+        """Return the next step, if the output says that a package can be used only by running its code."""
+
+    @abstractmethod
     def other_site(self, project: Path) -> dict[str, str]:
         """Return variables that make the installer use another site, if the usual one fails.
 
