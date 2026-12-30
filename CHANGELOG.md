@@ -2,6 +2,13 @@
 
 What changed in each version, for people who use Exclosure. To update, see [Install Exclosure](docs/how-to/install.md).
 
+## Next version
+
+### Security
+
+- `install.sh` installs the same versions of other packages that Exclosure was tested with, and stops if one was changed since. Before, it installed the newest ones.
+- Only `exclosure new` runs code from other packages. Before, every command loaded them.
+
 ## 0.1.5 (December 30, 2026)
 
 **Update before you check a project from someone else.** This version fixes security problems in `exclosure verify`.

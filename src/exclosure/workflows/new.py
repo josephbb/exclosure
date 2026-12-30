@@ -6,8 +6,6 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-import copier
-
 from exclosure import STANDARD_VERSION
 from exclosure.adapters import nono
 from exclosure.adapters.languages import LANGUAGES
@@ -35,6 +33,9 @@ def create_project(
 
     The answers file has priority over the author given here.
     """
+    # Only this function needs copier and its packages. Without them, less can go wrong in a command that signs.
+    import copier  # noqa: PLC0415
+
     destination = destination.expanduser().resolve()
     if destination.exists() and any(destination.iterdir()):
         raise ExclosureError(f"{destination} is not empty.", "Choose a new folder.")

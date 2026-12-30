@@ -1,5 +1,5 @@
-# Look at the code every day with the newest versions of Ruff and Bandit. Between days the code may be
-# the same, but their rules are not. If they find something, this fails, and GitHub sends an email.
+# Look at the released code and its packages every day. They may be the same as yesterday, but the rules of
+# Ruff and Bandit change, and people find vulnerabilities. If there is a problem, GitHub sends an email.
 name: Daily check
 
 on:
@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   check:
+    name: Newer rules of Ruff and Bandit
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,3 +22,14 @@ jobs:
       - run: pipx install uv
       - run: uv lock --upgrade-package ruff --upgrade-package bandit
       - run: ./check.sh
+
+  audit:
+    name: Known vulnerabilities in our packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv
+      - run: uv audit --frozen --preview-features audit-command
