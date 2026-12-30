@@ -11,9 +11,9 @@ By default, agents can reach any site. You can have the sandbox program, nono, a
 | `open` | Any site |
 | `ask` | The sites that you list, and any other site that you agree to |
 | `listed` | Only the sites that you list |
-| `local` | Only this computer |
+| `local` | No outside sites |
 
-With every choice, agents can reach servers on this computer, such as a model that runs there.
+On macOS, an agent can also reach servers on this computer with every choice. On Linux, a session with a limit has its own `localhost`. This also applies to `open` while nono holds a model key. For a model running on the same computer, see [how to connect a local model on Linux](../explanation/limitations.md#advanced).
 
 ## Choose a limit for this computer
 
@@ -33,7 +33,7 @@ exclosure network listed api.openai.com
 
 If you sign in to OpenAI with a ChatGPT account, use `chatgpt.com` and `auth.openai.com` instead. To allow every name that ends in `.example.org`, use `'*.example.org'`, with the quotation marks.
 
-To use only models that run on your computer:
+To block outside sites, run this command.
 
 ```bash
 exclosure network local
@@ -85,7 +85,7 @@ A project can only tighten the computer's limit. From the loosest to the tightes
 
 ## If a program cannot connect
 
-Some programs cannot connect through nono: on macOS even with `open`, and on Linux under a limit. A program that ignores the usual proxy settings is one. Examples are SSH, and most programs that connect to a database.
+Programs that ignore the usual proxy settings can fail to connect through nono. Examples include SSH and many database clients. On macOS this applies even with `open`. On Linux it applies under a limit or while nono holds a model key.
 
 1. Read the code that needs the connection. Outside the sandbox, it can do anything that you can.
 2. Run it yourself, in an ordinary terminal.
@@ -95,7 +95,7 @@ Some programs cannot connect through nono: on macOS even with `open`, and on Lin
 
 - Exclosure tests the limit before each session, and stops if it does not work.
 - Exclosure installs the project's packages before a limited session starts, because the agent may be unable to. To add one, see [Add a package](add-a-package.md).
-- `exclosure run` has the same limit as an agent, because an agent may have written the code. `exclosure build` never has network access.
+- While `exclosure run` and `exclosure build` install packages, the installer can reach any site. After that, `exclosure run` has the same limit as an agent, because an agent may have written the code. The analysis in a build has no network access.
 - OpenCode looks up new models only with `open`.
 
 A limit does not stop every way out. For example, a hosted model receives what its agent reads. To see which sites an agent reached, see [See what past sessions did](see-past-sessions.md).

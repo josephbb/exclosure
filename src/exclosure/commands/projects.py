@@ -64,7 +64,9 @@ def add_project_commands(commands: argparse._SubParsersAction) -> None:
     show.set_defaults(run=_show)
 
     verify = commands.add_parser("verify", help="check the project")
+    verify.add_argument("--strict", action="store_true", help="require complete checks of a published result")
     verify.add_argument("--trusted-key", type=Path, help="the signer's public key, from outside the project")
+    verify.add_argument("--rebuild", action="store_true", help="run the recorded analysis and compare all outputs")
     verify.set_defaults(run=_verify)
 
 
@@ -220,8 +222,23 @@ def _print_groups(files: list[tuple[str, int]]) -> None:
 
 
 def _verify(arguments: argparse.Namespace) -> int:
-    results = check_project(find_project(Path.cwd()), arguments.trusted_key)
+    project = find_project(Path.cwd())
+    if arguments.rebuild:
+        from exclosure.verify.rebuild import check_rebuild
+
+        results = check_rebuild(project, arguments.trusted_key)
+    else:
+        results = check_project(project, arguments.trusted_key)
     print_results(results)
+    if arguments.strict:
+        from exclosure.verify.strict import incomplete_checks
+
+        missing = incomplete_checks(results)
+        if missing:
+            print(f"FAILED       VER-11  Incomplete verification: {', '.join(missing)}.")
+            print("                     Next step: supply a trusted key, full Git history, approval tags "
+                  "and the current build and records.")
+            return 1
     print_verdict(results)
     return 1 if failures(results) else 0
 

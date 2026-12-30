@@ -163,6 +163,33 @@ def test_results_are_compared_with_the_authors_own(check, table, status, detail)
     assert audit.unpaired_results == 1
 
 
+@pytest.mark.parametrize(
+    ("original", "result", "expected"),
+    [
+        ("9007199254740992", "9007199254740993", "the largest difference is 1, or 1.11e-14%"),
+        ("1.0000000000000001", "1", "the same values, written differently"),
+        # numpy.savetxt writes the first, and pandas the second.
+        ("1.000000000000000056e-01", "0.1", "the same values, written differently"),
+        ("0.1", "0.10000000000000002", "1 of 5 cells differ"),
+        ("1e1000000,a", "0,b", "arithmetic; 1 are not both numbers"),
+        ("1e-400", "0", "1 of 5 cells differ"),
+        ("1e1000000", "0", "outside the range"),
+        ("1e-1000000", "1", "outside the range"),
+        ("1.00", "1e0", "the same values, written differently"),
+        ("1,2,3,4", "1", "3 of 8 cells differ"),
+        ("1", "1,2,,", "3 of 8 cells differ"),
+    ],
+)
+def test_csv_comparison_counts_each_value_exactly(project, home, original, result, expected):
+    header = "a,b,c,d\n"
+    table = home / "table.csv"
+    table.write_text(header + original + "\n")
+    add_files(project, [table], DESCRIPTION)
+    write(project, "results/table.csv", header + result + "\n")
+    state_origins(project, '"results/table.csv" = "table.csv"\n')
+    assert expected in audit_project(project).results[0].detail
+
+
 def test_a_result_that_was_only_tried_is_labeled(check):
     state_origins(check, '"results/table.csv" = "theirs/output/table.csv"\n')
     assert found(audit_project(check).results)["results/table.csv"][0] == "not made yet"

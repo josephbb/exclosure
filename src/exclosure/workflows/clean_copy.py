@@ -12,7 +12,7 @@ from exclosure.core.language import Language
 from exclosure.core.machine import build_home
 from exclosure.core.manifest import list_entries
 from exclosure.core.network import Network
-from exclosure.core.project import PROTECTED, Project
+from exclosure.core.project import PROJECT_CODE, PROTECTED, Project
 from exclosure.workflows.code import install_packages, open_code, run_script, temporary_workspace
 from exclosure.workflows.sandbox import check_sandbox, usable_limits
 
@@ -48,7 +48,7 @@ def open_clean_copy(project: Project, commit: str) -> Iterator[CleanCopy]:
     with temporary_workspace() as workspace:
         root, library = workspace / project.root.name, workspace / "installed" / "packages"
         root.mkdir()
-        git.copy_commit(project.root, commit, root, without={"scratch", "data", "results"})
+        git.copy_commit(project.root, commit, root, PROJECT_CODE)
         (root / "data").mkdir()
         for folder in _data_folders(project):
             # A link, because the data may be large. The sandbox keeps them read-only.

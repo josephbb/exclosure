@@ -18,7 +18,7 @@ body-classes: home
 Exclosure has undergone limited testing on a few computers. It derives much of its protection from [nono](https://github.com/nolabs-ai/nono), but may still have gaps. Agents can read what is in your project, and hosted models will send that data to their provider, where it may be stored or processed.
 :::
 
-Scientists often give AI agents permissive access to their data. Yet AI agents can make changes that are hard to detect, from dropping rows or filling in missing cells to wholly replacing real data with fabricated values. Exclosure is a command-line tool (CLI) that keeps data, results, and choices out of agents' reach, and shows you if any of them change. Each result can be traced to the data as they were received and the code which produced it.
+Scientists often give AI agents permissive access to their data. Yet AI agents can make changes that are hard to detect, from dropping rows or filling in missing cells to wholly replacing real data with fabricated values. Exclosure is a command-line tool (CLI) that keeps data, results, and choices safe from agent meddling, and shows you if any of them change. Each result can be traced to the data as they were received and the code which produced it.
 
 [[Create your first project](tutorials/first-project.md) [Source code](https://github.com/josephbb/exclosure)]{.links}
 :::
@@ -58,7 +58,7 @@ Analyses are built around [templates](templates/index.qmd), which define the fil
 
 2. **Make choices.** All analyses contain choices that can affect results. Our templates prompt agents to rely on your scientific expertise rather than silently choosing for you. Choices get recorded in `config.toml`, alongside a justification. `config.toml` is protected from changes by agents, preventing an analysis from slipping. When you can see arguments for multiple options, `config.toml` can support sensitivity analyses. Exclosure can't guarantee that all decision-points are flagged, so you'll still need to review your code for anything that got missed.
 
-3. **Work with an agent.** Once your exclosure is up and running, you can interactively work with an agent, using a model of your choosing. It writes code and tries it out, asking you for feedback and decisions. Your data and anything else you've placed out of reach are sealed. Afterwards, you can [see what the session did](how-to/see-past-sessions.md), and [undo what it changed](how-to/undo-a-session.md).
+3. **Work with an agent.** Once your exclosure is up and running, you can interactively work with an agent, using a model of your choosing. It writes code and tries it out, asking you for feedback and decisions. The agent can read the sealed data while it works. Afterwards, you can [see what the session did](how-to/see-past-sessions.md), and [undo what it changed](how-to/undo-a-session.md).
 
    ```bash
    exclosure start

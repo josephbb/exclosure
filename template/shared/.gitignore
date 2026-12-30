@@ -1,9 +1,8 @@
 # Raw data stays out of Git by default, because its terms may not allow sharing.
 # The signed manifests in records/ say exactly which files belong here.
 data/raw/
-# So do trial downloads, and any that could not be sealed.
-scratch/download*/
-scratch/unsealed-downloads/
+# Trials, proposed settings, notes and replaced results stay on this computer.
+/scratch/
 
 # Your signatures on AGENTS.md and the sealed data, which nono checks before an agent starts.
 # Their key stays on your computer, so each person signs for themselves.
@@ -11,18 +10,14 @@ AGENTS.md.bundle
 data/.nono-trust.bundle
 
 .venv/
-scratch/.venv/
-scratch/removed-data/
 __pycache__/
 .pytest_cache/
-scratch/.renv/
 .Rhistory
 .RData
 .Rproj.user/
 .DS_Store
 
 # Temporary files that programs create again when they need them
-scratch/*cache*/
 *.pyc
 
 # Files that TeX creates while building the paper

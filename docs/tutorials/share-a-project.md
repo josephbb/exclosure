@@ -44,6 +44,8 @@ exclosure verify
 
 The last line says `No check failed.` These are the same files that you sealed. If one digit were different, the check would fail, as you saw in Lesson 2.
 
+Look for lines marked `not checked` too. A colleague who gets a zip without Git history can still check whether the sealed data match the build record. To check the approval and compare the code with the build's commit, they need the Git history and approval tags.
+
 ## 3. Check who signed it
 
 One question is left. Anyone could change the data, and seal them again with a key of their own. To rule that out, your colleague needs your public key from you, and not from the project. You could send it by email, or put it on your website:
@@ -75,7 +77,7 @@ The check fails, because the person who signed isn't the person whose key you ha
 
 ## 4. Run the code again
 
-So far, the checks say that nothing has changed since you built the result. They don't say that the code really gives it. Your colleague can find out:
+The signatures on the data manifests and the approval cover those records. A match between the result and the build record alone cannot tell you who made the result. Look for a separate build signature before attributing it to a signer. Your colleague can run the code to see whether it gives the same result.
 
 ```bash
 exclosure run
@@ -107,7 +109,7 @@ After that, agents can start in the copy. You also use this command if you chang
 ## What you've seen
 
 - `exclosure verify` tells a colleague whether the data, the code, and the result belong together.
-- It proves who signed them only if your colleague has your public key from another place.
+- A public key from another place lets your colleague check who signed the manifests and the approval.
 - Instructions for agents from someone else don't take effect until you've signed them.
 
 Only you can approve and build this project, because an approval is tied to your key.

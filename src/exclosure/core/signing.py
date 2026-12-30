@@ -52,9 +52,9 @@ def key_id(public_key: str) -> str:
     return result.stdout.decode().split()[1]
 
 
-def sign(content: bytes, private_key: Path) -> bytes:
+def sign(content: bytes, private_key: Path, namespace: str = NAMESPACE) -> bytes:
     """Return a signature. ssh-keygen asks for the passphrase if the key has one."""
-    result = ssh_keygen("-Y", "sign", "-n", NAMESPACE, "-f", str(private_key), data=content)
+    result = ssh_keygen("-Y", "sign", "-n", namespace, "-f", str(private_key), data=content)
     if result.returncode != 0:
         raise ExclosureError(
             f"Could not sign with {private_key}: {result.stderr.decode().strip()}",

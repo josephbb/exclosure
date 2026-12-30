@@ -13,7 +13,7 @@ Exclosure's protections are not the same on every computer, and no limit rules o
 | Record the sites a session reached | Yes | Yes, with a limit |
 | Close your other terminals (AGT-27) | Yes | Yes |
 
-A build never has network access, on either system (BLD-4).
+On both systems, the installer can reach any site while a build installs packages. The approved analysis then runs without network access (BLD-4).
 
 ## No limit rules out every leak
 

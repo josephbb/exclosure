@@ -135,6 +135,10 @@ def home(monkeypatch):
     folder = Path(tempfile.mkdtemp(prefix=".exclosure-test-", dir=REAL_HOME)).resolve()
     monkeypatch.setenv("HOME", str(folder))
     monkeypatch.delenv("EXCLOSURE_SESSION", raising=False)
+    # Git needs an identity for signed tags, even when the test passed one to git commit.
+    git_settings = folder / ".gitconfig"
+    git_settings.write_text("[user]\n\tname = T\n\temail = t@example.org\n")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(git_settings))
     _share_uv(folder, monkeypatch)
     save_machine(Machine("Test Signer", make_key(folder / ".ssh" / "exclosure_ed25519")))
     yield folder

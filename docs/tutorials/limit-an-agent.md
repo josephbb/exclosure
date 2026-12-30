@@ -116,11 +116,11 @@ Sites:
   refused  example.com (1)
 ```
 
-This also works without a limit, so you can check afterward which sites an agent reached. It doesn't show what the agent sent there.
+On macOS, this also works without a limit. On Linux, a session with open access can connect directly unless nono holds a model key. The history leaves out direct connections. It never shows what the agent sent.
 
 ## 6. Close the network, then open it again
 
-If your model runs on this computer, an agent needs no sites at all:
+Block outside sites. If you use a model on this computer, check the [Linux settings for local models](../explanation/limitations.md#advanced) first.
 
 ```bash
 exclosure network local

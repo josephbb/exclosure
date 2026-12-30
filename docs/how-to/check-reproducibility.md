@@ -69,7 +69,9 @@ This shows:
 
 - Each file in `src/`, and whether it is identical to its original, changed, or has none.
 - The original scripts that nobody used.
-- Each result that the authors also shared, and how far apart the two are.
+- Each result paired with an original in `src/audit/origins.toml`.
+
+For CSV files, check that the rows and columns appear in the same order. Exclosure compares cells by position, including the header. If the number of rows or the widest row differs, it reports the dimensions. Otherwise, it counts differing cells, including any missing from a shorter row. It treats `1.50` and `1.5` as the same number, and also two decimals that differ only in digits that computers don't usually store. Whole numbers must match exactly. Check codes such as `001` yourself if leading zeros matter.
 
 For a notebook, the audit compares only the code. It ignores saved output and text.
 
@@ -93,4 +95,4 @@ exclosure build
 exclosure audit
 ```
 
-The audit now compares the results of approved code. Whether they are close enough is for you to judge.
+Check for results labeled `tried in scratch/, not built`. If a result is missing, the audit can still show a trial file. Check that every result you plan to report came from the build. Whether the results are close enough is for you to judge.

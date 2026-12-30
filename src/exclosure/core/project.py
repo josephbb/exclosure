@@ -47,6 +47,7 @@ OUTPUTS = ("results", "data/derived", "data/simulated")
 # The files that decide what a build does. A build uses only committed versions.
 PROJECT_CODE = (
     "src",
+    "inputs",  # Reviewed lookup tables and other versioned resources.
     "config.toml",
     PROJECT_FILE,
     # Python projects have these.

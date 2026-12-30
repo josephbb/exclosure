@@ -68,6 +68,8 @@ On Linux, or on a Mac without Homebrew, each program has its own installer. The 
 
 5. Open a new terminal, so that it can find the new commands.
 
+If this is your first time using Git, [set your Git identity](../tutorials/set-up-your-computer.md#set-your-git-identity) for commits and signed approvals.
+
 ### On Linux
 
 You need Linux 6.2 or later, because on an older one an agent could empty your sealed files. Ubuntu 24.04, Debian 13, and current versions of Fedora are new enough. To see your version, run:
@@ -86,7 +88,7 @@ These parts differ from a Mac:
 
 | Part | On Linux |
 |---|---|
-| Network access | `exclosure network` can limit this. Builds still have no network access. [[Linux]{.osflag .linux} A network limit needs a one-time setup first. See [Limitations](../explanation/limitations.md#advanced).]{.osnote .linux} |
+| Network access | `exclosure network` can limit this. The analysis in a build runs without network access after package installation. [[Linux]{.osflag .linux} A network limit needs a one-time setup first. See [Limitations](../explanation/limitations.md#advanced).]{.osnote .linux} |
 | Your models' keys | nono hides them from the agent, as on a Mac. [[Linux]{.osflag .linux} This needs the same one-time setup first. See [Limitations](../explanation/limitations.md#advanced).]{.osnote .linux} |
 | File permissions | An agent can change who may open your files, even outside the project. It cannot read or change them itself, but on a shared computer other people could then read them. |
 | Session history | It lists the files that changed. With a network limit, it also lists the sites. |
@@ -117,6 +119,12 @@ If your keys are in a file of `NAME=value` lines, run `exclosure setup --env-fil
 ### For R projects
 
 On Ubuntu or Debian, run `sudo apt install r-base r-base-dev`. Exclosure uses packages that are ready to run where it can, and builds the others.
+
+On Ubuntu 24.04, installing the R package `fs` can fail because `libuv.so.1` or `uv.h` is missing. Install [Ubuntu's libuv development package](https://packages.ubuntu.com/noble/libuv1-dev) and retry the build. It provides the header for source packages and installs the runtime library for binary packages.
+
+```bash
+sudo apt install libuv1-dev
+```
 
 On a Mac, install R from CRAN, even if you have another copy. It can use packages that are ready to run, while a copy from Nix must build each one. If there are several copies, Exclosure uses the one from CRAN.
 

@@ -89,6 +89,7 @@ website:
       - section: Reference
         contents:
           - reference/commands.md
+          - reference/capabilities.md
       - section: Explanation
         contents:
           - explanation/limitations.md

@@ -4,11 +4,14 @@ import os
 import subprocess
 import sys
 
-from conftest import in_terminal
+import pytest
+from conftest import DESCRIPTION, in_terminal
 
 from exclosure.core.machine import config_path
-from exclosure.core.manifest import sealed_files, write_manifest
+from exclosure.core.manifest import hash_file, manifest_paths, sealed_files, write_manifest
+from exclosure.core.records import describe_files, write_record
 from exclosure.verify.checks import check_project, failures
+from exclosure.workflows.data import add_files
 
 VERIFY = [sys.executable, "-m", "exclosure.cli", "verify"]
 
@@ -35,6 +38,23 @@ def test_ver_2_and_ver_3_reports_each_outcome_and_fails(project):
     assert {"passed", "FAILED", "not checked"} <= starts
 
 
+@pytest.mark.parametrize(("folder", "requirement"), [("manifests", "RAW-6"), ("builds", "VER-5")])
+@pytest.mark.parametrize("entry", ["0001-copy.json", "0002.json"])
+def test_ver_8_reports_invalid_record_entries(project, folder, requirement, entry):
+    records = project.root / "records" / folder
+    records.mkdir(exist_ok=True)
+    path = records / entry
+    if entry == "0002.json":
+        path.mkdir()
+    else:
+        path.write_text("{}")
+    result = run_verify(project)
+    assert result.returncode == 1
+    assert f"{requirement}  {folder}/{entry}" in result.stdout
+    assert "Next step:" in result.stdout
+    assert result.stderr == ""
+
+
 def test_sig_2_a_record_without_a_signer_name_fails(project, home):
     write_manifest(project, sealed_files(project), "", home / ".ssh" / "exclosure_ed25519")
     result = run_verify(project)
@@ -50,6 +70,37 @@ def test_ver_8_every_failure_names_its_requirement_and_a_next_step(project):
     failed = failures(check_project(project))
     assert len(failed) >= 3
     assert all(result.requirement and result.next_step for result in failed)
+
+
+def test_ver_5_restore_a_damaged_record_before_building_again(project):
+    project.builds.mkdir(exist_ok=True)
+    (project.builds / "0001.json").write_text("{")
+    result = run_verify(project)
+    assert result.returncode == 1
+    assert "Restore records/builds/0001.json" in result.stdout
+    assert "Run 'exclosure build'" not in result.stdout
+
+
+def test_ver_10_checks_the_sealed_data_even_without_git_history(project, home):
+    output = project.root / "results" / "count.txt"
+    output.write_text("1")
+    record = {
+        "commit": "a" * 40,
+        "inputs": {"manifest_sha256": hash_file(manifest_paths(project)[-1])},
+        "outputs": describe_files(project.root, [output]),
+    }
+    write_record(project, record)
+    (project.root / ".git").rename(home / "history")
+    same = run_verify(project)
+    assert same.returncode == 0
+    assert "not checked  VER-10" in same.stdout
+
+    extra = home / "more.csv"
+    extra.write_text("id,days\n3,5\n")
+    add_files(project, [extra], DESCRIPTION)
+    stale = run_verify(project)
+    assert stale.returncode == 1
+    assert "FAILED       VER-10" in stale.stdout and "the sealed data" in stale.stdout
 
 
 def test_the_results_have_colors_in_a_terminal(project):

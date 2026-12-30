@@ -147,9 +147,11 @@ The first release implements only part of the standard, so it protects against o
 | Partly covered | T4, except for typed numbers; T9, by labels, read-only data, and `exclosure status`; T14, by recording the source; T18, because agents cannot change `config.toml` and a build stops at `DECIDE`; T19, because every build runs all of the code in a clean copy; T23 and T24, only if the user limits network access; T34, on Linux and only if the project sets a limit |
 | Not covered | T3, T6, T13, T15, T16, T17, T20, T21 |
 
+**Check the newest build separately.** `SIG-9` verifies its signature. A record without signing information gets `SIG-10` (`not checked`). Removing that information makes a signed record indistinguishable from an older unsigned one.
+
 The first release protects the data that go into an analysis, and ties the results to the code and data that made them. Three limits matter:
 
-- **Build records are not signed.** A program outside the sandbox could change both a result and its record. Rebuilding would show this, but `exclosure verify --rebuild` does not exist yet.
+- **An unsigned build record can change along with the results.** Check for a valid build signature before attributing results to a signer. A hash comparison alone cannot show who created the record. Even a valid signature cannot show that the code produces those results. Run the analysis again to check that claim.
 - **On macOS, code in a build can still look up internet addresses.** It cannot connect to them, but a lookup can carry a little information out.
 - **A typed number in the manuscript is not checked.**
 
@@ -187,7 +189,7 @@ The sandbox closes the user's other terminals and the local sockets of programs 
 Exclosure has been tested on Ubuntu 26.04. These limits apply:
 
 - **File permissions.** Linux does not let nono control `chmod`. An agent can change who may open any of the user's files, even outside the project. It cannot read or change those files itself, but on a shared computer other people could then read them.
-- **Network access.** Exclosure can limit what an agent reaches on macOS, and on Linux after a one-time setup (see [Limitations](explanation/limitations.md#advanced)). A build has no network access on either.
+- **Network access.** Exclosure can limit what an agent reaches on macOS, and on Linux after a one-time setup (see [Limitations](explanation/limitations.md#advanced)). On both systems the sandboxed package installer can use the network, and the approved analysis runs with network access blocked.
 - **Models' keys.** Exclosure can hide them from an agent after the same one-time setup. Without it, Exclosure leaves out each model that needs a key.
 - **The second check of the instructions.** nono checks `AGENTS.md` again after Exclosure does (AGT-21). On Linux, it still starts if the file was deleted in between. It refuses if the file was changed.
 

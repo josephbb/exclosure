@@ -10,11 +10,12 @@ from exclosure import STANDARD_VERSION
 from exclosure.adapters import git
 from exclosure.core import signing
 from exclosure.core.approvals import newest_approval, newest_name
+from exclosure.core.build_signature import check_build_signature
 from exclosure.core.errors import ExclosureError
 from exclosure.core.machine import load_machine
 from exclosure.core.manifest import hash_file, list_entries, manifest_paths, signature_path
 from exclosure.core.project import PROJECT_CODE, Project
-from exclosure.core.records import output_files, record_paths
+from exclosure.core.records import latest_build, output_files, record_paths
 
 PASSED, FAILED, NOT_CHECKED = "passed", "FAILED", "not checked"
 
@@ -47,7 +48,10 @@ def check_sealed_data(
     """
     present = [*list_entries(project.raw), *list_entries(project.recorded)]
     present = [path for path in present if path not in ignoring]
-    manifests = [_read(path) for path in manifest_paths(project)]
+    try:
+        manifests = [_read(path) for path in manifest_paths(project)]
+    except ExclosureError as error:
+        return [Result("RAW-6", FAILED, error.message, error.next_step)]
     if not manifests:
         return list(_check_nothing_sealed(project, present))
     results = [*_check_history(manifests), *_check_signatures(project, manifests, trusted_key)]
@@ -64,6 +68,7 @@ def check_project(project: Project, trusted_key: Path | None = None) -> list[Res
         *check_sealed_data(project, trusted_key),
         _check_no_private_key(project),
         *_check_approval(project, trusted_key),
+        *_check_build_signer(project, trusted_key),
         *_check_outputs(project),
         *_not_yet_checked(),
     ]
@@ -286,11 +291,33 @@ def _check_approval(project: Project, trusted_key: Path | None) -> Iterator[Resu
         yield Result("APR-3", PASSED, f"The project code is the version in {approval.name}.")
 
 
+def _check_build_signer(project: Project, trusted_key: Path | None) -> Iterator[Result]:
+    """SIG-10. Check the newest record, using the same public key as the manifests."""
+    try:
+        paths = record_paths(project)
+        if not paths:
+            return
+        key, _ = _choose_key(project, trusted_key)
+        signed = check_build_signature(paths[-1], key)
+    except ExclosureError as error:
+        if error.requirement == "SIG-9":
+            yield Result("SIG-9", FAILED, error.message, error.next_step)
+        return  # The manifest and output checks report missing keys and invalid record paths.
+    if signed:
+        yield Result("SIG-9", PASSED, f"Build record {paths[-1].name} has a valid signature.")
+    else:
+        yield Result("SIG-10", NOT_CHECKED, "The latest build record is unsigned. Ask for a signed build.")
+
+
 def _check_outputs(project: Project) -> Iterator[Result]:
     """Compare the results with the newest build record."""
     present = {str(path.relative_to(project.root)): path for path in output_files(project.root)}
-    records = record_paths(project)
-    if not records:
+    try:
+        record = latest_build(project)
+    except ExclosureError as error:
+        yield Result("VER-5", FAILED, error.message, error.next_step)
+        return
+    if record is None:
         # Not a failure, so that a project can still be checked before its first build.
         message = (
             f"No build made the {len(present)} file(s) in the output folders."
@@ -300,14 +327,7 @@ def _check_outputs(project: Project) -> Iterator[Result]:
         yield Result("VER-5", NOT_CHECKED, message)
         return
     rebuild = "Run 'exclosure build', or restore the files from Git."
-    name = records[-1].name
-    try:
-        record = json.loads(records[-1].read_bytes())
-        built = {entry["path"]: entry["sha256"] for entry in record["outputs"]}
-        commit, manifest = record["commit"], record["inputs"]["manifest_sha256"]
-    except (ValueError, KeyError, TypeError):
-        yield Result("VER-5", FAILED, f"Build record {name} is damaged.", rebuild)
-        return
+    built = record.outputs
     problems = {
         "Changed since the build": [
             path
@@ -323,8 +343,9 @@ def _check_outputs(project: Project) -> Iterator[Result]:
         if paths:
             yield Result("VER-5", FAILED, f"{problem}: {_shorten(sorted(paths))}.", rebuild)
     if not any(problems.values()):
-        yield Result("VER-5", PASSED, f"The results match build record {name} (commit {str(commit)[:7]}).")
-        yield from _check_up_to_date(project, commit, manifest)
+        message = f"The results match build record {record.name} (commit {record.commit[:7]})."
+        yield Result("VER-5", PASSED, message)
+        yield from _check_up_to_date(project, record.commit, record.manifest)
 
 
 def _check_up_to_date(project: Project, commit: str, manifest: str | None) -> Iterator[Result]:
@@ -332,14 +353,22 @@ def _check_up_to_date(project: Project, commit: str, manifest: str | None) -> It
     rebuild = "Commit the changes, then run 'exclosure build'."
     try:
         changed = git.changed_files(project.root, PROJECT_CODE, since=commit)
+        checked_code = True
     except ExclosureError:
-        yield Result("VER-10", NOT_CHECKED, "The build's commit is not in the project's Git history.")
+        # A reader may have a zip without Git history. The manifest still travels with it.
+        changed = []
+        checked_code = False
+    try:
+        manifests = manifest_paths(project)
+    except ExclosureError:
+        yield Result("VER-10", NOT_CHECKED, "The manifest history could not be read.")
         return
-    manifests = manifest_paths(project)
     if (hash_file(manifests[-1]) if manifests else None) != manifest:
         changed.append("the sealed data")
     if changed:
         yield Result("VER-10", FAILED, f"Changed since the results were built: {_shorten(changed)}.", rebuild)
+    elif not checked_code:
+        yield Result("VER-10", NOT_CHECKED, "The manifest matches, but Git could not compare the code.")
     else:
         yield Result("VER-10", PASSED, "The code and data have not changed since the build.")
 

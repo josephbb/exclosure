@@ -58,3 +58,9 @@ exclosure sign
 Exclosure shows what changed since your last commit, and asks whether agents should follow it. If you didn't make the change, answer `no`, and find out what did.
 
 For a project that you cloned, see [Sign a project on this computer](sign-on-this-computer.md).
+
+## Keep trials out of a commit
+
+New projects ignore `scratch/` in Git. Copy a setting you accept into `config.toml`. Review the staged files with `git diff --cached --stat` before committing. To share a specific note deliberately, use `git add -f -- scratch/notes.md`.
+
+For an existing project, add `/scratch/` to the top-level `.gitignore`. Run `git ls-files -- scratch` to find files Git already tracks. Review that list before running `git rm -r --cached -- scratch` to stop tracking them. Commit the change. Your local copies stay in place. Earlier commits still contain those files.

@@ -10,7 +10,9 @@ import json
 import math
 from collections import Counter
 from dataclasses import dataclass
+from decimal import Decimal, DecimalException, InvalidOperation, Underflow, localcontext
 from difflib import unified_diff
+from itertools import zip_longest
 from pathlib import Path
 
 from exclosure.adapters.languages import language_of
@@ -191,30 +193,62 @@ def _compare_tables(before: list[list[str]], after: list[list[str]]) -> str:
     pairs = [
         (old, new)
         for old_row, new_row in zip(before, after, strict=True)
-        for old, new in zip(old_row, new_row, strict=False)
+        for old, new in zip_longest(old_row, new_row)
         if old != new
     ]
-    pairs += [("", "")] * sum(len(a) != len(b) for a, b in zip(before, after, strict=True))
     numbers = [(_number(old), _number(new)) for old, new in pairs]
-    changed = [(old, new) for old, new in numbers if old is None or new is None or old != new]
+    changed = [(old, new) for old, new in numbers if old is None or new is None or not _same(old, new)]
     if not changed:
         return "the same values, written differently"
     count = sum(max(map(len, rows)) for rows in zip(before, after, strict=True))
     text = f"{len(changed):,} of {count:,} cells differ"
-    sizes = [(abs(new - old), old) for old, new in changed if old is not None and new is not None]
-    if sizes:
-        size, old = max(sizes)
-        text += f"; the largest difference is {size:.3g}{f', or {abs(size / old):.2%}' if old else ''}"
-    words = len(changed) - len(sizes)
+    numeric = [(old, new) for old, new in changed if old is not None and new is not None]
+    if numeric:
+        text += _largest_difference(numeric)
+    words = len(changed) - len(numeric)
     return text + (f"; {words:,} are not both numbers" if words else "")
 
 
-def _number(text: str) -> float | None:
-    try:
-        number = float(text)
-    except ValueError:
+def _same(old: Decimal, new: Decimal) -> bool:
+    """Return whether two numbers are equal, or are one stored number written with more or fewer digits.
+
+    For example, some programs write 0.1 as 0.1000000000000000056. Whole numbers can be IDs, and
+    long ones lose digits when they are stored that way, so those must match exactly.
+    """
+    if old == new:
+        return True
+    both_whole = old == old.to_integral_value() and new == new.to_integral_value()
+    return not both_whole and float(old) == float(new) != 0
+
+
+def _largest_difference(pairs: list[tuple[Decimal, Decimal]]) -> str:
+    """Keep the count even when an exponent is too large to calculate the difference."""
+    with localcontext() as context:
+        context.traps[Underflow] = True
+        try:
+            size, old = max((abs(new - old), old) for old, new in pairs)
+            usual = float(size)
+            detail = f"; the largest difference is {usual if 0 < usual < math.inf else size:.3g}"
+            if not old:
+                return detail
+            percent = abs(size / old) * 100
+            # Avoid rounding a real difference to 0.00% or printing thousands of digits.
+            if percent < Decimal("0.005") or percent.adjusted() > 6:
+                return f"{detail}, or {percent:.3g}%"
+            return f"{detail}, or {percent:.2f}%"
+        except DecimalException:
+            return "; the largest difference is outside the range of decimal arithmetic"
+
+
+def _number(text: str | None) -> Decimal | None:
+    # A missing cell differs even from an empty one. A float can round distinct IDs to the same value.
+    if text is None:
         return None
-    return number if math.isfinite(number) else None
+    try:
+        number = Decimal(text)
+    except InvalidOperation:
+        return None
+    return number if number.is_finite() else None
 
 
 def _count_changes(before: list[str], after: list[str]) -> tuple[int, int]:

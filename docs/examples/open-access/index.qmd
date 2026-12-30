@@ -48,10 +48,9 @@ exclosure key add openalex api.openalex.org --parameter api_key --command 'cat ~
 
 Your key may be somewhere else, such as in a password manager. [Download data with a script](../../how-to/download-data.md#set-up-an-api-key-if-you-need-one) lists other commands.
 
-Which key you use doesn't affect the results, so it doesn't belong in `config.toml`. Give its name in `exclosure.toml`, which holds the project's setup:
+Which key you use doesn't affect the results. Find `[download]` in `exclosure.toml` and replace the existing `key = ""` line with this:
 
 ```toml
-[download]
 key = "openalex"
 ```
 

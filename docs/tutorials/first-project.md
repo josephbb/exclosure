@@ -121,7 +121,7 @@ Exclosure lists what is new, and asks:
 Have you read this version, and do you approve it? (yes/no) [no]:
 ```
 
-Answer `yes`. It then asks why the code is ready. Answer in your own words, such as `It averages all three heights.` Then type your passphrase, which signs your approval.
+Answer `yes`. It then asks why the code is ready. Answer in your own words, such as `It averages all three heights.` Then type your passphrase, which signs your approval. Once the code has run, type it again to sign the record of the build.
 
 Exclosure now runs the code in a clean copy of the project, without the agent and without the internet. The last lines look like this:
 

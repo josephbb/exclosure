@@ -13,6 +13,7 @@ from pathlib import Path
 
 from exclosure import STANDARD_VERSION
 from exclosure.core import signing
+from exclosure.core.errors import ExclosureError
 from exclosure.core.project import Project
 
 # Finder writes this file to any folder that a person opens.
@@ -40,7 +41,20 @@ def _raise(error: OSError) -> None:
 
 def manifest_paths(project: Project) -> list[Path]:
     """Return the manifests from oldest to newest."""
-    return sorted(project.manifests.glob("[0-9]*.json"), key=lambda path: int(path.stem))
+    return numbered_json_paths(project.manifests, "RAW-6")
+
+
+def numbered_json_paths(folder: Path, requirement: str) -> list[Path]:
+    """Return the numbered JSON files, reporting damaged records by name."""
+    paths = list(folder.glob("[0-9]*.json"))
+    for path in paths:
+        if not (path.stem.isascii() and path.stem.isdecimal() and path.is_file()):
+            raise ExclosureError(
+                f"{folder.name}/{path.name} should be a JSON file named with its record number.",
+                "Move any backup copies elsewhere, or restore the original file from Git.",
+                requirement,
+            )
+    return sorted(paths, key=lambda path: int(path.stem))
 
 
 def signature_path(manifest: Path) -> Path:
@@ -53,8 +67,10 @@ def sealed_files(project: Project) -> list[dict]:
     return json.loads(paths[-1].read_bytes())["files"] if paths else []
 
 
-def write_manifest(project: Project, files: list[dict], name: str, private_key: Path) -> Path:
-    """Sign a new manifest and add it to the history."""
+def write_manifest(
+    project: Project, files: list[dict], name: str, private_key: Path, *, staging: Path | None = None
+) -> Path:
+    """Sign a new manifest. A removal stages the pair before changing any sealed data."""
     earlier = manifest_paths(project)
     public_key = signing.public_key_of(private_key)
     number = len(earlier) + 1
@@ -70,7 +86,7 @@ def write_manifest(project: Project, files: list[dict], name: str, private_key: 
     signature = signing.sign(content, private_key)
 
     project.manifests.mkdir(parents=True, exist_ok=True)
-    path = project.manifests / f"{number:04d}.json"
+    path = (staging or project.manifests) / f"{number:04d}.json"
     if not project.signer_file.exists():
         project.signer_file.write_text(public_key + "\n")
     signature_path(path).write_bytes(signature)

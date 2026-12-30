@@ -97,10 +97,9 @@ You do this once for each key, not for each project.
 
 ## 5. Use the key in this project
 
-Open `exclosure.toml` in your editor, and write the key's name under `[download]`:
+Find `[download]` in `exclosure.toml`. Replace the existing `key = ""` line with this:
 
 ```toml
-[download]
 key = "nasa"
 ```
 

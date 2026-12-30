@@ -49,11 +49,10 @@ def install_packages(
     if result.returncode != 0 and (other_site := language.other_site(code)):
         print("That did not work. Trying another site for the packages.", flush=True)
         second = _run_installer(language, code, library, home, network, {**settings, **other_site})
-        # If both fail, the first says more, because it used the sites in the lockfile.
+        # If both fail, report the error from the normal installation.
         result = second if second.returncode == 0 else result
     if result.returncode != 0:
-        # The end says what went wrong. Before that comes a report on every package.
-        reason = "\n".join(result.stdout.strip().splitlines()[-15:])
+        reason = language.install_error(result.stdout)
         raise ExclosureError(
             f"The packages could not be installed:\n{reason}",
             "Check your internet connection, and try again later. If the message above names a problem in "

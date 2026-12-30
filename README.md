@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Exclosure is experimental. Do not use it with sensitive data.** It is new, it has been tested on few computers, and its protections may have gaps. Agents can read everything in a project, and a hosted model receives what its agent reads.
 
-Exclosure lets AI agents help with an analysis while keeping the raw data out of their reach. It seals data with signed hashes, runs agents in a sandbox, and checks that nothing has changed.
+Exclosure lets AI agents help with an analysis while protecting the raw data from changes. It seals data with signed hashes, runs agents in a sandbox, and checks that nothing has changed.
 
 ## Install
 
@@ -90,7 +90,9 @@ These pages are also at [exclosure.dev](https://exclosure.dev).
 
 ## Status
 
-This is an experimental version, tested only on macOS and Ubuntu 26.04, with nono 0.84.0 and OpenCode 2.5.1 and 2.6.7. It protects sealed data from agents, and builds results from approved code. It does not yet compare results before and after a change, rebuild them to check that they repeat, or check a manuscript's numbers. It can build Python projects that use uv and R projects that use renv. Limits on network access work only on macOS. Limits on memory and processes work only on Linux, and have not been tested.
+This is an experimental version, tested on macOS and Ubuntu 26.04 with nono 0.84.0 and OpenCode 2.5.1 and 2.6.7. It protects sealed data from changes by agents and builds results from approved code. It can run the code again to check that the results repeat. It does not yet compare results before and after a change, or check a manuscript's numbers. It can build Python projects that use uv and R projects that use renv.
+
+[Network limits](docs/how-to/limit-network-access.md) work on macOS and on Linux after the one-time setup. [Memory and process limits](docs/how-to/limit-memory-and-processes.md) work only on Linux.
 
 ## Develop
 

@@ -1,24 +1,31 @@
 """Produce the results from committed code and sealed data, with no agent."""
 
-import json
 import os
 import platform
-import shutil
 import subprocess
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
 from exclosure import STANDARD_VERSION
 from exclosure.colors import GREEN, colored
+from exclosure.core.build_signature import signed_build
 from exclosure.core.errors import ExclosureError
+from exclosure.core.machine import Machine
 from exclosure.core.manifest import hash_file, manifest_paths, sealed_files
 from exclosure.core.network import NONE, Network
 from exclosure.core.project import OUTPUTS, Project
-from exclosure.core.records import describe_files, output_files, record_paths, write_record
+from exclosure.core.records import describe_files, latest_build, output_files, write_record
 from exclosure.verify.report import require_sealed_data
 from exclosure.workflows.approve import require_approved, require_committed, require_decided
 from exclosure.workflows.clean_copy import CleanCopy, open_clean_copy
+from exclosure.workflows.publication import publication_lock, publish_outputs
 from exclosure.workflows.sandbox import refuse_inside_session
+from exclosure.workflows.signer import require_same_signer
+
+# How often someone can type the passphrase that signs a build.
+_TRIES = 3
 
 
 def build_project(project: Project) -> Path:
@@ -31,6 +38,9 @@ def build_project(project: Project) -> Path:
     commit = require_committed(project)
     require_decided(project)
     approval = require_approved(project)
+    # The analysis can take hours, so find these problems before it starts.
+    latest_build(project)
+    machine = require_same_signer(project)
 
     started = datetime.now(UTC)
     with open_clean_copy(project, commit) as copy:
@@ -49,14 +59,26 @@ def build_project(project: Project) -> Path:
             "outputs": describe_files(copy.root, outputs),
             "environment": _describe_environment(copy),
         }
+        content = _sign(project, content, machine)
         moved = _replace_outputs(project, copy.root, outputs)
-    record = write_record(project, content)
+        with publication_lock(project), moved as saved:
+            record = write_record(project, content)
 
     print(colored(f"\nBuilt {len(outputs)} file(s) from commit {commit[:7]}, {approval}.", GREEN))
-    if moved:
-        print(f"Moved earlier files that no build made to {moved.relative_to(project.root)}/.")
+    if saved:
+        print(f"Moved earlier files that no build made to {saved.relative_to(project.root)}/.")
     print(f"The record is {record.relative_to(project.root)}. Commit it together with the results.")
     return record
+
+
+def _sign(project: Project, content: dict, machine: Machine) -> dict:
+    """Sign the record. Ask again after a mistyped passphrase, because the analysis is already done."""
+    for _ in range(_TRIES - 1):
+        try:
+            return signed_build(project, content, machine.signer_name, machine.signing_key)
+        except ExclosureError as error:
+            print(f"{error.message}\nTry again. To stop and keep the earlier results, press Ctrl+C.", flush=True)
+    return signed_build(project, content, machine.signer_name, machine.signing_key)
 
 
 def _run(copy: CleanCopy) -> None:
@@ -88,26 +110,14 @@ def _checked_outputs(copy: CleanCopy) -> list[Path]:
     return outputs
 
 
-def _replace_outputs(project: Project, copy: Path, outputs: list[Path]) -> Path | None:
+@contextmanager
+def _replace_outputs(project: Project, copy: Path, outputs: list[Path]) -> Iterator[Path | None]:
     """Put the new outputs in place. Return where any files that no build made went."""
-    records = record_paths(project)
-    built = json.loads(records[-1].read_bytes())["outputs"] if records else []
-    hashes = {entry["path"]: entry["sha256"] for entry in built}
+    earlier = latest_build(project)
+    hashes = earlier.outputs if earlier else {}
     aside = project.root / "scratch" / "replaced-results" / f"{datetime.now():%Y-%m-%d-%H%M%S}"
-    moved = False
-    for path in output_files(project.root):
-        name = path.relative_to(project.root)
-        if path.is_file() and not path.is_symlink() and hashes.get(str(name)) == hash_file(path):
-            path.unlink()  # The build that made it can make it again.
-        else:
-            (aside / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(path, aside / name)
-            moved = True
-    for path in outputs:
-        target = project.root / path.relative_to(copy)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(path, target)
-    return aside if moved else None
+    with publish_outputs(project, copy, outputs, hashes, aside) as saved:
+        yield saved
 
 
 def _describe_inputs(project: Project) -> dict:
@@ -133,3 +143,13 @@ def _describe_environment(copy: CleanCopy) -> dict:
         "lockfile": language.lockfile,
         "lockfile_sha256": hash_file(copy.root / language.lockfile),
     }
+
+
+def reproduce(project: Project, commit: str) -> tuple[list[dict], dict]:
+    """Run the whole analysis from the recorded commit without publishing anything (VER-6, VER-9)."""
+    refuse_inside_session("rebuild the results")
+    with open_clean_copy(project, commit) as copy:
+        _run(copy)
+        require_sealed_data(project, "The rebuild does not count", "VER-6")
+        outputs = describe_files(copy.root, _checked_outputs(copy))
+        return outputs, _describe_environment(copy)

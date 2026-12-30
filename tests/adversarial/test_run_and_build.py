@@ -277,6 +277,36 @@ def test_ver_5_results_must_match_the_build(project):
     assert outcome(project, "VER-5") == [FAILED]
 
 
+@pytest.mark.parametrize("option", ["--output={}", "--output={}\n", "-O{}"])
+def test_ver_12_a_strangers_record_cannot_make_verify_change_a_file(project, home, option):
+    """Git would take a commit that looks like an option as one, and overwrite the file."""
+    commit(project, GOOD)
+    record = build_project(project)
+    precious = home / "precious.txt"
+    precious.write_text("keep this")
+    content = json.loads(record.read_bytes())
+    content["commit"] = option.format(precious)
+    record.chmod(0o644)
+    record.write_text(json.dumps(content))
+    assert PASSED not in outcome(project, "VER-10")
+    assert precious.read_text() == "keep this"
+
+
+def test_ver_5_a_damaged_build_record_stops_a_build_before_it_runs(project, monkeypatch):
+    commit(project, GOOD)
+    record = build_project(project)
+    record.chmod(0o644)
+    record.write_text("{")
+    output = project.root / "results" / "size.txt"
+    output.write_text("keep this")
+    monkeypatch.setattr(clean_copy_workflow, "run_script", lambda *_: pytest.fail("the analysis ran"))
+    with pytest.raises(ExclosureError, match="VER-5") as problem:
+        build_project(project)
+    assert "Restore records/builds/0001.json" in problem.value.next_step
+    assert output.read_text() == "keep this"
+    assert record_paths(project) == [record]
+
+
 def test_ver_10_changed_code_makes_results_out_of_date(project):
     commit(project, GOOD)
     build_project(project)

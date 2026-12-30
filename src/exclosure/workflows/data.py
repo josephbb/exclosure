@@ -1,6 +1,7 @@
 """Add raw files to a project, or remove them, and sign the result."""
 
-import shutil
+import os
+import tempfile
 from collections.abc import Collection, Sequence
 from contextlib import suppress
 from dataclasses import asdict, dataclass
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from exclosure.core.errors import ExclosureError
 from exclosure.core.locking import lock
-from exclosure.core.manifest import hash_file, sealed_files, write_manifest
+from exclosure.core.manifest import hash_file, sealed_files, signature_path, write_manifest
 from exclosure.core.project import Project
 from exclosure.verify.checks import check_sealed_data, failures
 from exclosure.workflows.incoming import Incoming, copy_files, find_incoming
@@ -104,18 +105,54 @@ def remove_data(project: Project, name: str) -> tuple[Path, int, Path]:
         )
     _require_intact(project)
     aside = project.root / "scratch" / "removed-data"
-    if (aside / relative).exists():
+    if os.path.lexists(aside / relative):
         raise ExclosureError(f"{aside / relative} already exists.", "Move or rename it first.")
 
-    remaining = [entry for entry in entries if entry["path"] not in set(removed)]
-    manifest = write_manifest(project, remaining, machine.signer_name, machine.signing_key)
-    for path in removed:
-        destination = aside / Path(path).relative_to("data/raw")
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(project.root / path, destination)
-    _remove_empty_folders(project, [project.root / path for path in removed])
+    excluded = set(removed)
+    remaining = [entry for entry in entries if entry["path"] not in excluded]
+    source = project.raw / relative
+    destination = aside / relative
+    try:
+        manifest = _publish_removal(project, source, destination, remaining, machine.signer_name, machine.signing_key)
+    except OSError as error:
+        raise ExclosureError(
+            f"Could not remove {relative}: {error}.",
+            "Check permissions and free space, then run 'exclosure verify' before trying again.",
+            "RAW-19",
+        ) from error
+    _remove_empty_folders(project, [source])
     _sign_for_nono(project)
-    return aside / relative, len(removed), manifest
+    return destination, len(removed), manifest
+
+
+def _publish_removal(
+    project: Project, source: Path, destination: Path, remaining: list[dict], signer: str, key: Path
+) -> Path:
+    """Add the new manifest and move the data to scratch/, or do neither (RAW-19)."""
+    parent = destination.parent
+    if parent.resolve() != project.root.resolve() / parent.relative_to(project.root):
+        raise ExclosureError("The removal folder follows a link.", "Check scratch/removed-data.", "RAW-19")
+    parent.mkdir(parents=True, exist_ok=True)
+    published = []
+    with tempfile.TemporaryDirectory(prefix=".removal-", dir=project.manifests) as stage:
+        pending = write_manifest(project, remaining, signer, key, staging=Path(stage))
+        _require_intact(project)
+        try:
+            for path in (signature_path(pending), pending):
+                target = project.manifests / path.name
+                os.link(path, target)  # Never replace another writer's record.
+                published.append(target)
+            if os.path.lexists(destination):
+                raise FileExistsError(destination)
+            # Last, because this either moves everything or nothing. It copies no data.
+            source.rename(destination)
+        except BaseException:
+            for path in reversed(published):
+                path.unlink()
+            if not os.path.lexists(source):  # Someone pressed Ctrl+C just after the move.
+                destination.rename(source)
+            raise
+    return project.manifests / pending.name
 
 
 def _sign_for_nono(project: Project) -> None:

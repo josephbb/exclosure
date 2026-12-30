@@ -2,6 +2,8 @@
 
 Run each command in the project's folder, except those that prepare your computer or create a project. To see a command's help, add `--help`.
 
+See [What Exclosure can check](capabilities.md) for platform differences and the meaning of each verification outcome.
+
 ## Prepare your computer
 
 | Command | What it does |
@@ -11,12 +13,12 @@ Run each command in the project's folder, except those that prepare your compute
 | `exclosure network open` | Lets agents reach any site |
 | `exclosure network ask SITE` | Has nono ask you about each new site. Sites that you name are allowed |
 | `exclosure network listed SITE` | Allows only the sites that you name |
-| `exclosure network local` | Allows only this computer |
+| `exclosure network local` | Blocks outside sites. On Linux, [check how to reach a local model](../explanation/limitations.md#advanced) |
 | `exclosure key add NAME SITE` | Says which site an API key is for, and how to get it |
 | `exclosure key list` | Shows the keys that are set up |
 | `exclosure key remove NAME` | Forgets how to get a key |
 
-Limits on the network [work only on a Mac](../how-to/limit-network-access.md).
+[Network limits](../how-to/limit-network-access.md) work on macOS and on Linux after the one-time setup.
 
 Options for `setup`:
 
@@ -117,4 +119,14 @@ With `approve`, `--reason TEXT` gives your reason and doesn't ask you to confirm
 | `exclosure verify` | Checks the data, the code, and the results |
 | `exclosure audit` | Compares the project with someone else's original. Add a file to see its changes line by line |
 
+For a published result, run `exclosure verify --strict --trusted-key FILE`. With `--strict`, the command exits with an error if evidence is missing, including Git history, a valid approval, a build record or an independent signer check. It accepts your own matching signing identity. It also rejects any reported unchecked build signature. The external backup (RAW-7) and reproduction (VER-4) are separate. Strict mode alone runs no project code.
+
 With `verify`, `--trusted-key FILE` checks the signatures against a public key from outside the project.
+
+### Reproduce a build
+
+Run `exclosure verify --rebuild --trusted-key FILE` only after reviewing the project and trusting its source. The `--rebuild` option executes code. The package installer can use the network. The analysis runs in the usual nono build sandbox. Ordinary verification runs no project code.
+
+Use a full Git checkout with the approval tags, sealed data, build record and results. Supply a public key obtained independently or use your own matching signing identity. The command runs the recorded commit in a temporary copy. It compares every output path and hash, reports environment differences and discards the new files. It leaves the published results and records alone. No private key is needed.
+
+A mismatch exits with an error even if it is a timestamp, a plot's metadata or a rounding difference. The environment check compares the fields recorded by the original build. A match cannot establish that the two machines are identical.

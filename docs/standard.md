@@ -45,7 +45,7 @@ A project uses one language: Python, with its packages listed in `uv.lock`, or R
 | **Local socket**          | A place where a running program takes requests from others on the same computer                    |
 | **Manifest**              | A list of sealed files and their SHA-256 hashes                                                    |
 | **Original**               | Someone else's code and data, sealed as received, that a project checks                            |
-| **Project code**          | The files in `src/`, `config.toml`, `exclosure.toml`, `pyproject.toml`, and lockfiles              |
+| **Project code**          | The files in `src/`, `inputs/`, `config.toml`, `exclosure.toml`, `pyproject.toml`, lockfiles, `renv/`, `.Rprofile` and `.Renviron`              |
 | **Proposed configuration** | Settings to try, in `scratch/config.toml`, usually written by an agent                             |
 | **Protected path**        | A path that an agent cannot change                                                                 |
 | **Rebuild**               | A repeat of a build in a clean copy, for comparison with the original                              |
@@ -66,6 +66,7 @@ A project uses one language: Python, with its packages listed in `uv.lock`, or R
 | Path | Contents | Agent access |
 |---|---|---|
 | `src/` | Analysis code | Write, if the project allows it |
+| `inputs/` | Optional versioned resources reviewed with the code | Read |
 | `tests/` | Tests of the analysis code | Write, if the project allows it |
 | `scratch/` | Output, notes, and settings from trying things out, never evidence | Write, unless the project blocks it |
 | `data/raw/` | Data as received | Read |
@@ -85,7 +86,7 @@ A project uses one language: Python, with its packages listed in `uv.lock`, or R
 
 The first release covers 113 of the requirements below, each marked *(First release)*. The others come later. This release lets a scientist seal raw data, start an agent that cannot change protected paths, approve code, build results from it, and check all of these at any time.
 
-A build in the first release runs the whole project as one step, and records which code, data, and packages it used. The first release does not cover separate steps, recorded steps, effect reports, simulations, rebuilds, or manuscripts. `exclosure verify` reports the checks that it does not yet perform as not checked (VER-2).
+A build in the first release runs the whole project as one step, and records which code, data, and packages it used. The first release does not cover separate steps, recorded steps, effect reports, simulations, or manuscripts. Rebuilds compare whole outputs byte for byte. `exclosure verify` reports the checks that it does not yet perform as not checked (VER-2).
 
 ### Project
 
@@ -145,6 +146,7 @@ The values let the agent and `exclosure run` try the code. The user chose the fi
 - **RAW-16.** *(First release)* If the script fails, `exclosure data download` MUST NOT seal anything.
 - **RAW-17.** *(First release)* A script started with `exclosure data download` MUST have no more network access than an agent in the same project.
 - **RAW-18.** *(First release)* `exclosure data download` MUST refuse to run while `config.toml` contains the word `DECIDE`.
+- **RAW-19.** A failed `exclosure data remove` MUST restore the original files and manifest history when the filesystem allows recovery.
 
 ### Recorded steps
 
@@ -164,6 +166,8 @@ The values let the agent and `exclosure run` try the code. The user chose the fi
 - **SIG-6.** *(First release)* `exclosure` MUST NOT sign a manifest or an approval in a project that was signed with another key.
 - **SIG-7.** *(First release)* If a computer already has a signing key in its settings, `exclosure setup` MUST say what a new key changes before it makes one, and stop unless the user agrees.
 - **SIG-8.** *(First release)* `exclosure` MUST NOT change, move, or delete a signing key that the user already has.
+- **SIG-9.** A new build MUST carry an OpenSSH signature over its numbered record.
+- **SIG-10.** Verification MUST report the signature status of the newest readable build record.
 
 ### Agent sessions
 
@@ -292,6 +296,8 @@ LIM-1 has been tested on Ubuntu 26.04.
 - **BLD-11.** The build record MUST name each skipped step and the build that produced its outputs.
 - **BLD-12.** *(First release)* Code in a build MUST be able to use only the packages in the project's lockfile and those that come with the language.
 - **BLD-13.** *(First release)* Installing packages MUST NOT be able to change the code that a build runs.
+- **BLD-14.** A clean copy MUST include only ordinary files from the project code and links to the sealed data folders as project inputs.
+- **BLD-15.** If publishing a build fails before its record is installed, Exclosure MUST restore the previous outputs when the filesystem permits recovery.
 
 ### Simulations
 
@@ -340,7 +346,7 @@ These requirements apply to files, so any language can produce exports. The defa
 
 ### Verification
 
-- **VER-1.** *(First release)* `exclosure verify` MUST NOT require an agent, a sandbox, Nix, or the signing key.
+- **VER-1.** *(First release)* `exclosure verify` without `--rebuild` MUST NOT require an agent, a sandbox, Nix, or the signing key.
 - **VER-2.** *(First release)* `exclosure verify` MUST report each check as passed, failed, or not checked.
 - **VER-3.** *(First release)* `exclosure verify` MUST exit with an error if any check fails.
 - **VER-4.** *(First release)* Without `--rebuild`, `exclosure verify` MUST say that results were not reproduced.
@@ -350,6 +356,8 @@ These requirements apply to files, so any language can produce exports. The defa
 - **VER-8.** *(First release)* Every failure message MUST include the requirement ID and a next step.
 - **VER-9.** `exclosure verify --rebuild` MUST run every recomputed step and skip none.
 - **VER-10.** *(First release)* `exclosure verify` MUST fail if project code or sealed data have changed since the newest build.
+- **VER-11.** `exclosure verify --strict` MUST exit with an error if the checks of a published result are incomplete, excluding external backups and optional reproduction.
+- **VER-12.** `exclosure verify` MUST NOT change any file, whatever the project contains.
 
 ## Planned extensions
 
@@ -373,7 +381,7 @@ The templates `reproducibility-r` and `reproducibility-py` seal someone else's c
 
 ### Installing with a package manager
 
-Exclosure now installs from its source folder. A Homebrew formula could also install nono, uv, and Git. It needs releases with version numbers, in a place where users can download them. A package for `apt` comes after that, because Exclosure has not been tested on Linux.
+Exclosure now installs from its source folder. A Homebrew formula could also install nono, uv, and Git. It needs releases with version numbers, in a place where users can download them. An `apt` package could follow once installation has been tested on more Linux distributions.
 
 ## Open questions
 

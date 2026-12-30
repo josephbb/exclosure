@@ -52,3 +52,7 @@ With Exclosure installed, run `exclosure verify`.
 | `results/` | Results for the paper, made by `exclosure build` |
 | `manuscript/` | Text written by people |
 | `records/` | Signed lists of the sealed data, and records of builds |
+
+## Files a build can read
+
+Keep analysis scripts in `src/` and scientific choices in `config.toml`. Put a lookup table or another versioned resource in `inputs/` and commit it for review. Use `exclosure data add` for raw observations. Builds and approved downloads leave out notes, tests, trial files, earlier results and other project files outside the approved paths.

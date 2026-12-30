@@ -48,10 +48,9 @@ exclosure key add openalex api.openalex.org --parameter api_key --command 'cat ~
 - **`--parameter`** is for a key that goes in the address, as in `?api_key=KEY`. If the source wants the key in a header, use `--header` with the header's name, such as `--header Authorization`. The source's guide says which.
 - **`--command`** prints the key, and nothing else. Exclosure keeps the command, but never the key.
 
-To use the key in a project, give its name in the project's `exclosure.toml`:
+Find `[download]` in the project's `exclosure.toml`. Replace the existing `key = ""` line with this:
 
 ```toml
-[download]
 key = "openalex"
 ```
 
@@ -83,7 +82,7 @@ To see the result, run `exclosure data list`. Commit `records/`, and push it. Gi
 
 ## 6. Write the analysis
 
-Ask the agent to read the files in `data/raw/`. The analysis must not download anything, because `exclosure build` has no network access.
+Ask the agent to read the files in `data/raw/`. After installing packages, `exclosure build` blocks network access for the analysis.
 
 ## Update the data
 

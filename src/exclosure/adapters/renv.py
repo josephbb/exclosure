@@ -51,6 +51,11 @@ class R(Language):
         restore = 'renv::restore(project = tempdir(), lockfile = "renv.lock", prompt = FALSE)'
         return [str(_find_rscript()), "-e", restore]
 
+    def install_error(self, output: str) -> str:
+        # renv's call stack comes after the actionable package or system-library error.
+        explanation = output.rsplit("\nTraceback (most recent calls last):", 1)[0]
+        return super().install_error(explanation)
+
     def other_site(self, project: Path) -> dict[str, str]:
         try:
             sites = json.loads((project / self.lockfile).read_text())["R"]["Repositories"]

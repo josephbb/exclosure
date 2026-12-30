@@ -1,12 +1,14 @@
 """Read a project's history, and share templates. Only this file knows Git's commands."""
 
 import subprocess
-import tarfile
-import tempfile
 from collections.abc import Collection, Iterable
 from pathlib import Path
 
 from exclosure.core.errors import ExclosureError
+
+# A commit can come from a record that someone else wrote. Without this, Git would follow one
+# that looks like an option, such as --output=FILE, which overwrites that file (VER-12).
+_NO_MORE_OPTIONS = "--end-of-options"
 
 
 def current_commit(root: Path) -> str | None:
@@ -18,20 +20,36 @@ def current_commit(root: Path) -> str | None:
 def changed_files(root: Path, paths: Iterable[str], since: str = "HEAD") -> list[str]:
     """Return the files that differ from a commit, including those that Git does not track."""
     paths = [f":(literal){path}" for path in paths]
-    changed = _require(root, "diff", "--name-only", "--relative", "-z", since, "--", *paths)
+    changed = _require(root, "diff", "--name-only", "--relative", "-z", _NO_MORE_OPTIONS, since, "--", *paths)
     new = _require(root, "ls-files", "--others", "--exclude-standard", "-z", "--", *paths)
     return sorted(name for name in (changed + new).decode().split("\0") if name)
 
 
-def copy_commit(root: Path, commit: str, destination: Path, without: Collection[str]) -> None:
-    """Write a commit's files to a folder, leaving out some top-level folders."""
-    with tempfile.TemporaryFile() as archive:
-        archive.write(_require(root, "archive", "--format=tar", commit))
-        archive.seek(0)
-        with tarfile.open(fileobj=archive) as files:
-            members = [file for file in files if file.name.split("/")[0] not in without]
-            # The filter refuses files and links that would lead outside the folder.
-            files.extractall(destination, members, filter="data")
+def copy_commit(root: Path, commit: str, destination: Path, paths: Collection[str]) -> None:
+    """Copy only the approved paths, exactly as Git stored them (BLD-14).
+
+    Git archive can omit or rewrite files according to .gitattributes, which is outside
+    the approval. Read the regular files by object ID so those rules cannot affect a build.
+    """
+    entries = _require(root, "ls-tree", "-r", "-z", commit, "--", *paths)
+    for entry in entries.split(b"\0"):
+        if not entry:
+            continue
+        metadata, name = entry.split(b"\t", 1)
+        mode, _, object_id = metadata.split()
+        relative = Path(name.decode(errors="surrogateescape"))
+        if mode not in (b"100644", b"100755") or relative.parts[0] not in paths or ".." in relative.parts:
+            raise ExclosureError(
+                f"Cannot copy {relative} as an ordinary approved file.",
+                "Replace links and submodules with regular files, then commit and approve the change.",
+                "BLD-14",
+            )
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as file:
+            file.write(_require(root, "cat-file", "blob", object_id.decode()))
+        if mode == b"100755":
+            target.chmod(0o755)
 
 
 def describe_edits(root: Path, path: str) -> str | None:
@@ -62,7 +80,7 @@ def describe_commits(root: Path, after: str | None, until: str, paths: Iterable[
     """List the commits that changed some files, each with the files that it changed."""
     commits = f"{after}..{until}" if after else until
     style = "--format=%n  %h  %ad  %an: %s"
-    log = _require(root, "log", "--date=short", "--stat=100", style, commits, "--", *paths)
+    log = _require(root, "log", "--date=short", "--stat=100", style, _NO_MORE_OPTIONS, commits, "--", *paths)
     return log.decode(errors="replace").strip("\n")
 
 

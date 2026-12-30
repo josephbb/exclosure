@@ -48,6 +48,15 @@ curl -fsSL https://opencode.ai/v2/install | bash
 
 Open a new terminal, so that it can find the new commands. We have tested Exclosure on Ubuntu 26.04, where [some protections are weaker](../how-to/install.md#on-linux).
 
+### Set your Git identity
+
+If this is your first time using Git, set the name and email you want recorded in commits and signed approvals. Use your own details in these commands.
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
 ## 2. Install Exclosure
 
 ```bash
@@ -78,7 +87,7 @@ To leave OpenCode, type `/exit`.
 exclosure setup
 ```
 
-Exclosure asks for your name, and creates a key that signs your work. It also asks you to choose a passphrase for the key. You need it each time you seal data or approve code.
+Exclosure asks for your name, and creates a key that signs your work. It also asks you to choose a passphrase for the key. You need it each time you seal data, approve code, or build results.
 
 ::: {.callout-important title="Save your passphrase now"}
 Nobody can recover it for you. If you lose it, you have to seal your data and approve your code again in every project. [Save it](#save-your-passphrase) before you go on.

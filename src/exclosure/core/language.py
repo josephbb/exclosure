@@ -40,6 +40,10 @@ class Language(ABC):
     def install_command(self) -> list[str]:
         """Return the command that installs the packages in the lockfile."""
 
+    def install_error(self, output: str) -> str:
+        """Return the part of a failed installation's output that explains the problem."""
+        return "\n".join(output.strip().splitlines()[-15:])
+
     @abstractmethod
     def other_site(self, project: Path) -> dict[str, str]:
         """Return variables that make the installer use another site, if the usual one fails.

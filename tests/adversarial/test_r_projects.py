@@ -176,6 +176,15 @@ def test_only_a_project_that_uses_just_cran_tries_another_site(tmp_path):
     assert renv.R().other_site(tmp_path) == {}
 
 
+def test_an_r_install_error_keeps_the_missing_library_message():
+    traceback = "\n".join(f"{frame}: some_function()" for frame in range(20, 0, -1))
+    message = "libuv.so.1: cannot open shared object file: No such file or directory"
+    output = f"Installing fs\nError: fs could not load\n{message}\nTraceback (most recent calls last):\n{traceback}"
+    error = renv.R().install_error(output)
+    assert message in error
+    assert "some_function()" not in error
+
+
 @pytest.fixture
 def fake_copies_of_r(tmp_path, monkeypatch):
     """Put stand-ins for R on the path. Each says what kind of packages it can use."""
