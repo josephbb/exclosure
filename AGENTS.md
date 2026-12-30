@@ -47,6 +47,9 @@ Follow [Diátaxis](https://diataxis.fr/). Give each page one purpose:
 
 ## Security
 
+- Make Exclosure easy to use. Users should use its protections correctly as a matter of routine, without having to think about them.
+- Make the protected way the default, and the easiest one.
+- Before you ask the user to remember a step, look for a way to make it automatic. If there is none, make Exclosure say when the step is due, and how to do it.
 - Use nono's own features for security, such as limits on files, networks, and credentials. Do not write our own.
 - Before you add a protection, read what nono offers: `nono profile guide` and `nono profile schema`.
 - Write our own only if nono has nothing that fits. Record the reason in a decision record.
