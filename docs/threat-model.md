@@ -91,6 +91,8 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T34 | An agent uses up the computer | A script starts thousands of processes, or fills the memory |
 | T35 | A project attacks the person who checks it | Its Git settings start a program, or hide a changed file from the check. Or a file name wipes a warning from the terminal |
 | T36 | Other code passes as approved code | Someone makes two files with the same SHA-1 hash, and swaps them after the approval. Or they work out a weak signing key |
+| T37 | Exclosure itself brings harmful code | Someone takes over the account of a person who maintains a package that Exclosure uses, and publishes a version that copies signing keys |
+| T38 | A package that a project uses is harmful | An agent suggests a package whose name differs by one letter from a well-known one, and installing it runs its code |
 
 ## 3. What are we going to do about it?
 
@@ -132,6 +134,8 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T34 | Prevent: LIM-1, on Linux and only if the project sets a limit | Every project on a Mac, where LIM-2 says that the limit does not apply |
 | T35 | Prevent: VER-12, VER-13, VER-14. Detect: APR-3 | Other programs that run Git in the folder, such as an editor. `exclosure verify --rebuild`, which runs the project's code in a sandbox |
 | T36 | Prevent: APR-9, SIG-11. Detect: APR-3, APR-10 | An approval from Exclosure 0.1.4 or earlier, which `verify` reports as not checked |
+| T37 | Prevent: SUP-2. Make less likely: SUP-1, SUP-3 | A harmful version that nobody notices before we test with it. Releases are not signed, so someone who takes over the GitHub account could publish one. The programs that people install themselves, such as uv and nono |
+| T38 | Prevent, before the package is used: PRJ-6, PRJ-7. Make less likely: AGT-1 and BLD-13, which limit it to the sandbox | Python projects from Exclosure 0.1.5 or earlier. R packages that the user adds, and renv itself, which `exclosure new` gets from CRAN and runs for an R project. Any code that the user runs without `exclosure` |
 
 Five choices follow from this table:
 

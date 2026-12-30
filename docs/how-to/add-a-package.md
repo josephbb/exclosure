@@ -19,6 +19,8 @@ Use this guide if your code needs a package that the project doesn't have. An ag
 
    This runs with your own permissions, not in the sandbox. Check the name first, because an agent can suggest a package that doesn't exist, or one with a similar name.
 
+   In a Python project, uv may stop and say `Wheels are required`. Then the package isn't ready to install, and uv would have to run the package's own code on your computer. If you trust the package, remove `no-build = true` from `pyproject.toml`, and add the package again. R has no such setting, so installing an R package can always run its code.
+
 3. Commit the change:
 
    ```bash

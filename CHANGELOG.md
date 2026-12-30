@@ -8,6 +8,11 @@ What changed in each version, for people who use Exclosure. To update, see [Inst
 
 - `install.sh` installs the same versions of other packages that Exclosure was tested with, and stops if one was changed since. Before, it installed the newest ones.
 - Only `exclosure new` runs code from other packages. Before, every command loaded them.
+- A new Python project refuses a package that has to run its own code to be installed. Before, `exclosure new` and `uv add` ran that code on your computer, outside the sandbox. You can [allow it](docs/how-to/add-a-package.md) for a project.
+
+### What to do after you update
+
+- **Protect the Python projects that you already have.** In each one's `pyproject.toml`, add the line `no-build = true` below `[tool.uv]`. This counts as a change to the code, so commit it, approve it, and build again.
 
 ## 0.1.5 (December 30, 2026)
 

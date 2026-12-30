@@ -115,5 +115,6 @@ def _run(command: list[str], folder: Path) -> None:
     except (OSError, subprocess.CalledProcessError) as error:
         raise ExclosureError(
             f"The files were created, but '{' '.join(command)}' failed.",
-            f"Install {command[0]} if needed, then run that command in {folder}.",
+            f"Correct the problem named above, or install {command[0]} if it is missing. Then run that "
+            f"command in {folder}.",
         ) from error

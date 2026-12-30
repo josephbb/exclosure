@@ -39,7 +39,7 @@ def installed(copy):
     return {tuple(folder.stem.replace("_", "-").rsplit("-", 1)) for folder in folders}
 
 
-def test_only_the_tested_versions_are_installed(copy):
+def test_sup_1_only_the_tested_versions_are_installed(copy):
     """The newest ones may have changed since the tests, for better or worse."""
     older = {("packaging", "25.0"), ("pathspec", "0.12.1")}
     choices = [part for name, version in older for part in ("--upgrade-package", f"{name}=={version}")]
@@ -54,7 +54,7 @@ def test_only_the_tested_versions_are_installed(copy):
     assert {package for package in installed(copy) if package[0] != "exclosure"} == tested
 
 
-def test_a_package_that_changed_since_the_tests_is_refused(copy):
+def test_sup_2_a_package_that_changed_since_the_tests_is_refused(copy):
     lock = copy / "uv.lock"
     before, name, after = lock.read_text().partition('name = "funcy"\nversion')
     changed, end, rest = after.partition("[[package]]")
@@ -63,11 +63,11 @@ def test_a_package_that_changed_since_the_tests_is_refused(copy):
     done = install(copy)
     assert done.returncode == 1
     assert "Hash mismatch" in done.stderr
-    assert "Nothing was installed" in done.stderr
+    assert "SUP-2" in done.stderr
     assert not installed(copy)
 
 
-def test_most_commands_run_no_code_from_other_packages(project):
+def test_sup_3_most_commands_run_no_code_from_other_packages(project):
     """Those that sign or check something are the ones to protect. -S hides every package from Python."""
     settings = {"PYTHONPATH": str(REPOSITORY / "src")}
     for command in (["verify"], ["show"], ["data", "list"], ["approve", "--help"], ["--version"]):

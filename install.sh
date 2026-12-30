@@ -22,7 +22,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 if ! UV_PROJECT_ENVIRONMENT="$work/packages" \
     uv sync --project "$folder" --quiet --frozen --no-dev --group build --no-install-project; then
-    echo "Nothing was installed, because uv could not get the packages that Exclosure needs." >&2
+    echo "Nothing was installed, because uv could not get the packages that Exclosure needs (SUP-2)." >&2
     echo "  Next step: if the message above says 'Hash mismatch', a package was changed after we tested it." >&2
     echo "  Do not install it another way. Tell us, as SECURITY.md describes." >&2
     echo "  Otherwise, update uv, check your internet connection, and try again." >&2
