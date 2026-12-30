@@ -1,0 +1,23 @@
+# Look at the code every day with the newest versions of Ruff and Bandit. Between days the code may be
+# the same, but their rules are not. If they find something, this fails, and GitHub sends an email.
+name: Daily check
+
+on:
+  schedule:
+    - cron: "23 7 * * *" # In UTC. GitHub is less busy when it is not the start of an hour.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv
+      - run: uv lock --upgrade-package ruff --upgrade-package bandit
+      - run: ./check.sh
