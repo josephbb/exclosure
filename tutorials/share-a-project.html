@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c9524a86c904ce1384ba0b661e34084c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b4f71fc2c0391114efd6a1358ed3ab86.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-c05f63ff40460d1d370356dab4e7567b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-b4f71fc2c0391114efd6a1358ed3ab86.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-92bba47ea4b05d1849b2b2f88218234a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-fba2c0afd2a3b8aba3ad212e57db77f5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-92bba47ea4b05d1849b2b2f88218234a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -671,6 +671,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Commands</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What Exclosure can check</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -919,6 +925,48 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">37. Try CRAN’s main site if a copy fails</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0039-approved-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">39. Give a build only reviewed inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0040-remove-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">40. Stage removal before publishing a manifest</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0041-publish-build.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">41. Publish results and their record together</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0042-ignore-scratch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">42. Keep trial files out of Git by default</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0043-sign-build.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">43. Have the signer attest to the build record</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0044-strict-verify.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">44. Make strict verification opt-in</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0045-rebuild.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">45. Offer a read-only comparison with a fresh build</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -955,6 +1003,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="lesson-6-share-it" class="level1">
 <h1>Lesson 6: Share it</h1>
+<p><span class="human-tested" title="A person has gone through this page">Human tested</span></p>
 <p>Someone who gets your result has to trust that it belongs with your data and your code. In this lesson, you share the project, and then you play the colleague who receives it. You check the data, the signature, and the result itself. You don’t need a model or an account.</p>
 <p>You need the project from <a href="../tutorials/swap-a-file.html">Lesson 4</a>. If you don’t have it, <a href="../tutorials/catch-up.html">catch up</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/Projects/plants</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -978,6 +1027,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/plants.csv ~/more-plants.csv data/raw/</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> verify</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The last line says <code>No check failed.</code> These are the same files that you sealed. If one digit were different, the check would fail, as you saw in Lesson 2.</p>
+<p>Look for lines marked <code>not checked</code> too. A colleague who gets a zip without Git history can still check whether the sealed data match the build record. To check the approval and compare the code with the build’s commit, they need the Git history and approval tags.</p>
 </section>
 <section id="check-who-signed-it" class="level2">
 <h2 class="anchored" data-anchor-id="check-who-signed-it">3. Check who signed it</h2>
@@ -994,7 +1044,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="run-the-code-again" class="level2">
 <h2 class="anchored" data-anchor-id="run-the-code-again">4. Run the code again</h2>
-<p>So far, the checks say that nothing has changed since you built the result. They don’t say that the code really gives it. Your colleague can find out:</p>
+<p>The signatures on the data manifests and the approval cover those records. A match between the result and the build record alone cannot tell you who made the result. Look for a separate build signature before attributing it to a signer. Your colleague can run the code to see whether it gives the same result.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> run</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">diff</span> results/mean_height.txt scratch/results/mean_height.txt <span class="kw">&amp;&amp;</span> <span class="bu">echo</span> <span class="st">"The results are the same."</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>exclosure run</code> lets the code write only to <code>scratch/</code>, so your colleague can try it without giving it access to other files.</p>
@@ -1012,7 +1062,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="what-youve-seen">What you’ve seen</h2>
 <ul>
 <li><code>exclosure verify</code> tells a colleague whether the data, the code, and the result belong together.</li>
-<li>It proves who signed them only if your colleague has your public key from another place.</li>
+<li>A public key from another place lets your colleague check who signed the manifests and the approval.</li>
 <li>Instructions for agents from someone else don’t take effect until you’ve signed them.</li>
 </ul>
 <p>Only you can approve and build this project, because an approval is tied to your key.</p>

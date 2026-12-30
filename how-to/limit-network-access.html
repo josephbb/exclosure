@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c9524a86c904ce1384ba0b661e34084c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b4f71fc2c0391114efd6a1358ed3ab86.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-c05f63ff40460d1d370356dab4e7567b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-b4f71fc2c0391114efd6a1358ed3ab86.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-92bba47ea4b05d1849b2b2f88218234a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-fba2c0afd2a3b8aba3ad212e57db77f5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-92bba47ea4b05d1849b2b2f88218234a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -671,6 +671,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Commands</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What Exclosure can check</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -919,6 +925,48 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">37. Try CRAN’s main site if a copy fails</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0039-approved-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">39. Give a build only reviewed inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0040-remove-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">40. Stage removal before publishing a manifest</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0041-publish-build.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">41. Publish results and their record together</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0042-ignore-scratch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">42. Keep trial files out of Git by default</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0043-sign-build.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">43. Have the signer attest to the build record</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0044-strict-verify.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">44. Make strict verification opt-in</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0045-rebuild.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">45. Offer a read-only comparison with a fresh build</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -983,11 +1031,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td><code>local</code></td>
-<td>Only this computer</td>
+<td>No outside sites</td>
 </tr>
 </tbody>
 </table>
-<p>With every choice, agents can reach servers on this computer, such as a model that runs there.</p>
+<p>On macOS, an agent can also reach servers on this computer with every choice. On Linux, a session with a limit has its own <code>localhost</code>. This also applies to <code>open</code> while nono holds a model key. For a model running on the same computer, see <a href="../explanation/limitations.html#advanced">how to connect a local model on Linux</a>.</p>
 <section id="choose-a-limit-for-this-computer" class="level2">
 <h2 class="anchored" data-anchor-id="choose-a-limit-for-this-computer">Choose a limit for this computer</h2>
 <p>It applies to every project, from the next session on.</p>
@@ -996,7 +1044,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>To allow only certain sites, name them all in one command:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> network listed api.openai.com</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>If you sign in to OpenAI with a ChatGPT account, use <code>chatgpt.com</code> and <code>auth.openai.com</code> instead. To allow every name that ends in <code>.example.org</code>, use <code>'*.example.org'</code>, with the quotation marks.</p>
-<p>To use only models that run on your computer:</p>
+<p>To block outside sites, run this command.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> network local</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>To remove the limit:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> network open</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1032,7 +1080,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="if-a-program-cannot-connect" class="level2">
 <h2 class="anchored" data-anchor-id="if-a-program-cannot-connect">If a program cannot connect</h2>
-<p>Some programs cannot connect through nono: on macOS even with <code>open</code>, and on Linux under a limit. A program that ignores the usual proxy settings is one. Examples are SSH, and most programs that connect to a database.</p>
+<p>Programs that ignore the usual proxy settings can fail to connect through nono. Examples include SSH and many database clients. On macOS this applies even with <code>open</code>. On Linux it applies under a limit or while nono holds a model key.</p>
 <ol type="1">
 <li>Read the code that needs the connection. Outside the sandbox, it can do anything that you can.</li>
 <li>Run it yourself, in an ordinary terminal.</li>
@@ -1044,7 +1092,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>Exclosure tests the limit before each session, and stops if it does not work.</li>
 <li>Exclosure installs the project’s packages before a limited session starts, because the agent may be unable to. To add one, see <a href="../how-to/add-a-package.html">Add a package</a>.</li>
-<li><code>exclosure run</code> has the same limit as an agent, because an agent may have written the code. <code>exclosure build</code> never has network access.</li>
+<li>While <code>exclosure run</code> and <code>exclosure build</code> install packages, the installer can reach any site. After that, <code>exclosure run</code> has the same limit as an agent, because an agent may have written the code. The analysis in a build has no network access.</li>
 <li>OpenCode looks up new models only with <code>open</code>.</li>
 </ul>
 <p>A limit does not stop every way out. For example, a hosted model receives what its agent reads. To see which sites an agent reached, see <a href="../how-to/see-past-sessions.html">See what past sessions did</a>.</p>

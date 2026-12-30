@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c9524a86c904ce1384ba0b661e34084c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b4f71fc2c0391114efd6a1358ed3ab86.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-c05f63ff40460d1d370356dab4e7567b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-b4f71fc2c0391114efd6a1358ed3ab86.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-92bba47ea4b05d1849b2b2f88218234a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-fba2c0afd2a3b8aba3ad212e57db77f5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-92bba47ea4b05d1849b2b2f88218234a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -671,6 +671,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Commands</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What Exclosure can check</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -919,6 +925,48 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">37. Try CRAN’s main site if a copy fails</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0039-approved-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">39. Give a build only reviewed inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0040-remove-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">40. Stage removal before publishing a manifest</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0041-publish-build.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">41. Publish results and their record together</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0042-ignore-scratch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">42. Keep trial files out of Git by default</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0043-sign-build.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">43. Have the signer attest to the build record</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0044-strict-verify.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">44. Make strict verification opt-in</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0045-rebuild.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">45. Offer a read-only comparison with a fresh build</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -1023,6 +1071,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://opencode.ai/v2/install <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p>Open a new terminal, so that it can find the new commands.</p></li>
 </ol>
+<p>If this is your first time using Git, <a href="../tutorials/set-up-your-computer.html#set-your-git-identity">set your Git identity</a> for commits and signed approvals.</p>
 </section>
 <section id="on-linux" class="level3">
 <h3 class="anchored" data-anchor-id="on-linux">On Linux</h3>
@@ -1041,7 +1090,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>Network access</td>
-<td><code>exclosure network</code> can limit this. Builds still have no network access. <span class="osnote linux"><span class="osflag linux">Linux</span> A network limit needs a one-time setup first. See <a href="../explanation/limitations.html#advanced">Limitations</a>.</span></td>
+<td><code>exclosure network</code> can limit this. The analysis in a build runs without network access after package installation. <span class="osnote linux"><span class="osflag linux">Linux</span> A network limit needs a one-time setup first. See <a href="../explanation/limitations.html#advanced">Limitations</a>.</span></td>
 </tr>
 <tr class="even">
 <td>Your models’ keys</td>
@@ -1087,6 +1136,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="for-r-projects" class="level3">
 <h3 class="anchored" data-anchor-id="for-r-projects">For R projects</h3>
 <p>On Ubuntu or Debian, run <code>sudo apt install r-base r-base-dev</code>. Exclosure uses packages that are ready to run where it can, and builds the others.</p>
+<p>On Ubuntu 24.04, installing the R package <code>fs</code> can fail because <code>libuv.so.1</code> or <code>uv.h</code> is missing. Install <a href="https://packages.ubuntu.com/noble/libuv1-dev">Ubuntu’s libuv development package</a> and retry the build. It provides the header for source packages and installs the runtime library for binary packages.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install libuv1-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>On a Mac, install R from CRAN, even if you have another copy. It can use packages that are ready to run, while a copy from Nix must build each one. If there are several copies, Exclosure uses the one from CRAN.</p>
 <p>If the packages cannot be installed from the usual copy of CRAN, Exclosure tries CRAN’s main site once. It does this only for a project whose <code>renv.lock</code> names no other site.</p>
 </section>
@@ -1098,11 +1149,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="install-exclosure-1" class="level2">
 <h2 class="anchored" data-anchor-id="install-exclosure-1">2. Install Exclosure</h2>
 <p>Download Exclosure:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/josephbb/exclosure.git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/josephbb/exclosure.git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Then install it, and set up your computer:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./install.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./install.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Exclosure asks you to choose a passphrase. <a href="../tutorials/set-up-your-computer.html#save-your-passphrase">Save it somewhere safe</a>, because nobody can recover it for you.</p>
 <p>To update Exclosure later, run <code>git pull</code>, then <code>./install.sh</code> again. A project from an earlier version may then need <a href="../how-to/sign-on-this-computer.html">new signatures</a>. To remove Exclosure, run <code>uv tool uninstall exclosure</code>.</p>
 </section>

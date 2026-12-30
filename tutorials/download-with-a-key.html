@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c9524a86c904ce1384ba0b661e34084c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b4f71fc2c0391114efd6a1358ed3ab86.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-c05f63ff40460d1d370356dab4e7567b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-b4f71fc2c0391114efd6a1358ed3ab86.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-92bba47ea4b05d1849b2b2f88218234a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-fba2c0afd2a3b8aba3ad212e57db77f5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-92bba47ea4b05d1849b2b2f88218234a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -671,6 +671,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Commands</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What Exclosure can check</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -919,6 +925,48 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">37. Try CRAN’s main site if a copy fails</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0039-approved-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">39. Give a build only reviewed inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0040-remove-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">40. Stage removal before publishing a manifest</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0041-publish-build.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">41. Publish results and their record together</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0042-ignore-scratch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">42. Keep trial files out of Git by default</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0043-sign-build.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">43. Have the signer attest to the build record</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0044-strict-verify.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">44. Make strict verification opt-in</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0045-rebuild.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">45. Offer a read-only comparison with a fresh build</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -956,6 +1004,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="download-data-without-sharing-your-key" class="level1">
 <h1>Download data without sharing your key</h1>
+<p><span class="human-tested" title="A person has gone through this page">Human tested</span></p>
 <p>Many data sources want an API key. If an agent writes the download script, the key could end up in the script, in Git, or on somebody else’s server. In this tutorial, you download real data from NASA with a script that never sees the key. You don’t need an account or a model, because NASA has a public key for practice.</p>
 <p>Before you start, finish the <a href="../tutorials/index.html">lessons</a>, or at least <a href="../tutorials/set-up-your-computer.html">set up your computer</a>. Have your passphrase ready, because Exclosure asks for it when you seal data or approve code.</p>
 <section id="make-a-project-for-downloaded-data" class="level2">
@@ -1016,9 +1065,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="use-the-key-in-this-project" class="level2">
 <h2 class="anchored" data-anchor-id="use-the-key-in-this-project">5. Use the key in this project</h2>
-<p>Open <code>exclosure.toml</code> in your editor, and write the key’s name under <code>[download]</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[download]</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dt">key</span> <span class="op">=</span> <span class="st">"nasa"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Find <code>[download]</code> in <code>exclosure.toml</code>. Replace the existing <code>key = ""</code> line with this:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">key</span> <span class="op">=</span> <span class="st">"nasa"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Only the name goes in the project, so you can share this file. Commit your work:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Add the download"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

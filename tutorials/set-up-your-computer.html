@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c9524a86c904ce1384ba0b661e34084c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b4f71fc2c0391114efd6a1358ed3ab86.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-c05f63ff40460d1d370356dab4e7567b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-b4f71fc2c0391114efd6a1358ed3ab86.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-92bba47ea4b05d1849b2b2f88218234a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-fba2c0afd2a3b8aba3ad212e57db77f5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-92bba47ea4b05d1849b2b2f88218234a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -671,6 +671,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Commands</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What Exclosure can check</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -919,6 +925,48 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">37. Try CRAN’s main site if a copy fails</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0039-approved-inputs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">39. Give a build only reviewed inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0040-remove-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">40. Stage removal before publishing a manifest</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0041-publish-build.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">41. Publish results and their record together</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0042-ignore-scratch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">42. Keep trial files out of Git by default</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0043-sign-build.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">43. Have the signer attest to the build record</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0044-strict-verify.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">44. Make strict verification opt-in</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0045-rebuild.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">45. Offer a read-only comparison with a fresh build</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -939,6 +987,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#on-a-mac" id="toc-on-a-mac" class="nav-link" data-scroll-target="#on-a-mac">On a Mac</a></li>
   <li><a href="#on-linux" id="toc-on-linux" class="nav-link" data-scroll-target="#on-linux">On Linux</a></li>
+  <li><a href="#set-your-git-identity" id="toc-set-your-git-identity" class="nav-link" data-scroll-target="#set-your-git-identity">Set your Git identity</a></li>
   </ul></li>
   <li><a href="#install-exclosure" id="toc-install-exclosure" class="nav-link" data-scroll-target="#install-exclosure">2. Install Exclosure</a></li>
   <li><a href="#connect-a-model" id="toc-connect-a-model" class="nav-link" data-scroll-target="#connect-a-model">3. Connect a model</a></li>
@@ -958,6 +1007,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="set-up-your-computer" class="level1">
 <h1>Set up your computer</h1>
+<p><span class="human-tested" title="A person has gone through this page">Human tested</span></p>
 <div class="callout callout-style-default callout-warning callout-titled" title="Do these steps yourself">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -992,23 +1042,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://opencode.ai/v2/install <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Open a new terminal, so that it can find the new commands. We have tested Exclosure on Ubuntu 26.04, where <a href="../how-to/install.html#on-linux">some protections are weaker</a>.</p>
 </section>
+<section id="set-your-git-identity" class="level3">
+<h3 class="anchored" data-anchor-id="set-your-git-identity">Set your Git identity</h3>
+<p>If this is your first time using Git, set the name and email you want recorded in commits and signed approvals. Use your own details in these commands.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.name <span class="st">"Your Name"</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.email <span class="st">"you@example.com"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
 </section>
 <section id="install-exclosure" class="level2">
 <h2 class="anchored" data-anchor-id="install-exclosure">2. Install Exclosure</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/josephbb/exclosure.git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./install.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/josephbb/exclosure.git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./install.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="connect-a-model" class="level2">
 <h2 class="anchored" data-anchor-id="connect-a-model">3. Connect a model</h2>
 <p>Start OpenCode once, and connect it to your model:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>To leave OpenCode, type <code>/exit</code>.</p>
 </section>
 <section id="set-up-exclosure" class="level2">
 <h2 class="anchored" data-anchor-id="set-up-exclosure">4. Set up Exclosure</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Exclosure asks for your name, and creates a key that signs your work. It also asks you to choose a passphrase for the key. You need it each time you seal data or approve code.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Exclosure asks for your name, and creates a key that signs your work. It also asks you to choose a passphrase for the key. You need it each time you seal data, approve code, or build results.</p>
 <div class="callout callout-style-default callout-important callout-titled" title="Save your passphrase now">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1048,7 +1104,7 @@ This computer is ready.</code></pre>
 </ul>
 <p>Don’t save it in a project, where agents can read it. Don’t type it into a chat with an agent.</p>
 <p>The passphrase works only together with your key, which is a file on this computer. So back up the key too. Copy both of its files to a thumb drive, and put the path to your own drive in place of <code>/Volumes/MY-DRIVE</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/.ssh/exclosure_ed25519 ~/.ssh/exclosure_ed25519.pub /Volumes/MY-DRIVE/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/.ssh/exclosure_ed25519 ~/.ssh/exclosure_ed25519.pub /Volumes/MY-DRIVE/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Keep the passphrase and the key in different places. Anyone who has both can sign as you.</p>
 <p>If you ever lose one of them, see <a href="../how-to/troubleshoot.html">Troubleshooting</a>.</p>
 </section>
