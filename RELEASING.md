@@ -1,39 +1,66 @@
 # Publish a release
 
-Daily work and its history stay in a private repository. GitHub gets one commit for each release, and serves the website at [exclosure.dev](https://exclosure.dev). [Decision 16](docs/decisions/0016-publish-releases-without-the-history.md) gives the reasons.
+The main copy is [on GitHub](https://github.com/josephbb/exclosure), which also serves the website at [exclosure.dev](https://exclosure.dev). Daily work goes to the `next` branch. The `main` branch holds only released versions, because people install Exclosure from it. [Decision 48](docs/decisions/0048-work-in-public-on-github.md) gives the reasons.
 
 ## Set up once
 
-1. Create an empty public repository on GitHub, without a README or a license.
-2. Connect this copy to it:
+1. Connect this copy to GitHub:
 
    ```bash
    git remote add github https://github.com/josephbb/exclosure.git
    ```
 
-3. Choose the email address that releases show. GitHub lists a private one in **Settings**, under **Emails**.
+2. Install [GitHub's command-line tool](https://cli.github.com/), and sign in:
+
+   ```bash
+   gh auth login
+   ```
+
+3. Choose the email address that your commits and releases show. GitHub lists a private one in **Settings**, under **Emails**.
 
    ```bash
    git config release.email ADDRESS
+   git config user.email ADDRESS
    ```
 
-4. If your usual copy of Quarto cannot build the website, name one that can. For example, RStudio has its own:
+4. Have Git run `check.sh` before each push. It looks for mistakes, security problems, and private details.
+
+   ```bash
+   git config core.hooksPath hooks
+   ```
+
+5. If your usual copy of Quarto cannot build the website, name one that can. For example, RStudio has its own:
 
    ```bash
    git config release.quarto /Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto
    ```
 
-## Publish
+6. In the repository's **Settings** on GitHub, turn on **Private vulnerability reporting**. The form that [SECURITY.md](SECURITY.md) links to needs it.
 
-1. Change the version in `pyproject.toml` and `src/exclosure/__init__.py`.
-2. Run `uv lock`, and commit all three files.
-3. Run the script with the same version:
+## Share daily work
+
+Commit to `next`, and push it:
+
+```bash
+git push github next
+```
+
+Each commit becomes public at once. If a commit fixes a security problem, don't push it. Publish the release with the fix first, which pushes the commit too.
+
+## Publish a version
+
+1. In `CHANGELOG.md`, add a section for the version, such as `## 0.2.0`. Say what changed for users, and what they have to do. If the version fixes a security problem, say so first.
+2. Change the version in `pyproject.toml` and `src/exclosure/__init__.py`.
+3. Run `uv lock`, and commit these changes.
+4. Run the script with the same version:
 
    ```bash
-   ./release.sh 0.1.0
+   ./release.sh 0.2.0
    ```
 
-The script builds the website and tests the code in a clean copy. It stops if a file contains your private server's name, your home folder, or the email address that you commit with. Then it lists what will become public, and publishes only if you type `yes`.
+The script looks for mistakes and private details, builds the website, and tests the code in a clean copy. This can take half an hour. Then it shows what will become public, and publishes only if you type `yes`.
+
+To let people try a version early, add `rc1` to its number, such as `0.2.0rc1`. It uses the notes for `0.2.0`. GitHub marks it as a pre-release, and the website and `main` stay as they are.
 
 ## Connect the domain, after the first release
 
@@ -53,14 +80,10 @@ The script builds the website and tests the code in a clean copy. It stops if a 
 
 ## Accept a contribution
 
-Do not merge a pull request on GitHub, because the next release would undo it. Copy its commits here instead, where `12` is its number:
+Merge the pull request on GitHub, into `next`. The author keeps the credit. Then update this copy:
 
 ```bash
-git fetch github pull/12/head
+git pull github next
 ```
 
-```bash
-git cherry-pick github/main..FETCH_HEAD
-```
-
-The author keeps the credit in the private history. A release shows only your name, so thank them in the pull request before you close it.
+If the pull request is for `main`, change its branch on GitHub first.

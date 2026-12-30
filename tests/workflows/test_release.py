@@ -1,7 +1,6 @@
-"""Publish releases to a folder that stands in for GitHub, with stand-ins for uv and Quarto."""
+"""Publish releases to a folder that stands in for GitHub, with stand-ins for the programs they need."""
 
 import os
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -16,6 +15,17 @@ case "$*" in
     "version --short") cat VERSION ;;
     *"exclosure --version") echo "exclosure $(cat VERSION)" ;;
     *pytest*) [ ! -f broken ] ;;
+    *ruff*) [ ! -f mistake ] ;;
+    *bandit*) [ ! -f unsafe ] ;;
+esac
+"""
+_GH = """#!/bin/sh
+case "$1" in
+    auth) [ ! -f "$HOME/../signed-out" ] ;;
+    release)
+        echo "$*" >"$HOME/../page.txt"
+        while [ "$1" != --notes-file ]; do shift; done
+        cat "$2" >>"$HOME/../page.txt" ;;
 esac
 """
 _QUARTO = """#!/bin/sh
@@ -28,29 +38,33 @@ echo x > docs/_site/_part/x
 
 
 class Release:
-    """A private repository, and the public one that it publishes to."""
+    """Someone's copy of the code, and the public repository that it publishes to."""
 
     def __init__(self, folder: Path) -> None:
         self.folder, self.public, self.programs = folder / "work", folder / "public.git", folder / "programs"
         self.programs.mkdir()
         (folder / "home").mkdir()
-        for name, text in (("uv", _UV), ("quarto", _QUARTO)):
+        for name, text in (("uv", _UV), ("quarto", _QUARTO), ("gh", _GH)):
             (self.programs / name).write_text(text)
             (self.programs / name).chmod(0o755)
         self.environment = {
             "PATH": f"{self.programs}:{os.environ['PATH']}", "HOME": str(folder / "home"),
-            "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
+            "GIT_CONFIG_GLOBAL": str(folder / "gitconfig"), "GIT_CONFIG_SYSTEM": os.devnull,
         }  # fmt: skip
+        (folder / "gitconfig").write_text("[user]\n\temail = owner@private.example\n")
+        self.page = folder / "page.txt"
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", self.public], check=True)
-        subprocess.run(["git", "init", "-q", "-b", "main", self.folder], check=True)
+        subprocess.run(["git", "init", "-q", "-b", "next", self.folder], check=True)
         for name, value in (
-            ("user.name", "Owner"), ("user.email", "owner@private.example"),
+            ("user.name", "Owner"), ("user.email", "owner@public.example"),
             ("release.email", "owner@public.example"),
         ):  # fmt: skip
             self.git("config", name, value)
         self.git("remote", "add", "origin", "https://owner@forge.private.example:3000/owner/code.git")
         self.git("remote", "add", "github", str(self.public))
-        shutil.copy(REPOSITORY / "release.sh", self.folder)
+        for name in ("release.sh", "check.sh"):
+            shutil.copy(REPOSITORY / name, self.folder)
+        self.save("CHANGELOG.md", "# Changes\n\n## 0.2.0\n\n- Second.\n\n## 0.1.0\n\n- First.\n")
         self.save("docs/index.html", "First page\n")
         self.save("VERSION", "0.1.0\n")
 
@@ -65,7 +79,7 @@ class Release:
         path.parent.mkdir(exist_ok=True)
         path.write_text(text)
         self.git("add", "--all")
-        self.git("commit", "-q", "-m", f"Private note about {name}")
+        self.git("commit", "-q", "-m", f"Change {name}")
 
     def publish(self, version: str, answer: str = "yes") -> subprocess.CompletedProcess:
         command = [self.folder / "release.sh", version]
@@ -82,27 +96,39 @@ def release(tmp_path) -> Release:
     return Release(tmp_path)
 
 
-def test_each_release_is_one_commit_that_follows_the_last(release):
+def test_a_release_moves_main_forward_and_replaces_the_website(release):
     assert "Published version 0.1.0" in release.publish("0.1.0").stdout
     release.save("notes.txt", "More\n")
     release.save("VERSION", "0.2.0\n")
     said = release.publish("0.2.0").stdout
-    assert "notes.txt" in said and "made on GitHub" not in said
-    for branch in ("main", "gh-pages"):
-        shown = release.git("log", "--format=%an <%ae> %cn <%ce> %B", branch, folder=release.public)
-        owner = "Owner <owner@public.example>"
-        assert shown.split("\n") == [f"{owner} {owner} Release 0.2.0", "", f"{owner} {owner} Release 0.1.0"]
-    # The files are the same, and nothing else came with them.
-    assert release.git("rev-parse", "main^{tree}", folder=release.public) == release.git(
-        "rev-parse", "HEAD^{tree}"
-    )
-    everything = release.git("cat-file", "--batch-all-objects", "--batch-check", folder=release.public)
-    assert len(re.findall(" commit ", everything)) == 4
+    assert "notes.txt" in said and "- Second." in said and "- First." not in said
+    head = release.git("rev-parse", "HEAD")
+    for name in ("main", "next", "v0.2.0"):
+        assert release.git("rev-parse", name, folder=release.public) == head
+    shown = release.git("log", "--format=%an <%ae> %cn <%ce> %s", "gh-pages", folder=release.public)
+    owner = "Owner <owner@public.example>"
+    assert shown.split("\n") == [f"{owner} {owner} Release 0.2.0", f"{owner} {owner} Release 0.1.0"]
     assert release.git("tag", folder=release.public).split() == ["v0.1.0", "v0.2.0"]
     website = release.git("ls-tree", "-r", "--name-only", "gh-pages", folder=release.public).split()
     assert website == [".nojekyll", "_part/x", "index.html"]
+    page = release.page.read_text()
+    assert "release create v0.2.0" in page and "--prerelease=false" in page
+    assert "- Second." in page and "- First." not in page
     assert release.git("status", "--porcelain") == "" and release.git("tag") == ""
     assert not list(Path(release.environment["HOME"]).iterdir())  # The clean copies are gone.
+
+
+def test_an_early_version_leaves_main_and_the_website_alone(release):
+    release.publish("0.1.0")
+    before = [release.git("rev-parse", name, folder=release.public) for name in ("main", "gh-pages")]
+    release.save("VERSION", "0.2.0rc1\n")
+    said = release.publish("0.2.0rc1").stdout
+    assert "try it early" in said and "Published version 0.2.0rc1" in said
+    assert before == [release.git("rev-parse", name, folder=release.public) for name in ("main", "gh-pages")]
+    for name in ("next", "v0.2.0rc1"):
+        assert release.git("rev-parse", name, folder=release.public) == release.git("rev-parse", "HEAD")
+    page = release.page.read_text()
+    assert "--prerelease=true" in page and "- Second." in page
 
 
 @pytest.mark.parametrize("answer", ["", "no", "y", "YES please"])
@@ -111,7 +137,10 @@ def test_only_yes_publishes(release, answer):
     assert said.returncode == 0 and "Nothing was published." in said.stdout and release.branches() == ""
 
 
-@pytest.mark.parametrize("private", ["forge.private.example", "owner@private.example", "HOME"])
+PRIVATE = ["forge.private.example", "owner@private.example", "HOME"]
+
+
+@pytest.mark.parametrize("private", PRIVATE)
 @pytest.mark.parametrize("name", ["code.py", "docs/page.html"])
 def test_private_details_stop_a_release(release, private, name):
     private = private.replace("HOME", release.environment["HOME"])
@@ -120,6 +149,51 @@ def test_private_details_stop_a_release(release, private, name):
     assert (
         said.returncode == 1 and private in said.stderr and name in said.stderr and release.branches() == ""
     )
+
+
+@pytest.mark.parametrize("private", PRIVATE)
+@pytest.mark.parametrize("place", ["an earlier commit", "a message", "an address"])
+def test_private_details_in_a_commit_stop_a_push_and_a_release(release, private, place):
+    """A later commit takes the detail out of the files, but the earlier one would still be public."""
+    private = private.replace("HOME", release.environment["HOME"])
+    release.git("config", "core.hooksPath", str(REPOSITORY / "hooks"))
+    if place == "an earlier commit":
+        release.save("code.py", f"See {private}/x\n")
+    elif place == "a message":
+        release.git("commit", "-q", "--allow-empty", "-m", f"Copy from {private}")
+    else:
+        release.git("-c", f"user.email={private}", "commit", "-q", "--allow-empty", "-m", "Change")
+    commit = release.git("rev-parse", "HEAD")
+    release.save("code.py", "Clean\n")
+    said = release.publish("0.1.0")
+    assert said.returncode == 1 and commit in said.stderr and release.branches() == ""
+    with pytest.raises(subprocess.CalledProcessError) as problem:
+        release.git("push", "-q", "github", "next")
+    assert commit in problem.value.stderr and release.branches() == ""
+
+
+def test_a_push_of_another_branch_is_checked_too(release):
+    release.git("config", "core.hooksPath", str(REPOSITORY / "hooks"))
+    release.git("switch", "-q", "-c", "old")
+    release.git("commit", "-q", "--allow-empty", "-m", "Copy from forge.private.example")
+    release.git("switch", "-q", "next")
+    for command in (("github", "old"), ("github", "old:next"), ("--all", "github")):
+        with pytest.raises(subprocess.CalledProcessError) as problem:
+            release.git("push", "-q", *command)
+        assert "looks private" in problem.value.stderr and release.branches() == ""
+
+
+def test_a_push_without_private_details_works(release, tmp_path):
+    release.git("config", "core.hooksPath", str(REPOSITORY / "hooks"))
+    release.git("push", "-q", "github", "next", "next:idea")
+    assert release.branches().split() == ["idea", "next"]
+    release.git("push", "-q", "github", "--delete", "idea")
+    assert release.branches() == "next"
+    # The private repository may have private details.
+    release.git("init", "-q", "--bare", str(tmp_path / "private.git"))
+    release.git("remote", "add", "private", str(tmp_path / "private.git"))
+    release.git("commit", "-q", "--allow-empty", "-m", "Copy from forge.private.example")
+    release.git("push", "-q", "private", "next")
 
 
 def test_private_details_that_only_the_website_has_stop_a_release(release):
@@ -145,15 +219,26 @@ def test_a_release_that_is_not_ready_stops(release):
     assert "Unknown option" in said and "could not be built" in said
     release.git("rm", "-q", "broken", "broken-website")
     release.git("commit", "-qm", "Fix it")
+    for name, message in (("mistake", "Ruff found"), ("unsafe", "Bandit found")):
+        release.save(name, "x")
+        assert message in refused("0.1.0")
+        release.git("rm", "-q", name)
+        release.git("commit", "-qm", "Fix it")
     release.git("switch", "-q", "-c", "idea")
-    assert "main branch" in refused("0.1.0")
-    release.git("switch", "-q", "main")
+    assert "next branch" in refused("0.1.0")
+    release.git("switch", "-q", "next")
+    signed_out = release.page.with_name("signed-out")
+    signed_out.touch()
+    assert "not signed in" in refused("0.1.0")
+    signed_out.unlink()
     release.git("config", "--unset", "release.email")
     assert "Which email address" in refused("0.1.0")
     release.git("config", "release.email", "owner@public.example")
     assert release.branches() == ""
     assert release.publish("0.1.0").returncode == 0
     assert "already published" in refused("0.1.0")
+    release.save("VERSION", "0.3.0\n")
+    assert "does not say what is new in 0.3.0" in refused("0.3.0")
 
 
 def test_a_release_uses_the_copy_of_quarto_that_the_user_names(release, tmp_path):
@@ -165,18 +250,34 @@ def test_a_release_uses_the_copy_of_quarto_that_the_user_names(release, tmp_path
     assert "Published version 0.1.0" in release.publish("0.1.0").stdout
 
 
-def test_a_release_lists_the_changes_made_on_github(release, tmp_path):
+@pytest.mark.parametrize("branch", ["main", "next"])
+def test_a_release_never_drops_a_change_made_on_github(release, tmp_path, branch):
     release.publish("0.1.0")
     theirs = tmp_path / "theirs"
-    release.git("clone", "-q", str(release.public), str(theirs))
+    release.git("clone", "-q", "-b", branch, str(release.public), str(theirs))
     (theirs / "fix.txt").write_text("x")
     release.git("add", "--all", folder=theirs)
     person = ("-c", "user.name=Someone", "-c", "user.email=someone@public.example")
     release.git(*person, "commit", "-qm", "Fix\x1b[8m a mistake", folder=theirs)
-    release.git("push", "-q", "origin", "main", folder=theirs)
+    release.git("push", "-q", "origin", branch, folder=theirs)
     release.save("VERSION", "0.2.0\n")
-    said = release.publish("0.2.0", "no").stdout
-    assert "made on GitHub" in said and "Someone: Fix[8m a mistake" in said and "\x1b" not in said
+    said = release.publish("0.2.0")
+    assert said.returncode == 1 and f"git pull github {branch}" in said.stderr
+    release.git("pull", "-q", "--no-rebase", "--no-edit", "github", branch)
+    said = release.publish("0.2.0").stdout
+    assert "Published version 0.2.0" in said and "\x1b" not in said
+    shown = release.git("log", "--format=%an <%ae>: %f", "main", folder=release.public)
+    assert "Someone <someone@public.example>: Fix-8m-a-mistake" in shown  # They keep the credit.
+
+
+def test_a_release_holds_only_what_was_tested(release):
+    """Someone may commit more while the tests run."""
+    tested = release.git("rev-parse", "HEAD")
+    program = release.programs / "quarto"
+    program.write_text(_QUARTO + f"(cd '{release.folder}' && git commit -q --allow-empty -m Late)\n")
+    assert "Published version 0.1.0" in release.publish("0.1.0").stdout
+    assert release.git("rev-parse", "HEAD") != tested
+    assert release.git("rev-parse", "main", folder=release.public) == tested
 
 
 def test_the_website_has_one_address():

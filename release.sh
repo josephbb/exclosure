@@ -1,7 +1,8 @@
 #!/bin/sh
-# Publish a release on GitHub: the code and the website, without the history of how they were made.
+# Publish a version on GitHub: the code, the notes about it, and the website.
 #
-#   ./release.sh VERSION
+#   ./release.sh 0.2.0       a version for everyone
+#   ./release.sh 0.2.0rc1    an early version, which leaves the website and the main branch alone
 #
 # Nothing leaves this computer until you answer yes. RELEASING.md says how to set this up.
 set -eu
@@ -19,6 +20,7 @@ published() { git rev-parse --quiet --verify "refs/remotes/github/$1" || true; }
 
 version=${1:-}
 [ -n "$version" ] || stop "Which version is this?" "add it, such as ./release.sh 0.1.0"
+final=${version%%[a-z]*} # An early version, such as 0.2.0rc1, uses the notes of the one it leads to.
 email=$(git config release.email) || stop "Which email address should the release show?" \
     "run git config release.email ADDRESS. GitHub lists a private one in Settings, under Emails."
 address=$(git remote get-url github 2>/dev/null) || stop "This copy does not know where to publish." \
@@ -26,18 +28,26 @@ address=$(git remote get-url github 2>/dev/null) || stop "This copy does not kno
 quarto=$(git config release.quarto || echo quarto) # Someone may have several copies, and not all may work.
 command -v "$quarto" >/dev/null || stop "Quarto builds the website, and it is not installed." \
     "install it from https://quarto.org/"
+gh auth status >/dev/null 2>&1 || stop "GitHub's command-line tool is missing, or not signed in." \
+    "install it from https://cli.github.com/, then run gh auth login"
 
 for stated in "$(uv version --short)" "$(uv run --quiet exclosure --version)"; do
     [ "${stated#exclosure }" = "$version" ] || stop "The code says that it is ${stated#exclosure }, not $version." \
         "change the version in pyproject.toml and src/exclosure/__init__.py, then commit both and uv.lock"
 done
-[ "$(git branch --show-current)" = main ] || stop "Releases come from the main branch." "run git switch main"
+[ "$(git branch --show-current)" = next ] || stop "Releases come from the next branch." "run git switch next"
 [ -z "$(git status --porcelain)" ] || stop "Some changes are not committed." "commit them, or set them aside"
+code=$(git rev-parse HEAD) # A commit that someone makes during the tests is not part of the release.
 
 # Tags go to a place of their own, because the tags in this copy may mean something else.
 git fetch --quiet --prune --no-tags github '+refs/heads/*:refs/remotes/github/*' '+refs/tags/*:refs/releases/*'
 ! git rev-parse --quiet --verify "refs/releases/v$version" >/dev/null ||
     stop "Version $version is already published." "choose the next version"
+for branch in main next; do
+    [ -z "$(published $branch)" ] || git merge-base --is-ancestor "$(published $branch)" "$code" ||
+        stop "The $branch branch on GitHub has changes that this copy does not have." \
+            "run git pull github $branch, and read what changed"
+done
 
 # --- Build the website and test the code in a clean copy ---
 
@@ -47,9 +57,15 @@ git fetch --quiet --prune --no-tags github '+refs/heads/*:refs/remotes/github/*'
 work=$(mktemp -d "$HOME/.exclosure-release.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/code"
-git archive HEAD | tar -xf - -C "$work/code"
+git archive "$code" | tar -xf - -C "$work/code"
 site="$work/code/docs/_site"
 
+awk -v version="$final" '/^## / { found = ($2 == version); next } found' CHANGELOG.md >"$work/notes.md"
+grep -q '[^[:space:]]' "$work/notes.md" || stop "CHANGELOG.md does not say what is new in $final." \
+    "add a section with the heading ## $final, and commit it"
+
+echo "Looking for mistakes and private details."
+./check.sh
 echo "Building the website."
 (cd "$work/code" && "$quarto" render docs) >"$work/website.log" 2>&1 || {
     tail -n 5 "$work/website.log" >&2
@@ -57,58 +73,50 @@ echo "Building the website."
         "fix the error above and commit. To use another copy of Quarto, run git config release.quarto PATH"
 }
 touch "$site/.nojekyll" # Without this file, GitHub leaves out names that start with an underscore.
-echo "Testing the code. This takes about five minutes."
+./check.sh "$site"
+echo "Testing the code. This can take half an hour."
 (cd "$work/code" && uv run --quiet pytest -q) || stop "Some tests failed." "fix them and commit"
 
-# --- Look for private details ---
+# --- Put the website in one commit that follows the last one ---
 
-server=$(git remote get-url origin 2>/dev/null | sed -E 's|^[a-z]+://||; s|^[^/@]*@||; s|[:/].*||')
-for private in "$server" "$HOME" "$(git config user.email)"; do
-    case "$private" in "" | github.com | "$email") continue ;; esac
-    found=$(git grep -lF -e "$private" HEAD -- && true; cd "$site" && grep -rlF -e "$private" . || true)
-    [ -z "$found" ] || stop "These files contain \"$private\", which looks private:
-$found" "take it out and commit"
-done
-
-# --- Put each part in one commit that follows the last release ---
-
-export GIT_AUTHOR_EMAIL="$email" GIT_COMMITTER_EMAIL="$email"
-commit() {
-    previous=$(published "$2")
-    git commit-tree "$1" ${previous:+-p "$previous"} -m "Release $version"
-}
-# A separate index lets Git store the website without touching this copy's own files.
-export GIT_INDEX_FILE="$work/index"
-git --git-dir="$(git rev-parse --absolute-git-dir)" --work-tree="$site" -C "$site" add --all --force .
-pages=$(commit "$(git write-tree)" gh-pages)
-unset GIT_INDEX_FILE
-code=$(commit "HEAD^{tree}" main)
+set -- "$code:refs/heads/next" "$code:refs/tags/v$version"
+if [ "$version" = "$final" ]; then
+    export GIT_AUTHOR_EMAIL="$email" GIT_COMMITTER_EMAIL="$email"
+    # A separate index lets Git store the website without touching this copy's own files.
+    export GIT_INDEX_FILE="$work/index"
+    git --git-dir="$(git rev-parse --absolute-git-dir)" --work-tree="$site" -C "$site" add --all --force .
+    files=$(git write-tree)
+    unset GIT_INDEX_FILE
+    last=$(published gh-pages)
+    pages=$(git commit-tree "$files" ${last:+-p "$last"} -m "Release $version")
+    set -- "$@" "$code:refs/heads/main" "$pages:refs/heads/gh-pages"
+fi
 
 # --- Ask, then publish ---
 
 echo
 echo "Release $version will be public at $address"
-echo "  Shown as:  $(git show --no-patch --format='%an <%ae>' "$code")"
-echo "  Code:      $(git ls-tree -r --name-only "$code" | wc -l | tr -d ' ') files"
-echo "  Website:   $(git ls-tree -r --name-only "$pages" | wc -l | tr -d ' ') files. To look at it now, open $site/index.html"
+[ "$version" = "$final" ] && echo "  For:       everyone. To look at the website now, open $site/index.html" ||
+    echo "  For:       people who want to try it early. The website and the main branch stay as they are."
+echo "  Files:     $(git ls-tree -r --name-only "$code" | wc -l | tr -d ' ')"
 echo
+echo "New commits:"
+git log --format='  %h %an <%ae>: %s' "$code" $(git for-each-ref --format='^%(objectname)' refs/remotes/github) |
+    tr -d '\033' # Other people may have written these messages, so do not let them change the terminal.
 last=$(published main)
-if [ -n "$last" ]; then
-    echo "Changed since the last release:"
-    git --no-pager diff --stat "$last" "$code"
-    # Someone may have merged a change on GitHub. This release holds only what is in this copy.
-    others=$(git log --format='  %h %an: %s' "$last" --not $(git for-each-ref --format='%(objectname)' refs/releases) |
-        tr -d '\033') # Other people wrote these messages, so do not let them change the terminal.
-    [ -z "$others" ] || printf '\nThese changes were made on GitHub. The release undoes any that you have not copied here:\n%s\n' "$others"
-else
-    echo "This is the first release, so all of these become public:"
-    git ls-tree --name-only "$code" | sed 's/^/  /'
-fi
+[ -z "$last" ] || { printf '\nChanged since the last release:\n' && git --no-pager diff --stat "$last" "$code"; }
+printf '\nNotes:\n'
+cat "$work/notes.md"
 echo
 printf 'Publish it? (yes/no) [no]: '
 read -r answer || answer=no
 [ "$answer" = yes ] || { echo "Nothing was published."; exit 0; }
 
-# --atomic publishes every part or none of them.
-git push --quiet --atomic github "${code}:refs/heads/main" "${code}:refs/tags/v$version" "${pages}:refs/heads/gh-pages"
+# --atomic publishes every part or none of them. check.sh has already run, so skip Git's hook.
+git push --quiet --atomic --no-verify github "$@"
+[ "$version" = "$final" ] && early=false || early=true
+gh release create "v$version" --repo "$address" --verify-tag --title "Exclosure $version" \
+    --prerelease="$early" --notes-file "$work/notes.md" >/dev/null ||
+    stop "Version $version is published, but its page of notes is not." \
+        "add the notes from CHANGELOG.md at ${address%.git}/releases/new?tag=v$version"
 echo "Published version $version. The website can take a few minutes to change."
