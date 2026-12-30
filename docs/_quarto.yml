@@ -97,6 +97,7 @@ website:
             contents: decisions/*
   page-footer:
     left: "Made by [Joe Bak-Coleman](https://joebakcoleman.com). Version 0.1."
+    center: "[Report a problem](https://github.com/josephbb/exclosure/issues) · [Report a security problem](https://github.com/josephbb/exclosure/blob/main/SECURITY.md) · [Contribute](https://github.com/josephbb/exclosure/blob/main/CONTRIBUTING.md) · [What's new](https://github.com/josephbb/exclosure/blob/main/CHANGELOG.md)"
     right: "Code: [GPL 3](https://www.gnu.org/licenses/gpl-3.0.html). Documents: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
 
 filters: [site/title.lua]

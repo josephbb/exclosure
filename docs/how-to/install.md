@@ -158,7 +158,7 @@ exclosure setup
 
 Exclosure asks you to choose a passphrase. [Save it somewhere safe](../tutorials/set-up-your-computer.md#save-your-passphrase), because nobody can recover it for you.
 
-To update Exclosure later, run `git pull`, then `./install.sh` again. A project from an earlier version may then need [new signatures](sign-on-this-computer.md). To remove Exclosure, run `uv tool uninstall exclosure`.
+To update Exclosure later, read [what's new](https://github.com/josephbb/exclosure/blob/main/CHANGELOG.md). Then run `git pull`, and `./install.sh` again. A project from an earlier version may then need [new signatures](sign-on-this-computer.md). To remove Exclosure, run `uv tool uninstall exclosure`.
 
 ## Next step
 

@@ -109,3 +109,9 @@ td .osnote { display: block; margin: 0.4rem 0 0; }
 .steps li { counter-increment: step; position: relative; padding: 0 0 1.3rem 2.8rem; }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: -0.2rem; font: 400 1.7rem $headings-font-family; color: $link-color; }
 .steps p { margin-bottom: 0.4rem; }
+
+/* Quarto hides the middle of the footer on phones. It has the links for reporting problems. */
+.nav-footer .nav-footer-center {
+  display: block !important;
+  min-height: 0;
+}
