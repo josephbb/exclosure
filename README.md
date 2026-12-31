@@ -1,6 +1,6 @@
 # Exclosure
 
-[![Tests](https://github.com/josephbb/exclosure/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/josephbb/exclosure/actions/workflows/tests.yml)
+[![Tests](https://github.com/josephbb/exclosure/actions/workflows/tests.yml/badge.svg?branch=next)](https://github.com/josephbb/exclosure/actions/workflows/tests.yml)
 [![Latest release](https://img.shields.io/github/v/release/josephbb/exclosure)](https://github.com/josephbb/exclosure/releases)
 [![Learn: lessons](https://img.shields.io/badge/learn-lessons-brightgreen.svg)](https://exclosure.dev/tutorials/)
 [![License: GPL 3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)

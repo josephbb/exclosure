@@ -1,11 +1,13 @@
 # Run the checks and the tests on GitHub's computers, for each push and each pull request.
 #
+# A release puts a commit from next on main, so testing main too would only test that commit again.
+#
 # R is not installed there, so the tests of R projects are skipped. release.sh runs them.
 name: Tests
 
 on:
   push:
-    branches: [next, main]
+    branches: [next]
   pull_request:
 
 # A pull request can run anyone's code here, so give it nothing to change or to steal.

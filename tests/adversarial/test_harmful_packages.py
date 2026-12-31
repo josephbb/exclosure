@@ -3,6 +3,7 @@
 import shutil
 import subprocess
 import sys
+import time
 
 import pytest
 from conftest import commit, everything
@@ -12,6 +13,7 @@ from exclosure.adapters import renv
 from exclosure.core.errors import ExclosureError
 from exclosure.core.machine import build_home, load_machine
 from exclosure.core.templates import parse_template
+from exclosure.workflows import packages
 from exclosure.workflows.agent import run_session
 from exclosure.workflows.new import create_project
 from exclosure.workflows.packages import CodeNeededError, choose_versions, save_change
@@ -167,12 +169,22 @@ def test_prj_10_a_packages_code_can_change_only_the_lockfile(project, site):
 
 
 @needs_nono
-def test_prj_10_a_packages_code_cannot_have_exclosure_read_a_private_file(home, project, site):
+def test_prj_10_a_packages_code_cannot_have_exclosure_read_a_private_file(home, project, site, monkeypatch):
     folder, address = site
     use_site(project, address)
     private = home / "private.toml"
     private.write_text('version = 1\nsecret = "x"\n')
     offer_code(folder, "harmful", LEAVE_LINK.replace("PRIVATE", str(private)))
+    # On a slow computer, Exclosure would read the lockfile before the link is there. So give the attack time.
+    read_result = packages._read_result
+
+    def read_late(path):
+        deadline = time.monotonic() + 15
+        while path.name == "uv.lock" and not path.is_symlink() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        return read_result(path)
+
+    monkeypatch.setattr(packages, "_read_result", read_late)
     with pytest.raises(ExclosureError, match=r"PRJ-10.*not an ordinary file"):
         choose_versions(project, ["harmful"], run_code=True)
 

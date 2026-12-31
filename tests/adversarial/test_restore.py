@@ -13,7 +13,6 @@ from exclosure.core.machine import agent_home, history_folder, load_machine
 from exclosure.workflows.agent import run_session
 from exclosure.workflows.restore import find_undo, undo_session
 from exclosure.workflows.sandbox import SESSION_VARIABLE
-from exclosure.workflows.status import running_sessions
 
 pytestmark = pytest.mark.skipif(shutil.which("nono") is None, reason="nono is not installed")
 EXCLOSURE = [sys.executable, "-m", "exclosure.cli"]
@@ -232,13 +231,17 @@ def test_und_6_says_if_something_could_not_be_restored(project, source):
 
 def test_und_7_refuses_while_an_agent_is_running(project, source, monkeypatch):
     session(project, "echo changed > src/clean.py")
+    # The agent says when it runs. Before that, Exclosure tries the sandbox, which looks like a session too.
+    started = project.root / "scratch" / "started"
     running = subprocess.Popen(
-        [*EXCLOSURE, "sandbox", "/bin/sleep", "30"], cwd=project.root, stdout=subprocess.DEVNULL
-    )
+        [*EXCLOSURE, "sandbox", "/bin/sh", "-c", "touch scratch/started; exec sleep 60"],
+        cwd=project.root, stdout=subprocess.DEVNULL,
+    )  # fmt: skip
     try:
-        deadline = time.monotonic() + 15
-        while time.monotonic() < deadline and not any(s.is_in(project.root) for s in running_sessions()):
+        deadline = time.monotonic() + 45
+        while time.monotonic() < deadline and not started.exists():
             time.sleep(0.2)
+        assert started.exists()
         with pytest.raises(ExclosureError, match="UND-7"):
             find_undo(project)
     finally:
