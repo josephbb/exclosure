@@ -33,7 +33,7 @@ class Part:
 def set_up_computer(machine: Machine, opencode_path: str | None, confirm: Confirm) -> list[Part]:
     """Set up as much as possible, save the settings, and report on each part."""
     parts = [_check_program("git"), _check_program("uv"), _prepare_key(machine)]
-    parts.append(_part("Sandbox", nono.require_nono))
+    parts.append(_part("Sandbox", _check_nono))
 
     def find_agent() -> str:
         nonlocal machine
@@ -54,6 +54,16 @@ def _part(name: str, prepare: Callable[[], str]) -> Part:
         return Part(name, prepare())
     except ExclosureError as error:
         return Part(name, error.message, error.next_step)
+
+
+def _check_nono() -> str:
+    version = nono.require_nono()
+    if not nono.can_use_several_processes():
+        print(
+            "Warning: on this computer, code cannot use several processes at once, as PyMC does, until a "
+            f"one-time setup: {nono.ONE_TIME_SETUP}"
+        )
+    return version
 
 
 def _check_program(name: str) -> Part:

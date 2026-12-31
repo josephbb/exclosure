@@ -91,7 +91,7 @@ These parts differ from a Mac:
 | File permissions | An agent can change who may open your files, even outside the project. It cannot read or change them itself, but on a shared computer other people could then read them. |
 | Session history | It lists the files that changed. With a network limit, it also lists the sites. |
 | Output by name | A command that runs directly in the terminal cannot open `/dev/stdout` or `/dev/stderr`. Use `>&1` or `>&2` instead. |
-| Several processor cores | Python code that uses several processes at once, as PyMC does, stops with an error. |
+| Several processes | Python code can use several processes at once, as PyMC does. [[Linux]{.osflag .linux} This needs the same one-time setup first. See [Limitations](../explanation/limitations.md#using-several-processes-on-linux).]{.osnote .linux} |
 | Memory and processes | You can [limit them](limit-memory-and-processes.md), which works only on Linux. |
 
 Without the one-time setup, Exclosure leaves out each model that needs a key. If you cannot do the setup, sign in for the agent instead. Create a project first. Then run this in the project's folder:

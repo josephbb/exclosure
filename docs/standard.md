@@ -205,6 +205,7 @@ The values let the agent and `exclosure run` try the code. The user chose the fi
 - **AGT-26.** *(First release)* An agent MUST NOT be able to agree for the user.
 - **AGT-27.** *(First release)* An agent MUST NOT be able to read what the user types in another terminal, or write to it.
 - **AGT-28.** *(First release)* A program in the sandbox MUST NOT be able to use the local sockets of programs outside it.
+- **AGT-29.** *(First release)* On Linux, a program in the sandbox MUST NOT be able to read or change the shared memory of programs outside it.
 
 On macOS, AGT-4 does not hold for a credential that another running program received in a variable, because agents can read those variables. Do not put one in a variable, such as with `export`, while agents run.
 

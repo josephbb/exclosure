@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Mapping, Sequence
+from functools import cache
 from pathlib import Path
 from types import MappingProxyType
 from urllib.parse import urlsplit
@@ -50,6 +51,8 @@ _BASIC_GROUPS = ["system_read_linux_core", "system_write_linux"]
 # The last three are other names for the terminal where Exclosure runs. nono gives a session a
 # terminal of its own, so a program that is left running must not reach the user's.
 _TERMINALS = [Path("/dev/pts"), Path("/dev/stdin"), Path("/dev/stdout"), Path("/dev/stderr")]
+# Linux keeps the memory that programs share here, for all of the user's programs at once.
+_SHARED_MEMORY = Path("/dev/shm")  # noqa: S108  # nosec B108
 # Any site, but through nono. With direct access, nono would also let a program use the local
 # sockets of others. One is ssh-agent, which signs with the user's keys. Another is tmux, which
 # runs any program outside the sandbox (AGT-28).
@@ -63,6 +66,8 @@ _QUESTIONS = {
     "approval_backends": {"user": {"type": "terminal", "timeout_secs": 120}},
     "approval_defaults": {"backend": "user"},
 }
+# How to let nono use the parts of Linux that some distributions restrict.
+ONE_TIME_SETUP = "https://exclosure.dev/explanation/limitations.html#advanced"
 # The number of the setting that names the temporary folder. Python has no name for it.
 _DARWIN_USER_TEMP_DIR = 65537
 
@@ -123,7 +128,8 @@ def write_profile(
         "extends": "default",
         "meta": {"name": "exclosure", "version": "1.0.0"},
         "groups": {"include": _TOOL_GROUPS},
-        # Python needs semaphores ("full") to work on several processor cores at once.
+        # Python needs semaphores to work on several processor cores at once. This allows them
+        # on macOS. For Linux, see _separate_shared_memory.
         "security": {"capability_elevation": False, "ipc_mode": "full"},
         "network": _key_rules(network, keys) if keys else _network_rules(network),
         "filesystem": {
@@ -149,6 +155,8 @@ def write_profile(
             # nono could not hold a model's key, because it would refuse that server (KEY-5).
             profile["linux"]["isolate"] = {"network": True, "loopback": True}
         _close_terminals_on_linux(profile)
+        if can_use_several_processes():
+            _separate_shared_memory(profile)
     if keys:
         profile["credential_capture"] = {
             key.name: {"command": ["/bin/sh", "-c", key.command]} for key in keys
@@ -175,6 +183,18 @@ def _close_terminals_on_linux(profile: dict) -> None:
                     continue
                 kind = access if path.is_dir() else f"{access}_file"
                 profile["filesystem"].setdefault(kind, []).append(str(path))
+
+
+def _separate_shared_memory(profile: dict) -> None:
+    """Give the program shared memory of its own, which is empty and ends with it (AGT-29).
+
+    Python keeps its semaphores there. In the real folder, a program could read and change the
+    memory of others. nono also gives the program a /tmp of its own, and hides more local sockets.
+    """
+    profile["linux"].setdefault("isolate", {}).update(mounts=True, extra_masks=[str(_SHARED_MEMORY)])
+    profile["filesystem"]["allow"].append(str(_SHARED_MEMORY))
+    # A snapshot looks at the real folder, because nono makes it outside the sandbox.
+    profile["rollback"]["exclude_patterns"].append(str(_SHARED_MEMORY))
 
 
 def _paths_in_group(group: str) -> dict[str, list[Path]]:
@@ -292,7 +312,21 @@ def can_isolate_network() -> bool:
 
     Ubuntu refuses until an administrator allows it. Trying it is more reliable than predicting it.
     """
-    command = ["nono", "--silent", "run", "--isolate", "net", "--block-net", "--allow-cwd", "--", "true"]
+    return _can_isolate("net")
+
+
+@cache
+def can_use_several_processes() -> bool:
+    """Return whether code in the sandbox can use several processes that work together.
+
+    On Linux, that takes shared memory of their own, which needs the same permission as a
+    network namespace.
+    """
+    return sys.platform != "linux" or (_SHARED_MEMORY.is_dir() and _can_isolate("mounts"))
+
+
+def _can_isolate(part: str) -> bool:
+    command = ["nono", "--silent", "run", "--isolate", part, "--block-net", "--allow-cwd", "--", "true"]
     # An empty folder, because nono refuses to allow one that contains its own files.
     with tempfile.TemporaryDirectory() as folder:
         return run_nono(command, folder=Path(folder)).returncode == 0

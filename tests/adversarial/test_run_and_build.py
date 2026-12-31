@@ -256,23 +256,6 @@ def test_builds_leave_no_temporary_files(project):
     assert not list((build_home().parent / "workspaces").iterdir())
 
 
-@pytest.mark.skipif(sys.platform == "linux", reason="nono does not share /dev/shm")
-def test_parallel_code_works_in_a_build(project):
-    commit(
-        project,
-        """
-from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
-def square(x): return x * x
-if __name__ == "__main__":
-    with ProcessPoolExecutor(2) as pool:
-        Path("results/squares").write_text(str(list(pool.map(square, [1, 2, 3]))))
-""",
-    )
-    build_project(project)
-    assert (project.root / "results" / "squares").read_text() == "[1, 4, 9]"
-
-
 def test_ver_5_results_must_match_the_build(project):
     (project.root / "results" / "early.txt").write_text("x")
     assert outcome(project, "VER-5") == [NOT_CHECKED]

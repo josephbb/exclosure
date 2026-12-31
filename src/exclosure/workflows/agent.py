@@ -31,6 +31,7 @@ from exclosure.workflows.restore import covered_folders, snapshot_problem
 from exclosure.workflows.sandbox import (
     agent_network,
     check_sandbox,
+    explain_early_end,
     find_program,
     open_sandbox,
     refuse_inside_session,
@@ -93,6 +94,7 @@ def run_session(
             exit_code = run_in_terminal(
                 sandbox.command(command[1:], snapshot=undoable), project.root, environment
             )
+    explain_early_end(exit_code)
     # The user may have edited a file during the session.
     lock_files(project)
     passed = _check_after(project)

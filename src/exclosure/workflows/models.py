@@ -75,9 +75,9 @@ def _problem(provider: opencode.Provider, network: Network) -> str:
         return f"The network limit does not include {address.hostname}."
     if sys.platform == "linux" and not nono.can_isolate_network():
         return (
-            "To keep its key from agents, this computer needs a one-time setup. See 'Isolating network "
-            "access' at https://exclosure.dev/explanation/limitations.html. If you cannot do it, run "
-            "'exclosure start auth login'. The agent can then read the key that you type there."
+            f"To keep its key from agents, this computer needs a one-time setup: {nono.ONE_TIME_SETUP}. "
+            "If you cannot do it, run 'exclosure start auth login'. The agent can then read the key that "
+            "you type there."
         )
     return ""
 

@@ -25,6 +25,7 @@ What changed in each version, for people who use Exclosure. To update, see [Inst
 - **Homebrew:** on a Mac, `brew install josephbb/tap/exclosure` installs Exclosure with Git, uv, and nono.
 - `exclosure update` installs the newest release, once it has checked the release's signature.
 - `install.sh` starts `exclosure setup` the first time, and names each missing program with the command that installs it. So `git clone` and `install.sh` are now one step. See [Install Exclosure](docs/how-to/install.md).
+- **Several processes on Linux:** Python code can now use several processes at once, in sessions, runs, and builds. Ubuntu needs a one-time setup first. See [Using several processes](docs/explanation/limitations.md#using-several-processes-on-linux).
 - `CITATION.cff` says how to cite Exclosure. GitHub shows it under **Cite this repository**.
 
 ### Fixed

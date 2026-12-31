@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
 
+from exclosure.adapters import nono
 from exclosure.adapters.processes import run_in_terminal
 from exclosure.core.api_key import ApiKey
 from exclosure.core.errors import ExclosureError
@@ -14,7 +15,7 @@ from exclosure.core.language import Language
 from exclosure.core.limits import Limits
 from exclosure.core.machine import build_home
 from exclosure.core.network import Network
-from exclosure.workflows.sandbox import Sandbox, find_program, open_sandbox
+from exclosure.workflows.sandbox import Sandbox, explain_early_end, find_program, open_sandbox
 
 
 @contextmanager
@@ -105,4 +106,8 @@ def open_code(
 
 def run_script(sandbox: Sandbox, arguments: list[str], folder: Path) -> int:
     print(f"Running {' '.join(arguments)}\n", flush=True)
-    return run_in_terminal(sandbox.command(arguments), folder, sandbox.environment)
+    exit_code = run_in_terminal(sandbox.command(arguments), folder, sandbox.environment)
+    explain_early_end(exit_code)
+    if exit_code != 0 and not nono.can_use_several_processes():
+        print(f"\nIf the code uses several processes, do this one-time setup first: {nono.ONE_TIME_SETUP}")
+    return exit_code

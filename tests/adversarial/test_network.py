@@ -225,21 +225,25 @@ def test_an_agent_cannot_change_its_own_limit(project):
     assert (project.root / "exclosure.toml").read_bytes() == before
 
 
-def test_agt_16_a_linux_limit_runs_in_a_network_namespace(tmp_path, monkeypatch):
+@pytest.mark.parametrize("own_memory", [True, False])
+def test_agt_16_a_linux_limit_runs_in_a_network_namespace(tmp_path, monkeypatch, own_memory):
     """A real limit on Linux gets a network namespace; open access and a build do not."""
     monkeypatch.setattr(sys, "platform", "linux")
+    # Shared memory of its own (AGT-29) must not change what the network settings are.
+    monkeypatch.setattr(nono, "can_use_several_processes", lambda: own_memory)
+    memory = {"mounts": True, "extra_masks": ["/dev/shm"]} if own_memory else {}
     isolated = {"network": True, "loopback": True}
     for network, expected in [
         (Network(LOCAL), isolated),
         (Network(LISTED, ("pypi.org",)), isolated),
         (Network(ASK), isolated),
-        (Network(OPEN), None),
-        (Network(NONE), None),
+        (Network(OPEN), {}),
+        (Network(NONE), {}),
     ]:
         path = tmp_path / "p.json"
         nono.write_profile(path, [], [], tmp_path / "x", network)
         profile = json.loads(path.read_text())
-        assert profile["linux"].get("isolate") == expected, network
+        assert profile["linux"].get("isolate", {}) == expected | memory, network
 
 
 @pytest.mark.parametrize(

@@ -47,7 +47,7 @@ Exclosure helps one scientist work with agents on a computational project withou
 2. **Between project code and the project.** Code runs in its own sandbox, even when a person starts it.
 3. **Between the project and the signer.** Only the signer can use the signing key.
 4. **Between the signer's machine and the outside copy.** The agent holds no credentials that could change the copy.
-5. **Between the agent and the user's other programs.** The agent cannot use their terminals or local sockets.
+5. **Between the agent and the user's other programs.** The agent cannot use their terminals or local sockets. On Linux, it cannot reach their shared memory either.
 
 We trust the operating system, the sandbox program, Git, OpenSSH, and the machine on which the signer works.
 
@@ -93,6 +93,7 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T36 | Other code passes as approved code | Someone makes two files with the same SHA-1 hash, and swaps them after the approval. Or they work out a weak signing key |
 | T37 | Exclosure itself brings harmful code | Someone takes over the account of a person who maintains a package that Exclosure uses, or our own GitHub account, and publishes a version that copies signing keys |
 | T38 | A package that a project uses is harmful | An agent suggests a package whose name differs by one letter from a well-known one, and installing it runs its code |
+| T39 | An agent reaches the memory that the user's programs share | It changes an array that another analysis is using |
 
 ## 3. What are we going to do about it?
 
@@ -136,6 +137,7 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T36 | Prevent: APR-9, SIG-11. Detect: APR-3, APR-10 | An approval from Exclosure 0.1.4 or earlier, which `verify` reports as not checked |
 | T37 | Prevent: SUP-2, SUP-4, SUP-5, SUP-6, SUP-7, SUP-8. Make less likely: SUP-1, SUP-3 | A harmful version of a package that nobody notices before we test with it. Someone who takes over our GitHub account can still reach people who install Exclosure for the first time, who update with Homebrew or `git pull`, or who still have version 0.1.5 or earlier. The programs that people install themselves, such as uv and nono |
 | T38 | Prevent, before the package is used: PRJ-6, PRJ-7, PRJ-8, PRJ-9, PRJ-10. Make less likely: AGT-1 and BLD-13, which limit it to the sandbox | A package that the user adds or installs without `exclosure`, such as with `renv::install()`, or with `uv` in a project from Exclosure 0.1.5 or earlier. renv itself, which `exclosure new` gets from CRAN and runs for an R project. Any code that the user runs without `exclosure` |
+| T39 | Prevent, on Linux: AGT-29 | On macOS, a program that knows the exact name of the memory |
 
 Five choices follow from this table:
 
@@ -152,7 +154,7 @@ The first release implements only part of the standard, so it protects against o
 | Coverage | Threats |
 |---|---|
 | Prevented or detected | T1, T2, T5, T7, T8, T10, T11, T12, T22, T25, T26, T27, T28, T29, T30, T31, T32, T33, T35, T36 |
-| Partly covered | T4, except for typed numbers; T9, by labels, read-only data, and `exclosure status`; T14, by recording the source; T18, because agents cannot change `config.toml` and a build stops at `DECIDE`; T19, because every build runs all of the code in a clean copy; T23 and T24, only if the user limits network access; T34, on Linux and only if the project sets a limit; T37, for updates with `exclosure update` and for changed packages |
+| Partly covered | T39, only on Linux; T4, except for typed numbers; T9, by labels, read-only data, and `exclosure status`; T14, by recording the source; T18, because agents cannot change `config.toml` and a build stops at `DECIDE`; T19, because every build runs all of the code in a clean copy; T23 and T24, only if the user limits network access; T34, on Linux and only if the project sets a limit; T37, for updates with `exclosure update` and for changed packages |
 | Not covered | T3, T6, T13, T15, T16, T17, T20, T21 |
 
 **Check the newest build separately.** `SIG-9` verifies its signature. A record without signing information gets `SIG-10` (`not checked`). Removing that information makes a signed record indistinguishable from an older unsigned one.
@@ -188,6 +190,7 @@ The sandbox closes the user's other terminals and the local sockets of programs 
 
 - **Through the clipboard.** On macOS, an agent can read and change it, so it could see a password that the user copies. nono has no setting for this. We have not blocked it, because OpenCode uses it to copy text.
 - **Through the screen and the keyboard.** macOS lets a program watch these only if the user allowed it for their terminal, under **Privacy & Security**. nono does not block the services that do this, so an agent may have the same permission as the terminal. We have not tested this.
+- **Through shared memory.** On macOS, a program can read and change the shared memory of another program if it knows its exact name. macOS does not list the names, and Python makes up a random one unless the code sets it. nono has no setting for this. On Linux, each sandbox has shared memory of its own, or none (AGT-29).
 - **Through a server on this computer.** An agent can reach every one, such as a database or a notebook. Give each a password.
 - **In its own window.** An agent can write anything there, including a false question. Never type a passphrase in a window where an agent runs. Exclosure asks for one only when the user seals data, approves code, or builds.
 - **After the session.** A program that an agent leaves running keeps the same limits, but it can still write to the agent's folders. It cannot read the terminal any more. nono does not stop such programs, and `exclosure status` does not list them.

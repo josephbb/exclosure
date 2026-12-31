@@ -39,6 +39,9 @@ _SHORT_FOLDER = "/tmp"  # noqa: S108  # nosec B108
 # The sandbox refuses a connection at once, so waiting this long means that it did not.
 _SECONDS_TO_CONNECT = 5
 
+# The exit code of a program that something else stopped.
+_STOPPED = 137
+
 
 @dataclass(frozen=True)
 class Sandbox:
@@ -175,6 +178,16 @@ def check_sandbox(
         )
     if sandbox.checks_connections:
         _check_direct_connection(sandbox, folder)
+
+
+def explain_early_end(exit_code: int) -> None:
+    """Say why a program in the sandbox may have been stopped, because nono does not always do so."""
+    if sys.platform == "linux" and exit_code == _STOPPED:
+        print(
+            "\nThe program was stopped early. It may have used too much memory. Or a service on this computer, "
+            "such as Docker, was updated: nono then stops the sandbox to keep the service out of reach. "
+            "You can start again."
+        )
 
 
 def _check_direct_connection(sandbox: Sandbox, folder: Path) -> None:
