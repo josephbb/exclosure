@@ -1,4 +1,9 @@
-# Exclosure
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/site/logo-dark.svg">
+    <img alt="Exclosure" src="docs/site/logo-light.svg" width="360">
+  </picture>
+</h1>
 
 [![Tests](https://github.com/josephbb/exclosure/actions/workflows/tests.yml/badge.svg?branch=next)](https://github.com/josephbb/exclosure/actions/workflows/tests.yml)
 [![Latest release](https://img.shields.io/github/v/release/josephbb/exclosure)](https://github.com/josephbb/exclosure/releases)
