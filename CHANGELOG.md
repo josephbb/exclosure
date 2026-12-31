@@ -2,15 +2,9 @@
 
 What changed in each version, for people who use Exclosure. To update, see [Install Exclosure](docs/how-to/install.md).
 
-## Next version
+## 0.1.6 (December 31, 2026)
 
-### Added
-
-- `exclosure package add NAME` adds a package to a Python or R project, and shows you what it would add before it does. It runs no code from the package on your computer, only in the sandbox, and there only if you agree. Use it instead of `uv add` and `renv::install()`, which install the package outside the sandbox. See [Add a package](docs/how-to/add-a-package.md).
-- **Homebrew:** on a Mac, `brew install josephbb/tap/exclosure` installs Exclosure with Git, uv, and nono.
-- `exclosure update` installs the newest release, once it has checked the release's signature.
-- `install.sh` starts `exclosure setup` the first time, and names each missing program with the command that installs it. So `git clone` and `install.sh` are now one step. See [Install Exclosure](docs/how-to/install.md).
-- `CITATION.cff` says how to cite Exclosure. GitHub shows it under **Cite this repository**.
+**This version makes it safer to install Exclosure, update it, and add packages.**
 
 ### Security
 
@@ -20,14 +14,22 @@ What changed in each version, for people who use Exclosure. To update, see [Inst
 - Only `exclosure new` runs code from other packages. Before, every command loaded them.
 - A new Python project refuses a package that has to run its own code to be installed. Before, `exclosure new` and `uv add` ran that code on your computer, outside the sandbox. `exclosure package add` can still add such a package, and it works in builds and agents' sessions, because its code then runs in the sandbox.
 
-### Fixed
-
-- Python projects work with uv 0.14 on a Mac when another virtual environment is active in your terminal. Before, Exclosure said that the packages could not be installed.
-
 ### What to do after you update
 
 - **From now on, update with `exclosure update`.** You don't need the folder that you cloned anymore. If you would rather use Homebrew, run `uv tool uninstall exclosure` first. Your projects and your key stay.
 - **Protect the Python projects that you already have.** In each one's `pyproject.toml`, add the line `no-build = true` below `[tool.uv]`. This counts as a change to the code, so commit it, approve it, and build again.
+
+### Added
+
+- `exclosure package add NAME` adds a package to a Python or R project, and shows you what it would add before it does. It runs no code from the package on your computer, only in the sandbox, and there only if you agree. Use it instead of `uv add` and `renv::install()`, which install the package outside the sandbox. See [Add a package](docs/how-to/add-a-package.md).
+- **Homebrew:** on a Mac, `brew install josephbb/tap/exclosure` installs Exclosure with Git, uv, and nono.
+- `exclosure update` installs the newest release, once it has checked the release's signature.
+- `install.sh` starts `exclosure setup` the first time, and names each missing program with the command that installs it. So `git clone` and `install.sh` are now one step. See [Install Exclosure](docs/how-to/install.md).
+- `CITATION.cff` says how to cite Exclosure. GitHub shows it under **Cite this repository**.
+
+### Fixed
+
+- Python projects work with uv 0.14 on a Mac when another virtual environment is active in your terminal. Before, Exclosure said that the packages could not be installed.
 
 ## 0.1.5 (December 30, 2026)
 
