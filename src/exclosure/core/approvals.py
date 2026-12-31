@@ -6,9 +6,7 @@ reason, then the SHA-256 hash of each file, so the signature covers the files to
 """
 
 import re
-import tempfile
 from dataclasses import dataclass
-from pathlib import Path
 
 from exclosure.adapters import git
 from exclosure.core import signing
@@ -16,7 +14,6 @@ from exclosure.core.errors import ExclosureError
 from exclosure.core.project import Project
 
 _NAME = re.compile(r"approved/\d{4,}")
-_SIGNATURE_START = b"-----BEGIN SSH SIGNATURE-----"
 # Below it, each line has the format of 'shasum -a 256', so people can check it without Exclosure.
 _HEADING = "\n\nSHA-256 of each approved file:\n"
 _HASH_LINE = re.compile(r"([0-9a-f]{64})  (.+)")
@@ -58,27 +55,19 @@ def newest_approval(project: Project, public_key: str) -> Approval | None:
     name = newest_name(project)
     if name is None:
         return None
-    content = git.read_tag(project.root, name)
-    start = content.find(_SIGNATURE_START)
-    signed, signature = content[:start], content[start:]
-    with tempfile.NamedTemporaryFile() as file:
-        file.write(signature)
-        file.flush()
-        valid = start >= 0 and signing.signature_is_valid(signed, Path(file.name), public_key, "git")
-    headers, _, text = signed.decode(errors="replace").partition("\n\n")
-    fields = dict(line.split(" ", 1) for line in headers.splitlines() if " " in line)
-    # The name is part of what was signed, so an old approval cannot pass as a newer one.
-    if not valid or fields.get("tag") != name or fields.get("type") != "commit":
+    approval = signing.read_signed_tag(git.read_tag(project.root, name), name, public_key)
+    if approval is None:
         raise ExclosureError(
             f"{name} is not a valid approval, or this key did not sign it.",
             f"Find out who made it with 'git show {name}'. If it is not yours, delete it.",
             "APR-2",
         )
+    commit, text = approval
     # Exclosure adds its list last, so a reason that contains the heading changes nothing.
     reason, listed, hashes = text.rpartition(_HEADING)
     if not listed:
-        return Approval(name, fields["object"], text.strip(), None)
-    return Approval(name, fields["object"], reason.strip(), _read_hashes(name, hashes))
+        return Approval(name, commit, text.strip(), None)
+    return Approval(name, commit, reason.strip(), _read_hashes(name, hashes))
 
 
 def _read_hashes(name: str, text: str) -> dict[str, str]:

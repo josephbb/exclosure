@@ -16,6 +16,7 @@ NAMESPACE = "exclosure-manifest"
 IDENTITY = "signer"
 # The shortest RSA key that NIST accepts through 2030 (SP 800-57). OpenSSH still takes 1024 bits.
 _SHORTEST_RSA_KEY = 2048
+_TAG_SIGNATURE_START = b"-----BEGIN SSH SIGNATURE-----"
 
 
 def ssh_keygen(*arguments: str, data: bytes | None = None) -> subprocess.CompletedProcess:
@@ -94,3 +95,22 @@ def signature_is_valid(content: bytes, signature: Path, public_key: str, namespa
             "-n", namespace, "-s", str(signature), data=content,
         )  # fmt: skip
     return result.returncode == 0
+
+
+def read_signed_tag(content: bytes, name: str, public_key: str) -> tuple[str, str] | None:
+    """Return the commit and the message of a Git tag, or None if this key did not sign it."""
+    start = content.find(_TAG_SIGNATURE_START)
+    if start < 0:
+        return None
+    signed, signature = content[:start], content[start:]
+    with tempfile.NamedTemporaryFile() as file:
+        file.write(signature)
+        file.flush()
+        if not signature_is_valid(signed, Path(file.name), public_key, "git"):
+            return None
+    headers, _, message = signed.decode(errors="replace").partition("\n\n")
+    fields = dict(line.split(" ", 1) for line in headers.splitlines() if " " in line)
+    # The name is part of what was signed, so an old tag cannot pass as a newer one.
+    if fields.get("tag") != name or fields.get("type") != "commit":
+        return None
+    return fields["object"], message

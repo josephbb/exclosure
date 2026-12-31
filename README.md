@@ -1,5 +1,7 @@
 # Exclosure
 
+[![Tests](https://github.com/josephbb/exclosure/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/josephbb/exclosure/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/josephbb/exclosure)](https://github.com/josephbb/exclosure/releases)
 [![Learn: lessons](https://img.shields.io/badge/learn-lessons-brightgreen.svg)](https://exclosure.dev/tutorials/)
 [![License: GPL 3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/19091/badge)](https://www.bestpractices.dev/projects/19091)
@@ -19,11 +21,13 @@ Exclosure lets AI agents help with an analysis while protecting the raw data fro
 On a Mac with [Homebrew](https://brew.sh), run:
 
 ```bash
-brew install git uv nono
+brew install josephbb/tap/exclosure anomalyco/tap/opencode-v2
 ```
 
+This also installs Git, uv, and nono. Start OpenCode once and connect it to a model. Then set up your computer:
+
 ```bash
-brew install anomalyco/tap/opencode-v2
+exclosure setup
 ```
 
 On Linux, you need version 6.2 or later, which `uname -r` shows. On Ubuntu or Debian, run:
@@ -46,30 +50,19 @@ curl -fsSL https://opencode.ai/v2/install | bash
 
 On Fedora, start with `sudo dnf install git curl` instead. The last three commands each download an installer and run it. Then open a new terminal. We have tested Exclosure on Ubuntu 26.04, where [some protections are weaker](docs/how-to/install.md#on-linux).
 
-Start OpenCode once and connect it to a model. Then download Exclosure and install it:
+Start OpenCode once and connect it to a model. Then install Exclosure, which also sets up your computer:
 
 ```bash
-git clone https://github.com/josephbb/exclosure.git
+git clone https://github.com/josephbb/exclosure.git && ./exclosure/install.sh
 ```
 
-```bash
-cd exclosure
-```
-
-```bash
-./install.sh
-```
-
-```bash
-exclosure setup
-```
-
-For a Mac without Homebrew, and for R, see [Install Exclosure](docs/how-to/install.md).
+For a Mac without Homebrew, for R, and for updates, see [Install Exclosure](docs/how-to/install.md).
 
 ## Use
 
 | Command | What it does |
 |---|---|
+| `exclosure update` | Install the newest release, once its signature is checked |
 | `exclosure new FOLDER` | Create a project from a template |
 | `exclosure data add PATH` | Seal raw data: files, folders, zips, or a Git repository |
 | `exclosure data download SCRIPT` | Run an approved script that fetches data, and seal what it downloads |

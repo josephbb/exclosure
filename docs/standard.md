@@ -372,11 +372,16 @@ These requirements apply to files, so any language can produce exports. The defa
 
 ### Installing Exclosure
 
-These protect the person who installs Exclosure from harmful code in the packages that it uses.
+These protect the person who installs Exclosure from harmful code, in the packages that it uses or in a release that someone else made.
 
 - **SUP-1.** `install.sh` MUST install the versions of other packages that `uv.lock` names.
 - **SUP-2.** `install.sh` MUST stop if the hash of a package differs from the one in `uv.lock`.
 - **SUP-3.** Every command except `exclosure new` MUST work without code from other packages.
+- **SUP-4.** `exclosure update` MUST NOT install a release unless its tag is signed with a release key that came with the installed version.
+- **SUP-5.** `exclosure update` MUST NOT install a release whose version is not newer than the installed one.
+- **SUP-6.** `release.sh` MUST NOT publish a release unless its tag is signed with a release key that the last release names. The first signed release names its own.
+- **SUP-7.** The Homebrew formula MUST install the versions of other packages that `uv.lock` names, and stop if the hash of one differs.
+- **SUP-8.** `install.sh` and `exclosure update` MUST NOT keep files that they use later where an agent can write.
 
 ## Planned extensions
 
@@ -400,7 +405,7 @@ The templates `reproducibility-r` and `reproducibility-py` seal someone else's c
 
 ### Installing with a package manager
 
-Exclosure now installs from its source folder. A Homebrew formula could also install nono, uv, and Git. It needs releases with version numbers, in a place where users can download them. An `apt` package could follow once installation has been tested on more Linux distributions.
+Exclosure installs from its source, or with Homebrew. An `apt` package could follow once installation has been tested on more Linux distributions.
 
 ## Open questions
 

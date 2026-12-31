@@ -91,7 +91,7 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T34 | An agent uses up the computer | A script starts thousands of processes, or fills the memory |
 | T35 | A project attacks the person who checks it | Its Git settings start a program, or hide a changed file from the check. Or a file name wipes a warning from the terminal |
 | T36 | Other code passes as approved code | Someone makes two files with the same SHA-1 hash, and swaps them after the approval. Or they work out a weak signing key |
-| T37 | Exclosure itself brings harmful code | Someone takes over the account of a person who maintains a package that Exclosure uses, and publishes a version that copies signing keys |
+| T37 | Exclosure itself brings harmful code | Someone takes over the account of a person who maintains a package that Exclosure uses, or our own GitHub account, and publishes a version that copies signing keys |
 | T38 | A package that a project uses is harmful | An agent suggests a package whose name differs by one letter from a well-known one, and installing it runs its code |
 
 ## 3. What are we going to do about it?
@@ -134,7 +134,7 @@ We trust the operating system, the sandbox program, Git, OpenSSH, and the machin
 | T34 | Prevent: LIM-1, on Linux and only if the project sets a limit | Every project on a Mac, where LIM-2 says that the limit does not apply |
 | T35 | Prevent: VER-12, VER-13, VER-14. Detect: APR-3 | Other programs that run Git in the folder, such as an editor. `exclosure verify --rebuild`, which runs the project's code in a sandbox |
 | T36 | Prevent: APR-9, SIG-11. Detect: APR-3, APR-10 | An approval from Exclosure 0.1.4 or earlier, which `verify` reports as not checked |
-| T37 | Prevent: SUP-2. Make less likely: SUP-1, SUP-3 | A harmful version that nobody notices before we test with it. Releases are not signed, so someone who takes over the GitHub account could publish one. The programs that people install themselves, such as uv and nono |
+| T37 | Prevent: SUP-2, SUP-4, SUP-5, SUP-6, SUP-7, SUP-8. Make less likely: SUP-1, SUP-3 | A harmful version of a package that nobody notices before we test with it. Someone who takes over our GitHub account can still reach people who install Exclosure for the first time, who update with Homebrew or `git pull`, or who still have version 0.1.5 or earlier. The programs that people install themselves, such as uv and nono |
 | T38 | Prevent, before the package is used: PRJ-6, PRJ-7, PRJ-8, PRJ-9, PRJ-10. Make less likely: AGT-1 and BLD-13, which limit it to the sandbox | A package that the user adds or installs without `exclosure`, such as with `renv::install()`, or with `uv` in a project from Exclosure 0.1.5 or earlier. renv itself, which `exclosure new` gets from CRAN and runs for an R project. Any code that the user runs without `exclosure` |
 
 Five choices follow from this table:
@@ -152,7 +152,7 @@ The first release implements only part of the standard, so it protects against o
 | Coverage | Threats |
 |---|---|
 | Prevented or detected | T1, T2, T5, T7, T8, T10, T11, T12, T22, T25, T26, T27, T28, T29, T30, T31, T32, T33, T35, T36 |
-| Partly covered | T4, except for typed numbers; T9, by labels, read-only data, and `exclosure status`; T14, by recording the source; T18, because agents cannot change `config.toml` and a build stops at `DECIDE`; T19, because every build runs all of the code in a clean copy; T23 and T24, only if the user limits network access; T34, on Linux and only if the project sets a limit |
+| Partly covered | T4, except for typed numbers; T9, by labels, read-only data, and `exclosure status`; T14, by recording the source; T18, because agents cannot change `config.toml` and a build stops at `DECIDE`; T19, because every build runs all of the code in a clean copy; T23 and T24, only if the user limits network access; T34, on Linux and only if the project sets a limit; T37, for updates with `exclosure update` and for changed packages |
 | Not covered | T3, T6, T13, T15, T16, T17, T20, T21 |
 
 **Check the newest build separately.** `SIG-9` verifies its signature. A record without signing information gets `SIG-10` (`not checked`). Removing that information makes a signed record indistinguishable from an older unsigned one.

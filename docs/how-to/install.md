@@ -12,23 +12,21 @@ Exclosure runs on macOS and Linux. We have tested it only on macOS and Ubuntu 26
 | OpenCode 2 | Runs the agent | [OpenCode's instructions](https://opencode.ai/docs/) |
 | R, only for R projects | Runs the analysis | [cran.r-project.org](https://cran.r-project.org) |
 
-Install them [with Homebrew](#with-homebrew) or [without it](#without-homebrew). Exclosure works the same either way. Skip any program that you already have. For a Linux distribution that this page does not mention, such as Arch or NixOS, see each program's own instructions.
+Install them [with Homebrew](#with-homebrew), which installs Exclosure too, or [without it](#without-homebrew). Exclosure works the same either way. For a Linux distribution that this page does not mention, such as Arch or NixOS, see each program's own instructions.
 
 ### With Homebrew
 
 On a Mac with [Homebrew](https://brew.sh), run:
 
 ```bash
-brew install git uv nono
+brew install josephbb/tap/exclosure anomalyco/tap/opencode-v2
 ```
 
-```bash
-brew install anomalyco/tap/opencode-v2
-```
+This installs Exclosure, Git, uv, nono, and OpenCode. Homebrew keeps its own copies of Git, uv, and nono, even if you have others. To use yours instead, install Exclosure [from its source](#from-its-source).
 
 ### Without Homebrew
 
-On Linux, or on a Mac without Homebrew, each program has its own installer. The last three commands download a script and run it. To read a script first, open its address in a browser.
+On Linux, or on a Mac without Homebrew, each program has its own installer. Skip any program that you already have. The last three commands download a script and run it. To read a script first, open its address in a browser.
 
 1. Install Git. On a Mac, it comes with Apple's command line tools:
 
@@ -134,33 +132,55 @@ If the packages cannot be installed from the usual copy of CRAN, Exclosure tries
 
 Exclosure has been tested only on macOS and Ubuntu 26.04, with nono 0.84.0, and OpenCode 2.5.1 and 2.6.7. `exclosure start` tests the sandbox before each session, and stops if a protection does not work.
 
-## 2. Install Exclosure
+## 2. Install and set up Exclosure
 
-Download Exclosure:
+### With Homebrew {#set-up-with-homebrew}
 
-```bash
-git clone https://github.com/josephbb/exclosure.git
-```
-
-```bash
-cd exclosure
-```
-
-Then install it, and set up your computer:
-
-```bash
-./install.sh
-```
-
-This installs the same versions of other packages that Exclosure was tested with, and stops if one was changed since.
+Exclosure is already installed. Set up your computer:
 
 ```bash
 exclosure setup
 ```
 
-Exclosure asks you to choose a passphrase. [Save it somewhere safe](../tutorials/set-up-your-computer.md#save-your-passphrase), because nobody can recover it for you.
+### From its source
 
-To update Exclosure later, read the [release notes](https://github.com/josephbb/exclosure/blob/main/CHANGELOG.md). Then run `git pull`, and `./install.sh` again. A project from an earlier version may then need [new signatures](sign-on-this-computer.md). To remove Exclosure, run `uv tool uninstall exclosure`.
+```bash
+git clone https://github.com/josephbb/exclosure.git && ./exclosure/install.sh
+```
+
+This downloads Exclosure and installs it. It names any program that is still missing, with the command that installs it. The first time, it then sets up your computer.
+
+You can delete the `exclosure` folder afterward.
+
+### Choose a passphrase
+
+The setup asks you to choose a passphrase. [Save it somewhere safe](../tutorials/set-up-your-computer.md#save-your-passphrase), because nobody can recover it for you.
+
+Both ways install the same versions of other packages that Exclosure was tested with, and stop if one was changed since.
+
+## Update Exclosure
+
+If Homebrew installed Exclosure, run:
+
+```bash
+brew update && brew upgrade josephbb/tap/exclosure
+```
+
+Otherwise, run:
+
+```bash
+exclosure update
+```
+
+This installs the newest release, but only if it is signed with a key that your version already knows. Someone who takes over our GitHub account can't make such a signature. Homebrew doesn't check it.
+
+Then read what to do after the update in the [release notes](https://github.com/josephbb/exclosure/blob/main/CHANGELOG.md). A project from an earlier version may need [new signatures](sign-on-this-computer.md).
+
+Version 0.1.5 and earlier don't have `exclosure update`. To update one of them, install the newest version [from its source](#from-its-source).
+
+## Remove Exclosure
+
+If Homebrew installed it, run `brew uninstall exclosure`. Otherwise, run `uv tool uninstall exclosure`. Your projects and your signing key stay.
 
 ## Next step
 

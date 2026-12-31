@@ -94,6 +94,20 @@ def read_tag(root: Path, name: str) -> bytes:
     return _require(root, "cat-file", "tag", f"refs/tags/{name}")
 
 
+def read_fetched_tag(root: Path) -> bytes:
+    """Return the tag that fetch_version got last, or nothing if the version has no tag of its own."""
+    result = _git(root, "cat-file", "tag", "FETCH_HEAD")
+    return result.stdout if result.returncode == 0 else b""
+
+
+def remote_tag_names(address: str) -> list[str]:
+    """Return the names of a repository's tags, without downloading it."""
+    _check_address(address)
+    with tempfile.TemporaryDirectory() as folder:  # A project's Git settings could name another address.
+        listed = _require(Path(folder), "ls-remote", "--tags", "--refs", "--", address)
+    return [line.partition("refs/tags/")[2] for line in listed.decode(errors="replace").splitlines()]
+
+
 def sign_tag(root: Path, name: str, commit: str, message: str, private_key: Path) -> None:
     """Add a signed tag. ssh-keygen asks for the passphrase if the key has one."""
     settings = ("gpg.format=ssh", "gpg.ssh.program=ssh-keygen")

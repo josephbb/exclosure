@@ -37,6 +37,32 @@ The main copy is [on GitHub](https://github.com/josephbb/exclosure), which also 
 
 6. In the repository's **Settings** on GitHub, turn on **Private vulnerability reporting**. The form that [SECURITY.md](SECURITY.md) links to needs it.
 
+7. Make a key that signs releases, and choose a passphrase for it. Don't use the key that signs your projects. If you lose this key or its passphrase, nobody can use `exclosure update` anymore, so back up both.
+
+   ```bash
+   ssh-keygen -t ed25519 -C "Exclosure releases" -f ~/.ssh/exclosure_release
+   ```
+
+   ```bash
+   git config release.key ~/.ssh/exclosure_release
+   ```
+
+   Then add its public half to the code, and commit it:
+
+   ```bash
+   mkdir -p src/exclosure/release_keys && cp ~/.ssh/exclosure_release.pub src/exclosure/release_keys/
+   ```
+
+8. Make the [Homebrew tap](https://docs.brew.sh/Taps), an empty public repository whose name starts with `homebrew-`. `release.sh` fills it.
+
+   ```bash
+   gh repo create josephbb/homebrew-tap --public --description "Install Exclosure with Homebrew"
+   ```
+
+   ```bash
+   git config release.tap https://github.com/josephbb/homebrew-tap.git
+   ```
+
 ## Share daily work
 
 Commit to `next`, and push it:
@@ -50,7 +76,7 @@ Each commit becomes public at once. If a commit fixes a security problem, don't 
 ## Publish a version
 
 1. In `CHANGELOG.md`, change the heading **Next version** to the version and its date, such as `## 0.2.0 (January 15, 2027)`. Add the section if there is none. Say what changed for users, and what they have to do. If the version fixes a security problem, say so first.
-2. Change the version in `pyproject.toml` and `src/exclosure/__init__.py`.
+2. Change the version in `pyproject.toml`, `src/exclosure/__init__.py`, and `CITATION.cff`. In `CITATION.cff`, change the date too.
 3. Run `uv lock --upgrade`, and commit these changes. This takes newer versions of the packages that Exclosure uses, except those from the last week.
 4. Run the script with the same version:
 
@@ -58,9 +84,18 @@ Each commit becomes public at once. If a commit fixes a security problem, don't 
    ./release.sh 0.2.0
    ```
 
-The script looks for mistakes and private details, builds the website, and tests the code in a clean copy. This takes about 5 minutes on a fast computer. Then it shows what will become public, and publishes only if you type `yes`.
+The script looks for mistakes and private details, builds the website, and tests the code in a clean copy. This takes about 5 minutes on a fast computer. Then it shows what will become public, and publishes only if you type `yes`. It asks for the passphrase of the release key after that. At the end, it updates the Homebrew tap.
 
-To let people try a version early, add `rc1` to its number, such as `0.2.0rc1`. It uses the notes for `0.2.0`. GitHub marks it as a pre-release, and the website and `main` stay as they are.
+To let people try a version early, add `rc1` to its number, such as `0.2.0rc1`. It uses the notes for `0.2.0`. GitHub marks it as a pre-release, and the website, `main`, and the Homebrew tap stay as they are.
+
+## Change the release key
+
+People's copies accept only the keys that came with their version. So the new key has to reach them first.
+
+1. Make the new key, and copy its public half to `src/exclosure/release_keys`, next to the old one.
+2. Publish a version, still signed with the old key.
+3. Run `git config release.key PATH` with the new key. Sign the versions after that with it.
+4. Delete the old public key once most people have updated. Anyone who skipped the version from step 2 then has to install Exclosure by hand.
 
 ## Fix a vulnerability in a package
 

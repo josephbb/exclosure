@@ -5,6 +5,7 @@ import subprocess
 from dataclasses import replace
 from pathlib import Path
 
+from exclosure import __version__
 from exclosure.colors import RED, colored
 from exclosure.core.machine import Machine, load_machine, require_machine, save_machine
 from exclosure.core.network import AGENT_CHOICES, ASK, LISTED, LOCAL, Network, parse_network
@@ -12,6 +13,7 @@ from exclosure.questions import ask, ask_yes_or_no
 from exclosure.workflows.sandbox import refuse_inside_session
 from exclosure.workflows.setup import set_up_computer
 from exclosure.workflows.signer import DEFAULT_KEY, NEW_KEY_GUIDE, unused_key_path
+from exclosure.workflows.update import install_release, newer_release
 
 _NEW_KEY_WARNING = """
 A new key makes you a new signer. Nothing shows that you are the same person.
@@ -52,6 +54,11 @@ def add_setup_command(commands: argparse._SubParsersAction) -> None:
     setup.set_defaults(run=_setup)
 
 
+def add_update_command(commands: argparse._SubParsersAction) -> None:
+    update = commands.add_parser("update", help="install the newest release, once its signature is checked")
+    update.set_defaults(run=_update)
+
+
 def add_network_command(commands: argparse._SubParsersAction) -> None:
     network = commands.add_parser("network", help="show or limit what agents can reach on the network")
     network.add_argument(
@@ -62,6 +69,15 @@ def add_network_command(commands: argparse._SubParsersAction) -> None:
         "sites", nargs="*", metavar="SITE", help="with 'listed' or 'ask', such as api.openai.com"
     )
     network.set_defaults(run=_network)
+
+
+def _update(arguments: argparse.Namespace) -> int:
+    refuse_inside_session("update Exclosure")
+    release = newer_release()
+    if release is None:
+        print(f"Exclosure {__version__} is the newest release.")
+        return 0
+    return install_release(release)
 
 
 def _network(arguments: argparse.Namespace) -> int:

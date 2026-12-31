@@ -9,6 +9,7 @@ See [What Exclosure can check](capabilities.md) for platform differences and the
 | Command | What it does |
 |---|---|
 | `exclosure setup` | Creates your signing key, and checks that every program is ready |
+| `exclosure update` | Installs the newest release, if a key that your version knows signed it. In a copy from Homebrew, it says to use `brew upgrade` |
 | `exclosure network` | Shows what agents can reach on the network |
 | `exclosure network open` | Lets agents reach any site |
 | `exclosure network ask SITE` | Has nono ask you about each new site. Sites that you name are allowed |

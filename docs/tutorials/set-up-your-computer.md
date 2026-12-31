@@ -6,23 +6,19 @@ These steps are for a person, not an agent. You choose a passphrase here, and an
 
 You do this once. You need a Mac or a Linux computer, a terminal, and a model that an agent can use, such as one from a provider or one on your own computer.
 
-## 1. Install the programs that Exclosure uses
+## 1. Install the programs
 
-Exclosure uses Git, uv, nono, and OpenCode 2. Skip any that you already have.
+Exclosure uses Git, uv, nono, and OpenCode 2.
 
 ### On a Mac
 
 With [Homebrew](https://brew.sh), run:
 
 ```bash
-brew install git uv nono
+brew install josephbb/tap/exclosure anomalyco/tap/opencode-v2
 ```
 
-```bash
-brew install anomalyco/tap/opencode-v2
-```
-
-If you don't use Homebrew, see [Install Exclosure](../how-to/install.md#without-homebrew).
+This installs Exclosure and all of the programs that it uses. If you don't use Homebrew, see [Install Exclosure](../how-to/install.md#without-homebrew).
 
 ### On Linux
 
@@ -57,21 +53,7 @@ git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
 ```
 
-## 2. Install Exclosure
-
-```bash
-git clone https://github.com/josephbb/exclosure.git
-```
-
-```bash
-cd exclosure
-```
-
-```bash
-./install.sh
-```
-
-## 3. Connect a model
+## 2. Connect a model
 
 Start OpenCode once, and connect it to your model:
 
@@ -81,10 +63,18 @@ opencode
 
 To leave OpenCode, type `/exit`.
 
-## 4. Set up Exclosure
+## 3. Set up Exclosure
+
+On a Mac with Homebrew, Exclosure is already installed. Run:
 
 ```bash
 exclosure setup
+```
+
+Otherwise, install Exclosure, which then starts the setup by itself:
+
+```bash
+git clone https://github.com/josephbb/exclosure.git && ./exclosure/install.sh
 ```
 
 Exclosure asks for your name, and creates a key that signs your work. It also asks you to choose a passphrase for the key. You need it each time you seal data, approve code, or build results.
@@ -116,7 +106,7 @@ If a line says `NOT READY`, do what the next step below it says. Then run `exclo
 
 What the agent can see of your API keys depends on your computer. See [Connect a model](../how-to/install.md#then-connect-a-model).
 
-## 5. Save your passphrase
+## 4. Save your passphrase
 
 Put your passphrase in at least one safe place:
 
