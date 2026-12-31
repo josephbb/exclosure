@@ -58,12 +58,69 @@ git clone https://github.com/josephbb/exclosure.git && ./exclosure/install.sh
 
 For a Mac without Homebrew, for R, and for updates, see [Install Exclosure](docs/how-to/install.md).
 
+## Quick start
+
+Do these steps yourself, except for the agent's work in step 3. If an agent seals the data or approves the code, it vouches for its own work.
+
+1. Create a project, and answer the questions:
+
+   ```bash
+   exclosure new ~/Projects/my-analysis
+   ```
+
+   ```bash
+   cd ~/Projects/my-analysis
+   ```
+
+2. Seal your raw data, and commit the project. Put the path of your own file or folder in place of `PATH`:
+
+   ```bash
+   exclosure data add PATH
+   ```
+
+   ```bash
+   git add . && git commit -m "Start project"
+   ```
+
+   From now on, nobody can change the sealed data without you finding out.
+
+3. Start an agent, and ask it for the analysis. When it has finished, type `/exit`:
+
+   ```bash
+   exclosure start
+   ```
+
+4. Read the code in `src/`. Once you're satisfied with it, commit it:
+
+   ```bash
+   git add . && git commit -m "Add the analysis"
+   ```
+
+5. Approve the code and build the results. Exclosure runs the code in a clean copy of the project, without the agent and without the internet:
+
+   ```bash
+   exclosure build
+   ```
+
+6. Check that the data, the code, and the results in `results/` belong together. Then commit them:
+
+   ```bash
+   exclosure verify
+   ```
+
+   ```bash
+   git add . && git commit -m "Build results"
+   ```
+
+To try this first with three made-up measurements, follow [Lesson 1](docs/tutorials/first-project.md). It explains each step.
+
 ## Use
 
 | Command | What it does |
 |---|---|
 | `exclosure update` | Install the newest release, once its signature is checked |
 | `exclosure new FOLDER` | Create a project from a template |
+| `exclosure package add NAME` | Add a package to the project, without running its code on your computer |
 | `exclosure data add PATH` | Seal raw data: files, folders, zips, or a Git repository |
 | `exclosure data download SCRIPT` | Run an approved script that fetches data, and seal what it downloads |
 | `exclosure show` | Draw the project's folders, colored by who can change them |
