@@ -2,6 +2,15 @@
 
 What changed in each version, for people who use Exclosure. To update, see [Install Exclosure](docs/how-to/install.md).
 
+## 0.1.7 (December 31, 2026)
+
+**Exclosure works the same as in 0.1.6.** This version only repairs its tests, so you don't have to do anything after you update.
+
+### Fixed
+
+- Two of our tests could fail on a slow Mac, because they depended on timing. The protections that they check were not affected.
+- GitHub now tests each release once. Before, it ran every test twice on the same code.
+
 ## 0.1.6 (December 31, 2026)
 
 **This version makes it safer to install Exclosure, update it, and add packages.**
