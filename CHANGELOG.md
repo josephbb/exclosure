@@ -18,6 +18,7 @@ What changed in each version, for people who use Exclosure. To update, see [Inst
 
 - **From now on, update with `exclosure update`.** You don't need the folder that you cloned anymore. If you would rather use Homebrew, run `uv tool uninstall exclosure` first. Your projects and your key stay.
 - **Protect the Python projects that you already have.** In each one's `pyproject.toml`, add the line `no-build = true` below `[tool.uv]`. This counts as a change to the code, so commit it, approve it, and build again.
+- **If PyMC doesn't start** in a project that you already have, add the line `prerelease = "explicit"` below `[tool.uv]` in its `pyproject.toml`. Then run `uv lock`. Commit, approve, and build as above.
 
 ### Added
 
@@ -30,6 +31,7 @@ What changed in each version, for people who use Exclosure. To update, see [Inst
 
 ### Fixed
 
+- A new Python project gets a beta of a package only if you ask for one. Before, uv 0.14 could choose an old beta of Numba for a project from the PyMC template, and PyMC then didn't start.
 - Python projects work with uv 0.14 on a Mac when another virtual environment is active in your terminal. Before, Exclosure said that the packages could not be installed.
 
 ## 0.1.5 (December 30, 2026)

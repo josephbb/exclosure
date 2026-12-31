@@ -31,22 +31,23 @@ def build_wheel(folder, settings=None, metadata=None):
 """
 
 
-def _ready_files(name, version, kind):
+def _ready_files(name, version, kind, needs=()):
     information = f"{name}-{version}.dist-info"
+    needed = "".join(f"Requires-Dist: {package}\n" for package in needs)
     return {
         f"{name}.py": "answer = 42\n",
-        f"{information}/METADATA": f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n",
+        f"{information}/METADATA": f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n{needed}",
         f"{information}/WHEEL": f"Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: {kind}\n",
         f"{information}/RECORD": "",
     }
 
 
-def offer_ready(site, name, version="1.0", kind="py3-none-any"):
+def offer_ready(site, name, version="1.0", kind="py3-none-any", needs=()):
     """Put a package on the site that is ready to install on one kind of computer, or on all."""
     folder = site / name
     folder.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(folder / f"{name}-{version}-{kind}.whl", "w") as archive:
-        for path, text in _ready_files(name, version, kind).items():
+        for path, text in _ready_files(name, version, kind, needs).items():
             archive.writestr(path, text)
     _write_list(folder)
 

@@ -100,6 +100,7 @@ A build in the first release runs the whole project as one step, and records whi
 - **PRJ-8.** `exclosure package add` MUST NOT run code from any package outside the sandbox.
 - **PRJ-9.** `exclosure package add` MUST NOT run code from a package that it would add until the user agrees.
 - **PRJ-10.** After code from a package runs, `exclosure package add` MUST take nothing from the sandbox except the new lockfile, and only if that is an ordinary file.
+- **PRJ-11.** A new Python project MUST have uv use a pre-release of a package, such as a beta, only if the project asks for one.
 
 ### Settings
 

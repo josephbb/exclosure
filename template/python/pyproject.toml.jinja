@@ -15,6 +15,9 @@ package = false
 # package add', that code runs only in the sandbox. Remove this line only if you need such a package outside
 # the sandbox too, and trust the people who made it.
 no-build = true
+# uv may otherwise choose an unfinished version of a package, such as a beta, to make all versions fit together.
+# If you need one, ask for it by its number, such as "numpy==3.0b1" above.
+prerelease = "explicit"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

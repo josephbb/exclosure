@@ -28,6 +28,14 @@ The project's other packages keep their versions, unless the new one needs a new
 exclosure package add 'numpy>=2'
 ```
 
+## If only a pre-release is available
+
+A pre-release, such as a beta, is a version that its authors haven't finished. A new Python project gets one only if you ask for it. If a package has nothing else, uv says `Pre-releases are available`. Ignore the option that uv suggests. Instead, add the number that it names:
+
+```bash
+exclosure package add 'NAME==1.0b1'
+```
+
 ## If a package has to run its own code
 
 Some Python packages aren't ready to install. They have to run their own code first, and Exclosure asks you before it lets them.
