@@ -49,7 +49,7 @@ class Python(Language):
             "UV_CACHE_DIR": str(home / "cache" / "uv"),
             "UV_PYTHON_INSTALL_DIR": str(home / "python"),
             # Lets the code start Python itself, for example to use several processor cores.
-            "PATH": f"{library / 'bin'}{os.pathsep}{os.environ['PATH']}",
+            "PATH": os.pathsep.join([str(library / "bin"), *_folders_with_programs()]),
         }
 
     def shared_files(self, home: Path) -> list[Path]:
@@ -58,3 +58,13 @@ class Python(Language):
     def chosen_packages(self, project: Path) -> list[str]:
         settings = tomllib.loads((project / "pyproject.toml").read_text())
         return settings.get("project", {}).get("dependencies", [])
+
+
+def _folders_with_programs() -> list[str]:
+    """Return the folders where the user's terminal looks for programs, except virtual environments.
+
+    The user may have activated one for another project. The project must not depend on it. The
+    sandbox hides most of it, and since version 0.14, uv stops at a Python that it can only partly read.
+    """
+    folders = os.environ["PATH"].split(os.pathsep)
+    return [folder for folder in folders if not (Path(folder).parent / "pyvenv.cfg").exists()]

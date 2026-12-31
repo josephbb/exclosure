@@ -2,6 +2,12 @@
 
 What changed in each version, for people who use Exclosure. To update, see [Install Exclosure](docs/how-to/install.md).
 
+## Next version
+
+### Fixed
+
+- Python projects work with uv 0.14 on a Mac when another virtual environment is active in your terminal. Before, Exclosure said that the packages could not be installed.
+
 ## 0.1.5 (December 30, 2026)
 
 **Update before you check a project from someone else.** This version fixes security problems in `exclosure verify`.

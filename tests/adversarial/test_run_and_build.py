@@ -1,6 +1,7 @@
 """Run code that tries to get around the limits of 'run' and 'build'. Needs nono."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -64,6 +65,17 @@ def test_run_1_code_can_write_only_to_scratch(project, home):
     assert (project.root / "scratch" / "done").exists()
     assert everything(project) == before
     assert not list(home.rglob("escaped"))
+
+
+def test_code_cannot_find_the_users_own_virtual_environment(project, home, monkeypatch):
+    environment = home / "other" / ".venv"
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", environment], check=True)
+    monkeypatch.setenv("PATH", str(environment / "bin"), prepend=os.pathsep)
+    script = project.root / "scratch" / "folders.py"
+    script.write_text("import os, pathlib; pathlib.Path('scratch/found').write_text(os.environ['PATH'])")
+    assert run_code(project, ["scratch/folders.py"]) == 0
+    folders = (project.root / "scratch" / "found").read_text().split(os.pathsep)
+    assert str(environment / "bin") not in folders and "/usr/bin" in folders
 
 
 def test_run_writes_the_main_output_to_scratch(project):
