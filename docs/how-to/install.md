@@ -180,7 +180,56 @@ Version 0.1.5 and earlier don't have `exclosure update`. To update one of them, 
 
 ## Remove Exclosure
 
-If Homebrew installed it, run `brew uninstall exclosure`. Otherwise, run `uv tool uninstall exclosure`. Your projects and your signing key stay.
+1. End every agent session.
+
+2. If Homebrew installed Exclosure, run:
+
+   ```bash
+   brew uninstall exclosure
+   ```
+
+   Otherwise, run:
+
+   ```bash
+   uv tool uninstall exclosure
+   ```
+
+Your projects, your settings, and your signing key stay, so you can install Exclosure again later. OpenCode stays too, because it is a separate program.
+
+### Delete its files too
+
+If you were only trying Exclosure, or won't use it again, you can also delete what it keeps outside your projects.
+
+::: {.callout-warning title="You can't undo these steps"}
+The commands delete the files at once, without asking. Copy them exactly.
+:::
+
+1. Delete the agents' files, the downloaded packages, and the history of past sessions. This also deletes any sign-in or key that you gave an agent.
+
+   ```bash
+   rm -rf ~/.local/share/exclosure
+   ```
+
+   For the projects that you keep, `exclosure history` and `exclosure restore` can't bring back earlier sessions after this.
+
+2. Delete your settings, and the key that nono uses to check your projects:
+
+   ```bash
+   rm -rf ~/.config/exclosure
+   ```
+
+   If you install Exclosure again, run `exclosure setup`. Then [sign each project](sign-on-this-computer.md) again.
+
+3. Delete the projects that you made only to try it. Each one is an ordinary folder, so you can move it to the trash. First check that it doesn't hold the only copy of your data.
+
+4. If you did the [one-time setup on Linux](../explanation/limitations.md#advanced), and use nono for nothing else, undo it:
+
+   ```bash
+   sudo apparmor_parser -R /etc/apparmor.d/nono
+   sudo rm /etc/apparmor.d/nono
+   ```
+
+**Keep your signing key** if you have a project that you want to keep. Without it, you can't seal more data or approve new code there as the same person. Other people can still check the project. If you never used the key for anything that you want to keep, delete `exclosure_ed25519` and `exclosure_ed25519.pub` from `~/.ssh`, and your backup of them.
 
 ## Next step
 
