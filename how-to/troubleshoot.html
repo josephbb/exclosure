@@ -979,6 +979,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">49. Sign the hash of each approved file</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0050-install-the-packages-that-were-tested.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">50. Install the packages that were tested</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0051-add-packages-in-the-sandbox.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">51. Add packages in the sandbox</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0052-sign-releases-and-check-them-before-an-update.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">52. Sign releases, and check them before an update</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0053-offer-exclosure-in-a-homebrew-tap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">53. Offer Exclosure in a Homebrew tap</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0054-give-each-sandbox-its-own-shared-memory-on-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">54. Give each sandbox its own shared memory on Linux</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -1019,7 +1049,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="troubleshooting" class="level1">
 <h1>Troubleshooting</h1>
-<p>This page covers problems with your passphrase and your signing key. For any other problem, do what the <code>Next step</code> line below the message says. If that doesn’t help, <a href="https://github.com/josephbb/exclosure/issues">report the problem</a>.</p>
+<p>This page covers problems with your passphrase and your signing key. If uv refuses a package because of <code>no-build</code>, see <a href="../how-to/add-a-package.html#if-uv-refuses-a-package-because-of-no-build">Add a package</a>. For any other problem, do what the <code>Next step</code> line below the message says. If that doesn’t help, <a href="https://github.com/josephbb/exclosure/issues">report the problem</a>.</p>
 <p>The commands on this page use the first key that Exclosure makes, <code>~/.ssh/exclosure_ed25519</code>. If yours has another name, use that one. To see it, run <code>exclosure setup</code>, and look for the line <code>Signing key</code>.</p>
 <section id="you-forgot-your-passphrase" class="level2">
 <h2 class="anchored" data-anchor-id="you-forgot-your-passphrase">You forgot your passphrase</h2>

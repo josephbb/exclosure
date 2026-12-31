@@ -979,6 +979,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">49. Sign the hash of each approved file</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0050-install-the-packages-that-were-tested.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">50. Install the packages that were tested</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0051-add-packages-in-the-sandbox.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">51. Add packages in the sandbox</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0052-sign-releases-and-check-them-before-an-update.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">52. Sign releases, and check them before an update</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0053-offer-exclosure-in-a-homebrew-tap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">53. Offer Exclosure in a Homebrew tap</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0054-give-each-sandbox-its-own-shared-memory-on-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">54. Give each sandbox its own shared memory on Linux</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -1004,7 +1034,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#for-r-projects" id="toc-for-r-projects" class="nav-link" data-scroll-target="#for-r-projects">For R projects</a></li>
   <li><a href="#tested-versions" id="toc-tested-versions" class="nav-link" data-scroll-target="#tested-versions">Tested versions</a></li>
   </ul></li>
-  <li><a href="#install-exclosure-1" id="toc-install-exclosure-1" class="nav-link" data-scroll-target="#install-exclosure-1">2. Install Exclosure</a></li>
+  <li><a href="#install-and-set-up-exclosure" id="toc-install-and-set-up-exclosure" class="nav-link" data-scroll-target="#install-and-set-up-exclosure">2. Install and set up Exclosure</a>
+  <ul class="collapse">
+  <li><a href="#set-up-with-homebrew" id="toc-set-up-with-homebrew" class="nav-link" data-scroll-target="#set-up-with-homebrew">With Homebrew</a></li>
+  <li><a href="#from-its-source" id="toc-from-its-source" class="nav-link" data-scroll-target="#from-its-source">From its source</a></li>
+  <li><a href="#choose-a-passphrase" id="toc-choose-a-passphrase" class="nav-link" data-scroll-target="#choose-a-passphrase">Choose a passphrase</a></li>
+  </ul></li>
+  <li><a href="#update-exclosure" id="toc-update-exclosure" class="nav-link" data-scroll-target="#update-exclosure">Update Exclosure</a></li>
+  <li><a href="#remove-exclosure" id="toc-remove-exclosure" class="nav-link" data-scroll-target="#remove-exclosure">Remove Exclosure</a>
+  <ul class="collapse">
+  <li><a href="#delete-its-files-too" id="toc-delete-its-files-too" class="nav-link" data-scroll-target="#delete-its-files-too">Delete its files too</a></li>
+  </ul></li>
   <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   </ul></li>
   </ul>
@@ -1058,29 +1098,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>Install them <a href="#with-homebrew">with Homebrew</a> or <a href="#without-homebrew">without it</a>. Exclosure works the same either way. Skip any program that you already have. For a Linux distribution that this page does not mention, such as Arch or NixOS, see each program’s own instructions.</p>
+<p>Install them <a href="#with-homebrew">with Homebrew</a>, which installs Exclosure too, or <a href="#without-homebrew">without it</a>. Exclosure works the same either way. For a Linux distribution that this page does not mention, such as Arch or NixOS, see each program’s own instructions.</p>
 <section id="with-homebrew" class="level3">
 <h3 class="anchored" data-anchor-id="with-homebrew">With Homebrew</h3>
 <p>On a Mac with <a href="https://brew.sh">Homebrew</a>, run:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install git uv nono</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install anomalyco/tap/opencode-v2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install josephbb/tap/exclosure anomalyco/tap/opencode-v2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This installs Exclosure, Git, uv, nono, and OpenCode. Homebrew keeps its own copies of Git, uv, and nono, even if you have others. To use yours instead, install Exclosure <a href="#from-its-source">from its source</a>.</p>
 </section>
 <section id="without-homebrew" class="level3">
 <h3 class="anchored" data-anchor-id="without-homebrew">Without Homebrew</h3>
-<p>On Linux, or on a Mac without Homebrew, each program has its own installer. The last three commands download a script and run it. To read a script first, open its address in a browser.</p>
+<p>On Linux, or on a Mac without Homebrew, each program has its own installer. Skip any program that you already have. The last three commands download a script and run it. To read a script first, open its address in a browser.</p>
 <ol type="1">
 <li><p>Install Git. On a Mac, it comes with Apple’s command line tools:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">xcode-select</span> <span class="at">--install</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">xcode-select</span> <span class="at">--install</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>On Ubuntu or Debian, install curl with it:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install git curl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install git curl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>On Fedora:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dnf install git curl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dnf install git curl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p>Install uv:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-LsSf</span> https://astral.sh/uv/install.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-LsSf</span> https://astral.sh/uv/install.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p>Install nono:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://nono.sh/install.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://nono.sh/install.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p>Install OpenCode:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://opencode.ai/v2/install <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://opencode.ai/v2/install <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p>Open a new terminal, so that it can find the new commands.</p></li>
 </ol>
 <p>If this is your first time using Git, <a href="../tutorials/set-up-your-computer.html#set-your-git-identity">set your Git identity</a> for commits and signed approvals.</p>
@@ -1088,9 +1128,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="on-linux" class="level3">
 <h3 class="anchored" data-anchor-id="on-linux">On Linux</h3>
 <p>You need Linux 6.2 or later, because on an older one an agent could empty your sealed files. Ubuntu 24.04, Debian 13, and current versions of Fedora are new enough. To see your version, run:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-r</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-r</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Once nono is installed, check that its sandbox works on your computer:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nono</span> setup <span class="at">--check-only</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nono</span> setup <span class="at">--check-only</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>These parts differ from a Mac:</p>
 <table class="caption-top table">
 <thead>
@@ -1121,8 +1161,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>A command that runs directly in the terminal cannot open <code>/dev/stdout</code> or <code>/dev/stderr</code>. Use <code>&gt;&amp;1</code> or <code>&gt;&amp;2</code> instead.</td>
 </tr>
 <tr class="even">
-<td>Several processor cores</td>
-<td>Python code that uses several processes at once, as PyMC does, stops with an error.</td>
+<td>Several processes</td>
+<td>Python code can use several processes at once, as PyMC does. <span class="osnote linux"><span class="osflag linux">Linux</span> This needs the same one-time setup first. See <a href="../explanation/limitations.html#using-several-processes-on-linux">Limitations</a>.</span></td>
 </tr>
 <tr class="odd">
 <td>Memory and processes</td>
@@ -1131,7 +1171,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>Without the one-time setup, Exclosure leaves out each model that needs a key. If you cannot do the setup, sign in for the agent instead. Create a project first. Then run this in the project’s folder:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> start auth login</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> start auth login</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The agent can read the key or the sign-in that you give it this way.</p>
 </section>
 <section id="then-connect-a-model" class="level3">
@@ -1149,7 +1189,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="for-r-projects">For R projects</h3>
 <p>On Ubuntu or Debian, run <code>sudo apt install r-base r-base-dev</code>. Exclosure uses packages that are ready to run where it can, and builds the others.</p>
 <p>On Ubuntu 24.04, installing the R package <code>fs</code> can fail because <code>libuv.so.1</code> or <code>uv.h</code> is missing. Install <a href="https://packages.ubuntu.com/noble/libuv1-dev">Ubuntu’s libuv development package</a> and retry the build. It provides the header for source packages and installs the runtime library for binary packages.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install libuv1-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install libuv1-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>On a Mac, install R from CRAN, even if you have another copy. It can use packages that are ready to run, while a copy from Nix must build each one. If there are several copies, Exclosure uses the one from CRAN.</p>
 <p>If the packages cannot be installed from the usual copy of CRAN, Exclosure tries CRAN’s main site once. It does this only for a project whose <code>renv.lock</code> names no other site.</p>
 </section>
@@ -1158,16 +1198,75 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Exclosure has been tested only on macOS and Ubuntu 26.04, with nono 0.84.0, and OpenCode 2.5.1 and 2.6.7. <code>exclosure start</code> tests the sandbox before each session, and stops if a protection does not work.</p>
 </section>
 </section>
-<section id="install-exclosure-1" class="level2">
-<h2 class="anchored" data-anchor-id="install-exclosure-1">2. Install Exclosure</h2>
-<p>Download Exclosure:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/josephbb/exclosure.git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Then install it, and set up your computer:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./install.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Exclosure asks you to choose a passphrase. <a href="../tutorials/set-up-your-computer.html#save-your-passphrase">Save it somewhere safe</a>, because nobody can recover it for you.</p>
-<p>To update Exclosure later, read the <a href="https://github.com/josephbb/exclosure/blob/main/CHANGELOG.md">release notes</a>. Then run <code>git pull</code>, and <code>./install.sh</code> again. A project from an earlier version may then need <a href="../how-to/sign-on-this-computer.html">new signatures</a>. To remove Exclosure, run <code>uv tool uninstall exclosure</code>.</p>
+<section id="install-and-set-up-exclosure" class="level2">
+<h2 class="anchored" data-anchor-id="install-and-set-up-exclosure">2. Install and set up Exclosure</h2>
+<section id="set-up-with-homebrew" class="level3">
+<h3 class="anchored" data-anchor-id="set-up-with-homebrew">With Homebrew</h3>
+<p>Exclosure is already installed. Set up your computer:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="from-its-source" class="level3">
+<h3 class="anchored" data-anchor-id="from-its-source">From its source</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/josephbb/exclosure.git <span class="kw">&amp;&amp;</span> <span class="ex">./exclosure/install.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This downloads Exclosure and installs it. It names any program that is still missing, with the command that installs it. The first time, it then sets up your computer.</p>
+<p>You can delete the <code>exclosure</code> folder afterward.</p>
+</section>
+<section id="choose-a-passphrase" class="level3">
+<h3 class="anchored" data-anchor-id="choose-a-passphrase">Choose a passphrase</h3>
+<p>The setup asks you to choose a passphrase. <a href="../tutorials/set-up-your-computer.html#save-your-passphrase">Save it somewhere safe</a>, because nobody can recover it for you.</p>
+<p>Both ways install the same versions of other packages that Exclosure was tested with, and stop if one was changed since.</p>
+</section>
+</section>
+<section id="update-exclosure" class="level2">
+<h2 class="anchored" data-anchor-id="update-exclosure">Update Exclosure</h2>
+<p>If Homebrew installed Exclosure, run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> update <span class="kw">&amp;&amp;</span> <span class="ex">brew</span> upgrade josephbb/tap/exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Otherwise, run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> update</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This installs the newest release, but only if it is signed with a key that your version already knows. Someone who takes over our GitHub account can’t make such a signature. Homebrew doesn’t check it.</p>
+<p>Then read what to do after the update in the <a href="https://github.com/josephbb/exclosure/blob/main/CHANGELOG.md">release notes</a>. A project from an earlier version may need <a href="../how-to/sign-on-this-computer.html">new signatures</a>.</p>
+<p>Version 0.1.5 and earlier don’t have <code>exclosure update</code>. To update one of them, install the newest version <a href="#from-its-source">from its source</a>.</p>
+</section>
+<section id="remove-exclosure" class="level2">
+<h2 class="anchored" data-anchor-id="remove-exclosure">Remove Exclosure</h2>
+<ol type="1">
+<li><p>End every agent session.</p></li>
+<li><p>If Homebrew installed Exclosure, run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> uninstall exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Otherwise, run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> tool uninstall exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+</ol>
+<p>Your projects, your settings, and your signing key stay, so you can install Exclosure again later. OpenCode stays too, because it is a separate program.</p>
+<section id="delete-its-files-too" class="level3">
+<h3 class="anchored" data-anchor-id="delete-its-files-too">Delete its files too</h3>
+<p>If you were only trying Exclosure, or won’t use it again, you can also delete what it keeps outside your projects.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="You can't undo these steps">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>You can’t undo these steps
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The commands delete the files at once, without asking. Copy them exactly.</p>
+</div>
+</div>
+<ol type="1">
+<li><p>Delete the agents’ files, the downloaded packages, and the history of past sessions. This also deletes any sign-in or key that you gave an agent.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-rf</span> ~/.local/share/exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For the projects that you keep, <code>exclosure history</code> and <code>exclosure restore</code> can’t bring back earlier sessions after this.</p></li>
+<li><p>Delete your settings, and the key that nono uses to check your projects:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-rf</span> ~/.config/exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If you install Exclosure again, run <code>exclosure setup</code>. Then <a href="../how-to/sign-on-this-computer.html">sign each project</a> again.</p></li>
+<li><p>Delete the projects that you made only to try it. Each one is an ordinary folder, so you can move it to the trash. First check that it doesn’t hold the only copy of your data.</p></li>
+<li><p>If you did the <a href="../explanation/limitations.html#advanced">one-time setup on Linux</a>, and use nono for nothing else, undo it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apparmor_parser <span class="at">-R</span> /etc/apparmor.d/nono</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rm /etc/apparmor.d/nono</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+</ol>
+<p><strong>Keep your signing key</strong> if you have a project that you want to keep. Without it, you can’t seal more data or approve new code there as the same person. Other people can still check the project. If you never used the key for anything that you want to keep, delete <code>exclosure_ed25519</code> and <code>exclosure_ed25519.pub</code> from <code>~/.ssh</code>, and your backup of them.</p>
+</section>
 </section>
 <section id="next-step" class="level2">
 <h2 class="anchored" data-anchor-id="next-step">Next step</h2>

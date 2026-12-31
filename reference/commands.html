@@ -944,6 +944,36 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">49. Sign the hash of each approved file</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0050-install-the-packages-that-were-tested.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">50. Install the packages that were tested</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0051-add-packages-in-the-sandbox.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">51. Add packages in the sandbox</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0052-sign-releases-and-check-them-before-an-update.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">52. Sign releases, and check them before an update</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0053-offer-exclosure-in-a-homebrew-tap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">53. Offer Exclosure in a Homebrew tap</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0054-give-each-sandbox-its-own-shared-memory-on-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">54. Give each sandbox its own shared memory on Linux</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -963,6 +993,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#prepare-your-computer" id="toc-prepare-your-computer" class="nav-link" data-scroll-target="#prepare-your-computer">Prepare your computer</a></li>
   <li><a href="#create-a-project" id="toc-create-a-project" class="nav-link" data-scroll-target="#create-a-project">Create a project</a></li>
   <li><a href="#seal-data" id="toc-seal-data" class="nav-link" data-scroll-target="#seal-data">Seal data</a></li>
+  <li><a href="#add-packages" id="toc-add-packages" class="nav-link" data-scroll-target="#add-packages">Add packages</a></li>
   <li><a href="#work-with-agents" id="toc-work-with-agents" class="nav-link" data-scroll-target="#work-with-agents">Work with agents</a></li>
   <li><a href="#get-results" id="toc-get-results" class="nav-link" data-scroll-target="#get-results">Get results</a></li>
   <li><a href="#check" id="toc-check" class="nav-link" data-scroll-target="#check">Check</a>
@@ -999,34 +1030,38 @@ ul.task-list li input[type="checkbox"] {
 <td>Creates your signing key, and checks that every program is ready</td>
 </tr>
 <tr class="even">
+<td><code>exclosure update</code></td>
+<td>Installs the newest release, if a key that your version knows signed it. In a copy from Homebrew, it says to use <code>brew upgrade</code></td>
+</tr>
+<tr class="odd">
 <td><code>exclosure network</code></td>
 <td>Shows what agents can reach on the network</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>exclosure network open</code></td>
 <td>Lets agents reach any site</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>exclosure network ask SITE</code></td>
 <td>Has nono ask you about each new site. Sites that you name are allowed</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>exclosure network listed SITE</code></td>
 <td>Allows only the sites that you name</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>exclosure network local</code></td>
 <td>Blocks outside sites. On Linux, <a href="../explanation/limitations.html#advanced">check how to reach a local model</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>exclosure key add NAME SITE</code></td>
 <td>Says which site an API key is for, and how to get it</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>exclosure key list</code></td>
 <td>Shows the keys that are set up</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>exclosure key remove NAME</code></td>
 <td>Forgets how to get a key</td>
 </tr>
@@ -1265,6 +1300,28 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
+</section>
+<section id="add-packages" class="level2">
+<h2 class="anchored" data-anchor-id="add-packages">Add packages</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>exclosure package add NAME</code></td>
+<td>Chooses versions of a package and of what it needs, and adds them to the project once you agree. You can name several packages</td>
+</tr>
+</tbody>
+</table>
+<p>It installs nothing, and runs no code from a package without asking you. See <a href="../how-to/add-a-package.html">Add a package</a>.</p>
 </section>
 <section id="work-with-agents" class="level2">
 <h2 class="anchored" data-anchor-id="work-with-agents">Work with agents</h2>

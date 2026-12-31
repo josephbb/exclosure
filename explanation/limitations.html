@@ -979,6 +979,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">49. Sign the hash of each approved file</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0050-install-the-packages-that-were-tested.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">50. Install the packages that were tested</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0051-add-packages-in-the-sandbox.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">51. Add packages in the sandbox</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0052-sign-releases-and-check-them-before-an-update.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">52. Sign releases, and check them before an update</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0053-offer-exclosure-in-a-homebrew-tap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">53. Offer Exclosure in a Homebrew tap</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0054-give-each-sandbox-its-own-shared-memory-on-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">54. Give each sandbox its own shared memory on Linux</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -1000,6 +1030,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#advanced" id="toc-advanced" class="nav-link" data-scroll-target="#advanced">Advanced</a>
   <ul class="collapse">
   <li><a href="#isolating-network-access-linux" id="toc-isolating-network-access-linux" class="nav-link" data-scroll-target="#isolating-network-access-linux">Isolating network access <span class="osflag linux">Linux</span></a></li>
+  <li><a href="#using-several-processes-on-linux" id="toc-using-several-processes-on-linux" class="nav-link" data-scroll-target="#using-several-processes-on-linux">Using several processes on Linux</a></li>
   </ul></li>
   </ul></li>
   </ul>
@@ -1037,21 +1068,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Yes, after the same one-time setup</td>
 </tr>
 <tr class="odd">
+<td>Use several processes at once, as PyMC does</td>
+<td>Yes</td>
+<td>Yes, after the same one-time setup. See <a href="#using-several-processes-on-linux">Using several processes</a>.</td>
+</tr>
+<tr class="even">
 <td>Control who may open your files (<code>chmod</code>)</td>
 <td>Yes</td>
 <td>No.&nbsp;The agent can change this, even outside the project.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Limit memory and processes (LIM-1)</td>
 <td>No</td>
 <td>Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Record the sites a session reached</td>
 <td>Yes</td>
 <td>Yes, with a limit</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Close your other terminals (AGT-27)</td>
 <td>Yes</td>
 <td>Yes</td>
@@ -1076,7 +1112,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="isolating-network-access-linux">Isolating network access <span class="osflag linux">Linux</span></h3>
 <p>On Linux, a network limit (<code>ask</code>, <code>listed</code>, or <code>local</code>) runs the session in its own network namespace. The namespace has only its own loopback and the nono proxy, so the kernel refuses every other address. This closes a gap that a shared network stack would leave open: a program could otherwise change a connection’s address in the moment between nono’s check and the connection itself, and slip out. For the reasoning, see <a href="../decisions/0035-enforce-a-network-limit-on-linux-with-a-namespace.html">decision 35</a>.</p>
 <p>A session also runs in a namespace, even with open access, while nono holds a model’s API key. See <a href="../decisions/0036-let-nono-hold-model-keys-on-linux.html">decision 36</a>. It can still reach any site, but only through nono. A program that ignores the usual proxy settings cannot connect, as on macOS. This includes SSH, and most programs that connect to a database.</p>
-<p>The namespace needs an unprivileged user namespace. Ubuntu 23.10 and later restrict this by default. Until an administrator allows it once, a limit fails, and Exclosure leaves out each model that needs a key. nono refuses to start a session when it cannot create the namespace, so a limit is never enforced in name only (AGT-5).</p>
+<p>The namespace needs an unprivileged user namespace. Ubuntu 23.10 and later restrict this by default. Until an administrator allows it once, a limit fails, Exclosure leaves out each model that needs a key, and code can’t <a href="#using-several-processes-on-linux">use several processes</a>. nono refuses to start a session when it cannot create the namespace, so a limit is never enforced in name only (AGT-5).</p>
 <p>To allow it:</p>
 <ol type="1">
 <li><p>Check whether your computer restricts user namespaces:</p>
@@ -1096,6 +1132,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ol>
 <p>This is the profile that nono documents. It lets any local user obtain an unprivileged user namespace through nono, which is the same trade that Ubuntu makes for its own bubblewrap profile.</p>
 <p>A model on this computer’s own <code>localhost</code> is out of reach from an isolated session, because the session has its own loopback. To use such a model, add <code>"apiKey": "none"</code> next to its address in your OpenCode settings. nono then passes on the agent’s requests to it. On macOS, a model on this computer stays reachable without this.</p>
+</section>
+<section id="using-several-processes-on-linux" class="level3">
+<h3 class="anchored" data-anchor-id="using-several-processes-on-linux">Using several processes on Linux</h3>
+<p>Python’s processes share memory to work together. Linux keeps this memory in one folder, <code>/dev/shm</code>, for all of your programs. After the <a href="#advanced">one-time setup</a>, each session, run, and build gets an empty folder of its own there, so it can’t reach the memory of your other programs (AGT-29). For the reasoning, see <a href="../decisions/0054-give-each-sandbox-its-own-shared-memory-on-linux.html">decision 54</a>.</p>
+<ul>
+<li><strong>Without the setup,</strong> the sandbox has no such folder. Python code that uses several processes stops with <code>PermissionError</code>.</li>
+<li><strong>The folder holds only 1 MB.</strong> That is enough for most code, including Python’s <code>ProcessPoolExecutor</code>. Code that puts a larger array in <code>multiprocessing.shared_memory</code> stops with a bus error. Use <code>multiprocessing.RawArray</code> instead, or save the array to a file.</li>
+<li><strong>A session can end early.</strong> nono also hides the sockets of services such as Docker. If one of those services replaces its socket, for example during an update, nono ends the session, and Exclosure tells you. Your files stay, and you can start again.</li>
+</ul>
 
 
 </section>

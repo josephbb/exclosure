@@ -979,6 +979,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">49. Sign the hash of each approved file</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0050-install-the-packages-that-were-tested.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">50. Install the packages that were tested</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0051-add-packages-in-the-sandbox.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">51. Add packages in the sandbox</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0052-sign-releases-and-check-them-before-an-update.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">52. Sign releases, and check them before an update</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0053-offer-exclosure-in-a-homebrew-tap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">53. Offer Exclosure in a Homebrew tap</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0054-give-each-sandbox-its-own-shared-memory-on-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">54. Give each sandbox its own shared memory on Linux</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -1104,7 +1134,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>Exclosure tests the limit before each session, and stops if it does not work.</li>
 <li>Exclosure installs the project’s packages before a limited session starts, because the agent may be unable to. To add one, see <a href="../how-to/add-a-package.html">Add a package</a>.</li>
-<li>While <code>exclosure run</code> and <code>exclosure build</code> install packages, the installer can reach any site. After that, <code>exclosure run</code> has the same limit as an agent, because an agent may have written the code. The analysis in a build has no network access.</li>
+<li>While <code>exclosure package add</code> chooses versions, and while <code>exclosure run</code> and <code>exclosure build</code> install packages, uv or R can reach any site. After that, <code>exclosure run</code> has the same limit as an agent, because an agent may have written the code. The analysis in a build has no network access.</li>
 <li>OpenCode looks up new models only with <code>open</code>.</li>
 </ul>
 <p>A limit does not stop every way out. For example, a hosted model receives what its agent reads. To see which sites an agent reached, see <a href="../how-to/see-past-sessions.html">See what past sessions did</a>.</p>

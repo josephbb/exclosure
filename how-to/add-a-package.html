@@ -979,6 +979,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">49. Sign the hash of each approved file</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0050-install-the-packages-that-were-tested.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">50. Install the packages that were tested</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0051-add-packages-in-the-sandbox.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">51. Add packages in the sandbox</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0052-sign-releases-and-check-them-before-an-update.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">52. Sign releases, and check them before an update</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0053-offer-exclosure-in-a-homebrew-tap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">53. Offer Exclosure in a Homebrew tap</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0054-give-each-sandbox-its-own-shared-memory-on-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">54. Give each sandbox its own shared memory on Linux</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -993,7 +1023,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#add-a-package" id="toc-add-a-package" class="nav-link active" data-scroll-target="#add-a-package">Add a package</a></li>
+  <li><a href="#add-a-package" id="toc-add-a-package" class="nav-link active" data-scroll-target="#add-a-package">Add a package</a>
+  <ul class="collapse">
+  <li><a href="#if-only-a-pre-release-is-available" id="toc-if-only-a-pre-release-is-available" class="nav-link" data-scroll-target="#if-only-a-pre-release-is-available">If only a pre-release is available</a></li>
+  <li><a href="#if-a-package-has-to-run-its-own-code" id="toc-if-a-package-has-to-run-its-own-code" class="nav-link" data-scroll-target="#if-a-package-has-to-run-its-own-code">If a package has to run its own code</a></li>
+  <li><a href="#use-the-packages-outside-the-sandbox" id="toc-use-the-packages-outside-the-sandbox" class="nav-link" data-scroll-target="#use-the-packages-outside-the-sandbox">Use the packages outside the sandbox</a>
+  <ul class="collapse">
+  <li><a href="#if-uv-refuses-a-package-because-of-no-build" id="toc-if-uv-refuses-a-package-because-of-no-build" class="nav-link" data-scroll-target="#if-uv-refuses-a-package-because-of-no-build">If uv refuses a package because of no-build</a></li>
+  </ul></li>
+  <li><a href="#add-an-older-version-of-an-r-package" id="toc-add-an-older-version-of-an-r-package" class="nav-link" data-scroll-target="#add-an-older-version-of-an-r-package">Add an older version of an R package</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -1008,20 +1047,50 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1>Add a package</h1>
 <p>Use this guide if your code needs a package that the project doesn’t have. An agent can try a package during a session, but only you can add it to the project.</p>
 <ol type="1">
-<li><p>End the agent’s session.</p></li>
-<li><p>In the project’s folder, add the package.</p>
-<p>In a Python project:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add NAME</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>In an R project:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'renv::install("NAME", lock = TRUE)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This runs with your own permissions, not in the sandbox. Check the name first, because an agent can suggest a package that doesn’t exist, or one with a similar name.</p></li>
+<li><p>In the project’s folder, add the package:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> package add NAME</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Exclosure chooses the versions in the sandbox, and shows what it would add. It installs nothing.</p></li>
+<li><p>Follow the link that it shows, to check that this is the package you mean. An agent can suggest a package that doesn’t exist, or one whose name is almost the same as a well-known one.</p></li>
+<li><p>To add the package, answer <code>yes</code>.</p></li>
 <li><p>Commit the change:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-am</span> <span class="st">"Add NAME"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
-<li><p>Start a new session. It has the package from the beginning.</p></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-am</span> <span class="st">"Add NAME"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p>If an agent is running, end its session, and start a new one. It has the package from the beginning.</p></li>
 </ol>
 <p>The next time you run <code>exclosure build</code>, the list of packages is part of what you approve.</p>
+<p>The project’s other packages keep their versions, unless the new one needs a newer version of them. In a Python project, you can say which versions you want, in quotation marks:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> package add <span class="st">'numpy&gt;=2'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="if-only-a-pre-release-is-available" class="level2">
+<h2 class="anchored" data-anchor-id="if-only-a-pre-release-is-available">If only a pre-release is available</h2>
+<p>A pre-release, such as a beta, is a version that its authors haven’t finished. A new Python project gets one only if you ask for it. If a package has nothing else, uv says <code>Pre-releases are available</code>. Ignore the option that uv suggests. Instead, add the number that it names:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> package add <span class="st">'NAME==1.0b1'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="if-a-package-has-to-run-its-own-code" class="level2">
+<h2 class="anchored" data-anchor-id="if-a-package-has-to-run-its-own-code">If a package has to run its own code</h2>
+<p>Some Python packages aren’t ready to install. They have to run their own code first, and Exclosure asks you before it lets them.</p>
+<p>If you agree, the code runs only in the sandbox. There it can’t reach your files, but it can use the network. Look for another package first. Answer <code>yes</code> only if you trust the people who made this one.</p>
+<p>R packages don’t have to run their code when you add them. When a build or an agent’s session installs a package, any code runs in the sandbox.</p>
+</section>
+<section id="use-the-packages-outside-the-sandbox" class="level2">
+<h2 class="anchored" data-anchor-id="use-the-packages-outside-the-sandbox">Use the packages outside the sandbox</h2>
+<p><code>exclosure run</code>, <code>exclosure build</code>, and agents’ sessions install the packages in the sandbox. To use them in RStudio, a notebook, or your own terminal too, install them yourself.</p>
+<p>In a Python project:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In an R project:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'renv::restore()'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>This runs with your own permissions.</strong> Code from a package could then read, change, or send any of your files. In an R project, installing can already run such code: on Linux for every package, and on a Mac for those that aren’t ready to install.</p>
+<section id="if-uv-refuses-a-package-because-of-no-build" class="level3">
+<h3 class="anchored" data-anchor-id="if-uv-refuses-a-package-because-of-no-build">If uv refuses a package because of no-build</h3>
+<p>The package has to run its own code first, and the project’s settings don’t let it do that outside the sandbox. If you trust the people who made it, remove the line <code>no-build = true</code> from <code>pyproject.toml</code>. From then on, uv runs the code of any such package in this project with your permissions.</p>
+</section>
+</section>
+<section id="add-an-older-version-of-an-r-package" class="level2">
+<h2 class="anchored" data-anchor-id="add-an-older-version-of-an-r-package">Add an older version of an R package</h2>
+<p><code>exclosure package add</code> takes the newest version from CRAN. For an older one, use this command:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'renv::install("NAME@VERSION", lock = TRUE)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>This installs the package with your own permissions, not in the sandbox.</strong> An older version usually has to run its own code first. Use this command only if you trust the people who made the package.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

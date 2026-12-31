@@ -979,6 +979,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">49. Sign the hash of each approved file</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0050-install-the-packages-that-were-tested.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">50. Install the packages that were tested</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0051-add-packages-in-the-sandbox.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">51. Add packages in the sandbox</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0052-sign-releases-and-check-them-before-an-update.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">52. Sign releases, and check them before an update</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0053-offer-exclosure-in-a-homebrew-tap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">53. Offer Exclosure in a Homebrew tap</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../decisions/0054-give-each-sandbox-its-own-shared-memory-on-linux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">54. Give each sandbox its own shared memory on Linux</span></a>
+  </div>
+</li>
       </ul>
   </li>
       </ul>
@@ -995,16 +1025,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#set-up-your-computer" id="toc-set-up-your-computer" class="nav-link active" data-scroll-target="#set-up-your-computer">Set up your computer</a>
   <ul class="collapse">
-  <li><a href="#install-the-programs-that-exclosure-uses" id="toc-install-the-programs-that-exclosure-uses" class="nav-link" data-scroll-target="#install-the-programs-that-exclosure-uses">1. Install the programs that Exclosure uses</a>
+  <li><a href="#install-the-programs" id="toc-install-the-programs" class="nav-link" data-scroll-target="#install-the-programs">1. Install the programs</a>
   <ul class="collapse">
   <li><a href="#on-a-mac" id="toc-on-a-mac" class="nav-link" data-scroll-target="#on-a-mac">On a Mac</a></li>
   <li><a href="#on-linux" id="toc-on-linux" class="nav-link" data-scroll-target="#on-linux">On Linux</a></li>
   <li><a href="#set-your-git-identity" id="toc-set-your-git-identity" class="nav-link" data-scroll-target="#set-your-git-identity">Set your Git identity</a></li>
   </ul></li>
-  <li><a href="#install-exclosure" id="toc-install-exclosure" class="nav-link" data-scroll-target="#install-exclosure">2. Install Exclosure</a></li>
-  <li><a href="#connect-a-model" id="toc-connect-a-model" class="nav-link" data-scroll-target="#connect-a-model">3. Connect a model</a></li>
-  <li><a href="#set-up-exclosure" id="toc-set-up-exclosure" class="nav-link" data-scroll-target="#set-up-exclosure">4. Set up Exclosure</a></li>
-  <li><a href="#save-your-passphrase" id="toc-save-your-passphrase" class="nav-link" data-scroll-target="#save-your-passphrase">5. Save your passphrase</a></li>
+  <li><a href="#connect-a-model" id="toc-connect-a-model" class="nav-link" data-scroll-target="#connect-a-model">2. Connect a model</a></li>
+  <li><a href="#set-up-exclosure" id="toc-set-up-exclosure" class="nav-link" data-scroll-target="#set-up-exclosure">3. Set up Exclosure</a></li>
+  <li><a href="#save-your-passphrase" id="toc-save-your-passphrase" class="nav-link" data-scroll-target="#save-your-passphrase">4. Save your passphrase</a></li>
   <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul></li>
   </ul>
@@ -1034,48 +1063,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>You do this once. You need a Mac or a Linux computer, a terminal, and a model that an agent can use, such as one from a provider or one on your own computer.</p>
-<section id="install-the-programs-that-exclosure-uses" class="level2">
-<h2 class="anchored" data-anchor-id="install-the-programs-that-exclosure-uses">1. Install the programs that Exclosure uses</h2>
-<p>Exclosure uses Git, uv, nono, and OpenCode 2. Skip any that you already have.</p>
+<section id="install-the-programs" class="level2">
+<h2 class="anchored" data-anchor-id="install-the-programs">1. Install the programs</h2>
+<p>Exclosure uses Git, uv, nono, and OpenCode 2.</p>
 <section id="on-a-mac" class="level3">
 <h3 class="anchored" data-anchor-id="on-a-mac">On a Mac</h3>
 <p>With <a href="https://brew.sh">Homebrew</a>, run:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install git uv nono</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install anomalyco/tap/opencode-v2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If you don’t use Homebrew, see <a href="../how-to/install.html#without-homebrew">Install Exclosure</a>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install josephbb/tap/exclosure anomalyco/tap/opencode-v2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This installs Exclosure and all of the programs that it uses. If you don’t use Homebrew, see <a href="../how-to/install.html#without-homebrew">Install Exclosure</a>.</p>
 </section>
 <section id="on-linux" class="level3">
 <h3 class="anchored" data-anchor-id="on-linux">On Linux</h3>
 <p>You need Linux 6.2 or later. To see your version, run <code>uname -r</code>. On Ubuntu or Debian, run:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install git curl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install git curl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>On Fedora, run <code>sudo dnf install git curl</code> instead. Each of the next three commands downloads an installer and runs it:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-LsSf</span> https://astral.sh/uv/install.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://nono.sh/install.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://opencode.ai/v2/install <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-LsSf</span> https://astral.sh/uv/install.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://nono.sh/install.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://opencode.ai/v2/install <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Open a new terminal, so that it can find the new commands. We have tested Exclosure on Ubuntu 26.04, where <a href="../how-to/install.html#on-linux">some protections are weaker</a>.</p>
 </section>
 <section id="set-your-git-identity" class="level3">
 <h3 class="anchored" data-anchor-id="set-your-git-identity">Set your Git identity</h3>
 <p>If this is your first time using Git, set the name and email you want recorded in commits and signed approvals. Use your own details in these commands.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.name <span class="st">"Your Name"</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.email <span class="st">"you@example.com"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.name <span class="st">"Your Name"</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> user.email <span class="st">"you@example.com"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-</section>
-<section id="install-exclosure" class="level2">
-<h2 class="anchored" data-anchor-id="install-exclosure">2. Install Exclosure</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/josephbb/exclosure.git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exclosure</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./install.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="connect-a-model" class="level2">
-<h2 class="anchored" data-anchor-id="connect-a-model">3. Connect a model</h2>
+<h2 class="anchored" data-anchor-id="connect-a-model">2. Connect a model</h2>
 <p>Start OpenCode once, and connect it to your model:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>To leave OpenCode, type <code>/exit</code>.</p>
 </section>
 <section id="set-up-exclosure" class="level2">
-<h2 class="anchored" data-anchor-id="set-up-exclosure">4. Set up Exclosure</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<h2 class="anchored" data-anchor-id="set-up-exclosure">3. Set up Exclosure</h2>
+<p>On a Mac with Homebrew, Exclosure is already installed. Run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">exclosure</span> setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Otherwise, install Exclosure, which then starts the setup by itself:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/josephbb/exclosure.git <span class="kw">&amp;&amp;</span> <span class="ex">./exclosure/install.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Exclosure asks for your name, and creates a key that signs your work. It also asks you to choose a passphrase for the key. You need it each time you seal data, approve code, or build results.</p>
 <div class="callout callout-style-default callout-important callout-titled" title="Save your passphrase now">
 <div class="callout-header d-flex align-content-center">
@@ -1107,7 +1132,7 @@ This computer is ready.</code></pre>
 <p>What the agent can see of your API keys depends on your computer. See <a href="../how-to/install.html#then-connect-a-model">Connect a model</a>.</p>
 </section>
 <section id="save-your-passphrase" class="level2">
-<h2 class="anchored" data-anchor-id="save-your-passphrase">5. Save your passphrase</h2>
+<h2 class="anchored" data-anchor-id="save-your-passphrase">4. Save your passphrase</h2>
 <p>Put your passphrase in at least one safe place:</p>
 <ul>
 <li>A password manager. This is the best choice for most people.</li>
@@ -1116,7 +1141,7 @@ This computer is ready.</code></pre>
 </ul>
 <p>Don’t save it in a project, where agents can read it. Don’t type it into a chat with an agent.</p>
 <p>The passphrase works only together with your key, which is a file on this computer. So back up the key too. Copy both of its files to a thumb drive, and put the path to your own drive in place of <code>/Volumes/MY-DRIVE</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/.ssh/exclosure_ed25519 ~/.ssh/exclosure_ed25519.pub /Volumes/MY-DRIVE/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/.ssh/exclosure_ed25519 ~/.ssh/exclosure_ed25519.pub /Volumes/MY-DRIVE/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Keep the passphrase and the key in different places. Anyone who has both can sign as you.</p>
 <p>If you ever lose one of them, see <a href="../how-to/troubleshoot.html">Troubleshooting</a>.</p>
 </section>
