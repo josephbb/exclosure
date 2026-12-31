@@ -55,7 +55,8 @@ jobs:
           FILE: nono-cli_0.84.0_amd64.deb
           SHA256: 97bccb5cc3c0fe377d14b0b4e0f3f8a93d9b7368d733446c83233656009712cf
         run: |
-          pipx install uv
+          # The way that our guide gives. The sandbox hides the folder where pipx would put uv.
+          curl -LsSf https://astral.sh/uv/install.sh | sh
           cd "$RUNNER_TEMP"
           curl -fsSLO "https://github.com/nolabs-ai/nono/releases/download/v0.84.0/$FILE"
           echo "$SHA256  $FILE" | sha256sum --check

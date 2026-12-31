@@ -293,7 +293,9 @@ def test_the_agent_cannot_use_exclosure_to_seal_data(project):
 
 
 def test_agt_5_refuses_without_nono(project, monkeypatch):
-    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    # nono can be in the same folder as programs that this needs, so changing PATH is not enough.
+    find = shutil.which
+    monkeypatch.setattr(shutil, "which", lambda name, **where: None if name == "nono" else find(name, **where))
     with pytest.raises(ExclosureError, match="AGT-5"):
         attack(project, "touch scratch/started")
     assert not (project.root / "scratch" / "started").exists()
