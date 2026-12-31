@@ -52,7 +52,9 @@ Then run the tests:
 
 This runs several files at a time. To run some of them, name a file, such as `./test.sh tests/workflows/test_audit.py`. A warning from Python counts as a failure. The tests in `tests/adversarial/` act as an agent and try to get around the protections.
 
-GitHub runs the checks and the tests again for each pull request, on macOS and Ubuntu. It has no R, so run the tests of R projects yourself if you change how those work. Every day, it also checks the released code with the newest versions of Ruff and Bandit.
+`tests/adversarial/test_random_damage.py` damages files at random with [Hypothesis](https://hypothesis.readthedocs.io/), so each run on your computer tries different files. If one of these tests fails, it shows the smallest file that causes the problem, even if your change didn't cause it. Fix the problem, then add that file to `test_damaged_files.py`, so that every run tries it.
+
+GitHub runs the checks and the tests again for each pull request, on macOS and Ubuntu. It has no R, so run the tests of R projects yourself if you change how those work. Every day, it also checks the released code with newer versions of Ruff and Bandit, and looks for known vulnerabilities in the packages.
 
 To see which code the tests run, use `uv run coverage run -m pytest`, then `uv run coverage combine`, then `uv run coverage report`.
 

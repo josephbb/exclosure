@@ -95,7 +95,7 @@ Programs that ignore the usual proxy settings can fail to connect through nono. 
 
 - Exclosure tests the limit before each session, and stops if it does not work.
 - Exclosure installs the project's packages before a limited session starts, because the agent may be unable to. To add one, see [Add a package](add-a-package.md).
-- While `exclosure run` and `exclosure build` install packages, the installer can reach any site. After that, `exclosure run` has the same limit as an agent, because an agent may have written the code. The analysis in a build has no network access.
+- While `exclosure package add` chooses versions, and while `exclosure run` and `exclosure build` install packages, uv or R can reach any site. After that, `exclosure run` has the same limit as an agent, because an agent may have written the code. The analysis in a build has no network access.
 - OpenCode looks up new models only with `open`.
 
 A limit does not stop every way out. For example, a hosted model receives what its agent reads. To see which sites an agent reached, see [See what past sessions did](see-past-sessions.md).

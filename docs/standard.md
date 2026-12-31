@@ -95,6 +95,11 @@ A build in the first release runs the whole project as one step, and records whi
 - **PRJ-3.** Each step MUST declare its code, inputs, and outputs.
 - **PRJ-4.** *(First release)* A project MUST be buildable with documented commands that do not require `exclosure`.
 - **PRJ-5.** Each table that has a column identifying its rows SHOULD name that column in `exclosure.toml`.
+- **PRJ-6.** `exclosure new` MUST NOT run code from a package that the template names.
+- **PRJ-7.** A new Python project MUST have uv refuse each package that cannot be installed without running its code.
+- **PRJ-8.** `exclosure package add` MUST NOT run code from any package outside the sandbox.
+- **PRJ-9.** `exclosure package add` MUST NOT run code from a package that it would add until the user agrees.
+- **PRJ-10.** After code from a package runs, `exclosure package add` MUST take nothing from the sandbox except the new lockfile, and only if that is an ordinary file.
 
 ### Settings
 
@@ -364,6 +369,14 @@ These requirements apply to files, so any language can produce exports. The defa
 - **VER-12.** `exclosure verify` MUST NOT change any file, whatever the project contains.
 - **VER-13.** Without `--rebuild`, `exclosure verify` MUST NOT start a program that the project names, including in its Git settings.
 - **VER-14.** When Exclosure shows text from a project, such as a file name or a note, it MUST write out hidden characters.
+
+### Installing Exclosure
+
+These protect the person who installs Exclosure from harmful code in the packages that it uses.
+
+- **SUP-1.** `install.sh` MUST install the versions of other packages that `uv.lock` names.
+- **SUP-2.** `install.sh` MUST stop if the hash of a package differs from the one in `uv.lock`.
+- **SUP-3.** Every command except `exclosure new` MUST work without code from other packages.
 
 ## Planned extensions
 

@@ -53,7 +53,7 @@ Read any notes that Exclosure prints. They name links that it replaced or left o
 exclosure start NAME
 ```
 
-Ask it to check the original. Tell it what matters most to you, such as one table or figure. If it needs a package, it asks you to add it.
+Ask it to check the original. Tell it what matters most to you, such as one table or figure. If it needs a package, it asks you to [add it](add-a-package.md). Older versions often [have to run their own code](add-a-package.md#if-a-package-has-to-run-its-own-code) to be installed. In an R project, they [need another command](add-a-package.md#add-an-older-version-of-an-r-package).
 
 ## 4. Read what got in the way
 

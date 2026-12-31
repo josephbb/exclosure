@@ -4,9 +4,23 @@ What changed in each version, for people who use Exclosure. To update, see [Inst
 
 ## Next version
 
+### Added
+
+- `exclosure package add NAME` adds a package to a Python or R project, and shows you what it would add before it does. It runs no code from the package on your computer, only in the sandbox, and there only if you agree. Use it instead of `uv add` and `renv::install()`, which install the package outside the sandbox. See [Add a package](docs/how-to/add-a-package.md).
+
+### Security
+
+- `install.sh` installs the same versions of other packages that Exclosure was tested with, and stops if one was changed since. Before, it installed the newest ones.
+- Only `exclosure new` runs code from other packages. Before, every command loaded them.
+- A new Python project refuses a package that has to run its own code to be installed. Before, `exclosure new` and `uv add` ran that code on your computer, outside the sandbox. `exclosure package add` can still add such a package, and it works in builds and agents' sessions, because its code then runs in the sandbox.
+
 ### Fixed
 
 - Python projects work with uv 0.14 on a Mac when another virtual environment is active in your terminal. Before, Exclosure said that the packages could not be installed.
+
+### What to do after you update
+
+- **Protect the Python projects that you already have.** In each one's `pyproject.toml`, add the line `no-build = true` below `[tool.uv]`. This counts as a change to the code, so commit it, approve it, and build again.
 
 ## 0.1.5 (December 30, 2026)
 

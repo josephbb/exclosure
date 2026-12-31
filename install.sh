@@ -16,8 +16,24 @@ if ! command -v uv >/dev/null 2>&1; then
     exit 1
 fi
 
+# "uv tool install" ignores uv.lock, which names the packages that Exclosure was tested with. So get those
+# first, which also checks their hashes. Then install the same versions, for the same Python.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+if ! UV_PROJECT_ENVIRONMENT="$work/packages" \
+    uv sync --project "$folder" --quiet --frozen --no-dev --group build --no-install-project; then
+    echo "Nothing was installed, because uv could not get the packages that Exclosure needs (SUP-2)." >&2
+    echo "  Next step: if the message above says 'Hash mismatch', a package was changed after we tested it." >&2
+    echo "  Do not install it another way. Tell us, as SECURITY.md describes." >&2
+    echo "  Otherwise, update uv, check your internet connection, and try again." >&2
+    exit 1
+fi
+uv export --project "$folder" --quiet --frozen --no-dev --group build --no-emit-project \
+    --output-file "$work/versions.txt"
+
 # uv builds a separate copy, so later changes to the repository do not affect it.
-uv tool install --quiet --force --reinstall-package exclosure "$source"
+uv tool install --quiet --force --reinstall-package exclosure --python "$work/packages/bin/python" \
+    --constraints "$work/versions.txt" --build-constraints "$work/versions.txt" "$source"
 
 # Add uv's folder of commands to PATH in the shell's startup file, if it is not there.
 bin=$(uv tool dir --bin)

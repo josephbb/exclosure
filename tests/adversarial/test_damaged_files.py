@@ -5,12 +5,11 @@ import subprocess
 import sys
 
 import pytest
+from conftest import replace_manifest
 
 from exclosure.adapters.languages import language_of
-from exclosure.core import signing
 from exclosure.core.errors import ExclosureError
-from exclosure.core.machine import load_machine
-from exclosure.core.manifest import manifest_paths, sealed_files, signature_path
+from exclosure.core.manifest import manifest_paths, sealed_files
 from exclosure.core.origins import ORIGINS_FILE, read_origins
 from exclosure.core.templates import parse_template
 from exclosure.verify.checks import FAILED, check_project
@@ -21,14 +20,9 @@ CLEAR_SCREEN = "\x1b[2J"
 
 
 def seal_again(project, change):
-    """Change the manifest and sign it. The key travels with a project, so a stranger can do this."""
-    path = manifest_paths(project)[-1]
-    content = json.loads(path.read_bytes())
+    content = json.loads(manifest_paths(project)[-1].read_bytes())
     change(content)
-    signature = signing.sign(json.dumps(content).encode(), load_machine().signing_key)
-    for file, new in ((path, json.dumps(content).encode()), (signature_path(path), signature)):
-        file.chmod(0o644)
-        file.write_bytes(new)
+    replace_manifest(project, json.dumps(content).encode())
 
 
 def problems(project):

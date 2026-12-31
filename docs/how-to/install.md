@@ -152,6 +152,8 @@ Then install it, and set up your computer:
 ./install.sh
 ```
 
+This installs the same versions of other packages that Exclosure was tested with, and stops if one was changed since.
+
 ```bash
 exclosure setup
 ```

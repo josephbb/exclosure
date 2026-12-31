@@ -49,9 +49,9 @@ Each commit becomes public at once. If a commit fixes a security problem, don't 
 
 ## Publish a version
 
-1. In `CHANGELOG.md`, add a section for the version and its date, such as `## 0.2.0 (January 15, 2027)`. Say what changed for users, and what they have to do. If the version fixes a security problem, say so first.
+1. In `CHANGELOG.md`, change the heading **Next version** to the version and its date, such as `## 0.2.0 (January 15, 2027)`. Add the section if there is none. Say what changed for users, and what they have to do. If the version fixes a security problem, say so first.
 2. Change the version in `pyproject.toml` and `src/exclosure/__init__.py`.
-3. Run `uv lock`, and commit these changes.
+3. Run `uv lock --upgrade`, and commit these changes. This takes newer versions of the packages that Exclosure uses, except those from the last week.
 4. Run the script with the same version:
 
    ```bash
@@ -61,6 +61,19 @@ Each commit becomes public at once. If a commit fixes a security problem, don't 
 The script looks for mistakes and private details, builds the website, and tests the code in a clean copy. This takes about 5 minutes on a fast computer. Then it shows what will become public, and publishes only if you type `yes`.
 
 To let people try a version early, add `rc1` to its number, such as `0.2.0rc1`. It uses the notes for `0.2.0`. GitHub marks it as a pre-release, and the website and `main` stay as they are.
+
+## Fix a vulnerability in a package
+
+People get the exact packages that `uv.lock` names, so a fix reaches them only with a new version of Exclosure. GitHub looks for known vulnerabilities every day, and sends an email if it finds one.
+
+1. Run `uv lock --upgrade-package NAME`, with the name of the package.
+2. Run `uv audit`. If it still finds the problem, the fix may be less than a week old. Add an exception below `exclude-newer` in `pyproject.toml`, and repeat step 1:
+
+   ```toml
+   exclude-newer-package = { NAME = false }
+   ```
+
+3. Publish a version. Remove the exception in the next one.
 
 ## Connect the domain, after the first release
 

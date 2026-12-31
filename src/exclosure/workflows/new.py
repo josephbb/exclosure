@@ -2,16 +2,16 @@
 
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 from pathlib import Path
-
-import copier
 
 from exclosure import STANDARD_VERSION
 from exclosure.adapters import nono
 from exclosure.adapters.languages import LANGUAGES
 from exclosure.core.errors import ExclosureError
+from exclosure.core.language import Language
 from exclosure.core.project import AGENT_WRITABLE, PROTECTED, Project
 from exclosure.core.templates import DEFAULT_TEMPLATE, Template, find_template
 from exclosure.workflows.local_signatures import sign_data, sign_instructions
@@ -35,12 +35,16 @@ def create_project(
 
     The answers file has priority over the author given here.
     """
+    # Only this function needs copier and its packages. Without them, less can go wrong in a command that signs.
+    import copier  # noqa: PLC0415
+
     destination = destination.expanduser().resolve()
     if destination.exists() and any(destination.iterdir()):
         raise ExclosureError(f"{destination} is not empty.", "Choose a new folder.")
     template = template or find_template(DEFAULT_TEMPLATE)
     # Look for these first, so that a problem with one stops here, before there are any files.
-    lock_command = LANGUAGES[template.language].lock_command(list(template.packages))
+    language = LANGUAGES[template.language]
+    lock_command = language.lock_command(list(template.packages))
     has_nono = shutil.which("nono") is not None
     if has_nono:
         nono.require_nono()
@@ -96,7 +100,7 @@ def create_project(
         sign_instructions(project)
         sign_data(project)  # There are none yet, but nono then notices if some appear.
     # This comes last, because it can fail without a connection. The user can then run it alone.
-    _run(lock_command, destination)
+    _run(lock_command, destination, language)
     return project
 
 
@@ -108,11 +112,27 @@ def _read_answers(path: Path) -> dict:
         raise ExclosureError(f"Cannot read the answers in {path}: {error}", "Correct the file.") from error
 
 
-def _run(command: list[str], folder: Path) -> None:
+def _run(command: list[str], folder: Path, language: Language | None = None) -> None:
+    failed = ExclosureError(
+        f"The files were created, but '{' '.join(command)}' failed.",
+        f"Correct the problem named above, or install {command[0]} if it is missing. Then run that "
+        f"command in {folder}.",
+    )
     try:
-        subprocess.run(command, cwd=folder, check=True)
-    except (OSError, subprocess.CalledProcessError) as error:
+        done = subprocess.run(command, cwd=folder, stderr=subprocess.PIPE, text=True, check=False)
+    except OSError as error:
+        raise failed from error
+    print(done.stderr, end="", file=sys.stderr)
+    if done.returncode == 0:
+        return
+    if language and (names := language.must_run_code(done.stderr)):
+        name = names[0]
         raise ExclosureError(
-            f"The files were created, but '{' '.join(command)}' failed.",
-            f"Install {command[0]} if needed, then run that command in {folder}.",
-        ) from error
+            f"The files were created, but not {language.lockfile}. {name} is not ready to install. Its own "
+            "code would have to run on your computer, outside the sandbox.",
+            f"Look up {name}, then go to {folder}. If you trust the people who made it, run 'exclosure package "
+            f"add {name}', which runs its code only in the sandbox. Otherwise, remove it from "
+            f"{language.package_list}, and run '{' '.join(command)}'.",
+            "PRJ-6",
+        )
+    raise failed
