@@ -44,7 +44,10 @@ jobs:
 
       - name: Install uv and nono on macOS
         if: runner.os == 'macOS'
-        run: brew install uv nono
+        # Homebrew's list of versions here can be weeks old, and Exclosure needs the newest nono.
+        run: |
+          brew update --quiet
+          brew install uv nono
 
       - name: Install uv and nono on Linux
         if: runner.os == 'Linux'
@@ -56,6 +59,8 @@ jobs:
           cd "$RUNNER_TEMP"
           curl -fsSLO "https://github.com/nolabs-ai/nono/releases/download/v0.84.0/$FILE"
           echo "$SHA256  $FILE" | sha256sum --check
+          # Ubuntu's list here can name files that Ubuntu has since replaced.
+          sudo apt-get update --quiet
           sudo apt-get install --yes "./$FILE"
           # Ubuntu blocks the namespaces that limit an agent's network. This computer is deleted
           # after the tests. On your own, see docs/explanation/limitations.md instead.
